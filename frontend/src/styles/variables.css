@@ -11,7 +11,7 @@
   --color-boton-secundario: var(--color-gris-verdoso);
 
   /* A definir: configurar Colvetica en React */
-  --fuente-base: 'Montserrat', Arial, sans-serif;
+  --fuente-base: var(--font-display);
 }
 
 body {
