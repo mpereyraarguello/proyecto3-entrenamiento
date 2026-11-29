@@ -6,10 +6,17 @@ import { LoadingSpinner } from './components/LoadingSpinner/LoadingSpinner';
 import { Modal } from './components/Modal/Modal';
 import { Select } from './components/Select/Select';
 import { Textarea } from './components/TextArea/TextArea';
+import { EmptyState } from './components/EmptyState/EmptyState';
+import { ErrorMessage } from './components/ErrorMessage/ErrorMessage';
+import { Badge } from './components/Badge/Badge';
+import { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog';
+import { Pagination } from './components/Pagination/Pagination';
 
 // Pantalla temporal para probar componentes. Borrar antes de producción.
 export default function VistaPrueba() {
   const [abierto, setAbierto] = useState(false);
+  const [confirmAbierto, setConfirmAbierto] = useState(false);
+  const [pagina, setPagina] = useState(1);
 
   return (
     <main
@@ -109,6 +116,41 @@ export default function VistaPrueba() {
             Agregar
         </Button>
         </div>
+       <EmptyState
+        titulo="Todavía no hay elementos"
+        descripcion="Cuando agregues el primero, lo vas a ver en esta lista."
+        accion={<Button variante="primario">Agregar</Button>}
+      />
+
+      <ErrorMessage
+        titulo="No se pudieron cargar los datos"
+        mensaje="Revisá tu conexión e intentá de nuevo."
+        onReintentar={() => alert('Reintentando...')}
+      />
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <Badge>Neutral</Badge>
+        <Badge variante="exito">Activo</Badge>
+        <Badge variante="error">Vencido</Badge>
+        <Badge variante="exito" tamano="chico">Chico</Badge>
+      </div>
+     <div>
+        <Button variante="eliminar" onClick={() => setConfirmAbierto(true)}>
+          Probar confirmación
+        </Button>
+      </div>
+      <ConfirmDialog
+        abierto={confirmAbierto}
+        titulo="¿Eliminar la rutina?"
+        mensaje="Los alumnos que la tengan asignada la perderán."
+        textoConfirmar="Eliminar"
+        variante="eliminar"
+        onConfirmar={() => setConfirmAbierto(false)}
+        onCancelar={() => setConfirmAbierto(false)}
+      />
+
+      <Pagination pagina={pagina} totalPaginas={10} onCambiarPagina={setPagina} />
+
     </main>
   );
 }
