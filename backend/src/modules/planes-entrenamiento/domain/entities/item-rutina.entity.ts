@@ -3,8 +3,8 @@ import { SeriesRepeticiones } from '../value-objects/series-repeticiones.vo';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 export interface ItemRutinaProps {
-  id: string;
-  ejercicioId: string;
+  id: number;
+  ejercicioId: number;
   tipo: TipoEjercicio;
   pesoInicialRecomendado: number | null;
   observacion: string | null;
@@ -15,38 +15,30 @@ export interface ItemRutinaProps {
 export class ItemRutina {
   private constructor(private readonly props: ItemRutinaProps) {}
 
-  /**
-   * Crea un ítem nuevo dentro de una rutina.
-   * El `id` lo provee la factory (generado con el GeneradorIdPort).
-   */
   static crear(params: {
-    id: string;
-    ejercicioId: string;
+    id: number;
+    ejercicioId: number;
     tipo: TipoEjercicio;
     pesoInicialRecomendado?: number | null;
     observacion?: string | null;
     seriesRepeticiones?: SeriesRepeticiones | null;
     orden: number;
   }): ItemRutina {
-    if (!params.id || params.id.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El id del ítem es obligatorio.');
+    if (params.id !== undefined && params.id !== null && params.id < 0) {
+      throw new ValidacionDeNegocioException('El id del plan no puede ser negativo.');
     }
-    if (!params.ejercicioId || params.ejercicioId.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El ejercicioId del ítem es obligatorio.');
+    if (!params.ejercicioId || params.ejercicioId < 1) {
+      throw new ValidacionDeNegocioException('El ejercicioId del ítem debe ser mayor a 0.');
     }
     if (!Number.isInteger(params.orden) || params.orden < 1) {
-      throw new ValidacionDeNegocioException(
-        'El orden del ítem debe ser mayor o igual a 1.',
-      );
+      throw new ValidacionDeNegocioException('El orden del ítem debe ser mayor o igual a 1.');
     }
     if (
       params.pesoInicialRecomendado !== undefined &&
       params.pesoInicialRecomendado !== null &&
       params.pesoInicialRecomendado < 0
     ) {
-      throw new ValidacionDeNegocioException(
-        'El peso inicial recomendado no puede ser negativo.',
-      );
+      throw new ValidacionDeNegocioException('El peso inicial recomendado no puede ser negativo.');
     }
 
     return new ItemRutina({
@@ -60,15 +52,12 @@ export class ItemRutina {
     });
   }
 
-  /**
-   * Reconstituye un ítem desde persistencia. No dispara reglas ni eventos.
-   */
   static reconstituir(props: ItemRutinaProps): ItemRutina {
     return new ItemRutina({ ...props });
   }
 
-  getId(): string { return this.props.id; }
-  getEjercicioId(): string { return this.props.ejercicioId; }
+  getId(): number { return this.props.id; }
+  getEjercicioId(): number { return this.props.ejercicioId; }
   getTipo(): TipoEjercicio { return this.props.tipo; }
   getPesoInicialRecomendado(): number | null { return this.props.pesoInicialRecomendado; }
   getObservacion(): string | null { return this.props.observacion; }

@@ -4,7 +4,7 @@ import { ComposicionRutinaPolicy } from '../policies/composicion-rutina.policy';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 export interface RutinaProps {
-  id: string;
+  id: number;
   numero: NumeroRutina;
   items: ItemRutina[];
 }
@@ -12,21 +12,15 @@ export interface RutinaProps {
 export class Rutina {
   private constructor(private readonly props: RutinaProps) {}
 
-  /**
-   * Crea una rutina nueva validando la composición mínima.
-   * El `id` lo provee la factory (generado con el GeneradorIdPort).
-   */
   static crear(params: {
-    id: string;
+    id: number;
     numero: NumeroRutina;
     items: ItemRutina[];
   }): Rutina {
-    if (!params.id || params.id.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El id de la rutina es obligatorio.');
+    if (params.id !== undefined && params.id !== null && params.id < 0) {
+      throw new ValidacionDeNegocioException('El id del plan no puede ser negativo.');
     }
-    ComposicionRutinaPolicy.validar(
-      params.items.map((i) => ({ tipo: i.getTipo() })),
-    );
+    ComposicionRutinaPolicy.validar(params.items.map((i) => ({ tipo: i.getTipo() })));
     return new Rutina({
       id: params.id,
       numero: params.numero,
@@ -38,7 +32,7 @@ export class Rutina {
     return new Rutina({ ...props, items: [...props.items] });
   }
 
-  getId(): string { return this.props.id; }
+  getId(): number { return this.props.id; }
   getNumero(): number { return this.props.numero.getValor(); }
   getItems(): ReadonlyArray<ItemRutina> { return this.props.items; }
 

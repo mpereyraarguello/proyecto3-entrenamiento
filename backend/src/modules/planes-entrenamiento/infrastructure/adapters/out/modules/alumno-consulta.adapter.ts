@@ -5,10 +5,10 @@ import { VerificarExistenciaAlumnoUseCase } from '../../../../../alumnos/applica
 @Injectable()
 export class AlumnoConsultaAdapter implements AlumnoConsultaPort {
   constructor(
-    private readonly verificarExistenciaAlumnoUseCase: VerificarExistenciaAlumnoUseCase,
+    private readonly verificarExistenciaAlumno: VerificarExistenciaAlumnoUseCase,
   ) {}
 
-  async existeAlumno(alumnoId: string): Promise<boolean> {
-    return this.verificarExistenciaAlumnoUseCase.execute(alumnoId);
+  async existeAlumno(alumnoId: number): Promise<boolean> {
+    return this.verificarExistenciaAlumno.execute(alumnoId);
   }
 }

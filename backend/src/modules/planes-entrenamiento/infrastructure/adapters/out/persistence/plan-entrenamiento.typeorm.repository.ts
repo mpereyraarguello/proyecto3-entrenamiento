@@ -6,7 +6,7 @@ import { PlanEntrenamientoRepository } from '../../../../domain/repositories/pla
 import { PlanEntrenamiento } from '../../../../domain/entities/plan-entrenamiento.entity';
 import { PlanEntrenamientoOrmEntity } from './orm-entities/plan-entrenamiento.orm-entity';
 import { PlanEntrenamientoPersistenceMapper } from './mappers/plan-entrenamiento.persistence-mapper';
-import { EstadoPlan } from '../../../../domain/enums/estado-plan.enums';
+import { EstadoPlan } from '../../../../domain/enums/estado-plan.enum';
 
 @Injectable()
 export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepository{
@@ -36,7 +36,7 @@ export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepo
     await this.repo.save(orm);
   }
 
-  async findById(id: string): Promise<PlanEntrenamiento | null> {
+  async findById(id: number): Promise<PlanEntrenamiento | null> {
     const orm = await this.repo.findOne({
       where: { id },
       relations: {'rutinas':true },
@@ -44,7 +44,7 @@ export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepo
     return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
   }
 
-  async findActivoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null> {
+  async findActivoByAlumno(alumnoId: number): Promise<PlanEntrenamiento | null> {
     const orm = await this.repo.findOne({
       where: { alumnoId, estado: EstadoPlan.ACTIVO },
       relations: {'rutinas':true },
@@ -52,7 +52,7 @@ export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepo
     return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
   }
 
-  async findUltimoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null> {
+  async findUltimoByAlumno(alumnoId: number): Promise<PlanEntrenamiento | null> {
     const orm = await this.repo.findOne({
       where: { alumnoId },
       order: { numeroPlan: 'DESC' },
@@ -61,7 +61,7 @@ export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepo
     return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
   }
 
-  async findHistorialByAlumno(alumnoId: string): Promise<PlanEntrenamiento[]> {
+  async findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]> {
     const orms = await this.repo.find({
       where: { alumnoId },
       order: { numeroPlan: 'DESC' },

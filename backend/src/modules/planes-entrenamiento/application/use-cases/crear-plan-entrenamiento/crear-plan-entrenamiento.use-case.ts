@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@nestjs/common';
-
 import {
   PLAN_ENTRENAMIENTO_REPOSITORY,
   type PlanEntrenamientoRepository,
@@ -7,10 +6,8 @@ import {
 import { PlanEntrenamientoFactory } from '../../../domain/factories/plan-entrenamiento.factory';
 import { AlumnoSinPlanActivoValidator } from '../../validators/alumno-sin-plan-activo.validator';
 import { Pausa } from '../../../domain/value-objects/pausa.vo';
-import {
-  RELOJ_PORT,
-  type RelojPort,
-} from '../../../../../shared/application/ports/reloj.port';
+import { SeriesRepeticiones } from '../../../domain/value-objects/series-repeticiones.vo';
+import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
 import { CrearPlanEntrenamientoCommand } from './crear-plan-entrenamiento.command';
 import { PlanEntrenamientoResponse } from '../../responses/plan-entrenamiento.response';
 
@@ -25,21 +22,21 @@ export class CrearPlanEntrenamientoUseCase {
     private readonly reloj: RelojPort,
   ) {}
 
-  async execute(
-    command: CrearPlanEntrenamientoCommand,
-  ): Promise<PlanEntrenamientoResponse> {
-    // 1) Validaciones que necesitan consultar datos externos
+  async execute(command: CrearPlanEntrenamientoCommand): Promise<PlanEntrenamientoResponse> {
+    // 1) Validaciones externas
     await this.validator.validar(command.alumnoId);
 
-    // 2) Número de plan: secuencial por alumno
+    // 2) Número de plan secuencial por alumno
     const numeroPlan = await this.obtenerSiguienteNumeroPlan(command.alumnoId);
 
-    // 3) Construcción del agregado vía factory (dominio puro)
+    // 3) Construcción del agregado vía factory
+    const fechaActual = this.reloj.ahora();
     const plan = this.factory.crear({
       alumnoId: command.alumnoId,
       objetivoId: command.objetivoId,
       nombre: command.nombre,
       fechaInicio: command.fechaInicio,
+      fechaActual,
       numeroPlan,
       microPausa: Pausa.crear(command.microPausa),
       macroPausa: Pausa.crear(command.macroPausa),
@@ -49,6 +46,9 @@ export class CrearPlanEntrenamientoUseCase {
           tipo: i.tipo,
           pesoInicialRecomendado: i.pesoInicialRecomendado,
           observacion: i.observacion,
+          seriesRepeticiones: i.seriesRepeticiones
+            ? SeriesRepeticiones.crear(i.seriesRepeticiones.series, i.seriesRepeticiones.repeticiones)
+            : null,
         })),
       })),
       calentamientoIds: command.calentamientoIds,
@@ -57,13 +57,13 @@ export class CrearPlanEntrenamientoUseCase {
     });
 
     // 4) Persistencia
-    await this.repository.save(plan);
+    const planGuardado = await this.repository.save(plan);
 
-    // 5) Response ya resuelta para el frontend
-    return PlanEntrenamientoResponse.desdeDominio(plan, this.reloj.ahora());
+    // 5) Response resuelta
+    return PlanEntrenamientoResponse.desdeDominio(planGuardado, fechaActual);
   }
 
-  private async obtenerSiguienteNumeroPlan(alumnoId: string): Promise<number> {
+  private async obtenerSiguienteNumeroPlan(alumnoId: number): Promise<number> {
     const ultimo = await this.repository.findUltimoByAlumno(alumnoId);
     return ultimo ? ultimo.getNumeroPlan() + 1 : 1;
   }

@@ -12,7 +12,7 @@ import { ALUMNO_REPOSITORY } from '../domain/repositories/alumno.repository';
 // Puertos y Adaptadores de Shared
 import { GENERADOR_ID } from '../../../shared/application/ports/generador-id.port';
 import { RELOJ_PORT } from '../../../shared/application/ports/reloj.port';
-import { UuidGeneradorIdAdapter } from '../../../shared/infrastructure/adapters/uuid-generador-id.adapter';
+import { UuidGeneradorIdAdapter } from '../../../shared/infrastructure/adapters/generador-id-numerico.adapter';
 import { RelojSystemAdapter } from '../../../shared/infrastructure/adapters/reloj.system';
 
 // Validators y Use Cases

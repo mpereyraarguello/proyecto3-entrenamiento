@@ -10,7 +10,7 @@ import { NumeroRutina } from '../../../../../domain/value-objects/numero-rutina.
 import { PeriodoPlan } from '../../../../../domain/value-objects/periodo-plan.vo';
 import { Pausa } from '../../../../../domain/value-objects/pausa.vo';
 import { SeriesRepeticiones } from '../../../../../domain/value-objects/series-repeticiones.vo';
-import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enums';
+import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enum';
 import { TipoEjercicio } from '../../../../../../../shared/domain/enums/tipo-ejercicio.enum';
 
 export class PlanEntrenamientoPersistenceMapper {
