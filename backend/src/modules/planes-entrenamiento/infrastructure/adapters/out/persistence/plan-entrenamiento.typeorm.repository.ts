@@ -28,12 +28,13 @@ export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepo
     return count > 0; // Si hay al menos 1, devuelve true
   }
 
-  async save(plan: PlanEntrenamiento): Promise<void> {
+  async save(plan: PlanEntrenamiento): Promise<PlanEntrenamiento> {
     const orm = PlanEntrenamientoPersistenceMapper.toOrm(plan);
-    
-    // Usamos save porque maneja tanto INSERT como UPDATE.
-    // Al tener cascade: true en las rutinas e ítems, TypeORM guarda todo el agregado.
-    await this.repo.save(orm);
+    if(plan.getId() === 0){
+      orm.id = undefined as any
+    }
+    const guardado = await this.repo.save(orm);
+    return PlanEntrenamientoPersistenceMapper.toDomain(guardado);
   }
 
   async findById(id: number): Promise<PlanEntrenamiento | null> {

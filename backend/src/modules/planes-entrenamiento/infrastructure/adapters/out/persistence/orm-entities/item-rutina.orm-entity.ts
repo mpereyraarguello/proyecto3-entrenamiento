@@ -1,37 +1,49 @@
-import { Column, Entity, ManyToOne, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { RutinaOrmEntity } from './rutina.orm-entity';
 
 @Entity('items_rutina')
 export class ItemRutinaOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id: string;
+  @PrimaryGeneratedColumn()
+  id!: number;
 
-  @Column('varchar', { length: 36 })
-  ejercicioId: string;
+  @Column('int', { name: 'ejercicio_id' })
+  ejercicioId!: number;
 
   @Column('varchar', { length: 50 })
-  tipo: string;
+  tipo!: string;
 
-  @Column('decimal', { precision: 10, scale: 2, nullable: true })
-  pesoInicialRecomendado: number | null;
+  @Column('decimal', {
+    precision: 10,
+    scale: 2,
+    nullable: true,
+    name: 'peso_inicial_recomendado',
+  })
+  pesoInicialRecomendado!: number | null;
 
   @Column('text', { nullable: true })
-  observacion: string | null;
+  observacion!: string | null;
 
   @Column('int', { nullable: true })
-  series: number | null;
+  series!: number | null;
 
   @Column('int', { nullable: true })
-  repeticiones: number | null;
+  repeticiones!: number | null;
 
   @Column('int')
-  orden: number;
+  orden!: number;
 
   @ManyToOne(() => RutinaOrmEntity, (rutina) => rutina.items, {
     onDelete: 'CASCADE',
   })
-  rutina: RutinaOrmEntity;
+  @JoinColumn({ name: 'rutina_id' })
+  rutina!: RutinaOrmEntity;
 
-  @Column('varchar', { length: 36 })
-  rutinaId: string;
+  @Column('int', { name: 'rutina_id' })
+  rutinaId!: number;
 }
