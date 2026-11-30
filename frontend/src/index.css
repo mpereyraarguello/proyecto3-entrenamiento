@@ -34,9 +34,22 @@
   --wine-red-hover: #a30000;
   --wine-red-glow: rgba(139, 0, 0, 0.35);
 
-  /* Tipografía Colvetica / Coolvetica */
+  /* Tipografía: todo en Coolvetica */
   --font-display: 'Coolvetica', 'Colvetica', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', 'Coolvetica', system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-display);
+
+  /* Alias para los componentes compartidos (src/components) */
+  --color-fondo: var(--bg-primary);
+  --color-gris-oscuro: var(--bg-surface);
+  --color-verde-neon: var(--neon-green);
+  --color-blanco: var(--text-primary);
+  --color-gris-verdoso: var(--text-muted);
+  --color-rojo-bordo: var(--wine-red);
+
+  --color-boton-primario: var(--neon-green);
+  --color-boton-secundario: var(--text-muted);
+
+  --fuente-base: var(--font-body);
 
   color-scheme: dark;
 }
