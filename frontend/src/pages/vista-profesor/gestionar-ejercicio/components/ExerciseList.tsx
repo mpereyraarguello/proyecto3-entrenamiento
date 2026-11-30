@@ -1,14 +1,10 @@
 import React, { useState } from 'react'
 import type { Exercise } from '../../../../types/exercise'
 import { EXERCISE_TYPES, MUSCLE_GROUPS } from '../../../../types/exercise'
-
-// --- COMPONENTES GENÉRICOS ---
 import { Select } from '../../../../components/Select/Select'
 import { Button } from '../../../../components/Button/Button'
 import { Badge } from '../../../../components/Badge/Badge'
 import { EmptyState } from '../../../../components/EmptyState/EmptyState'
-
-// --- ÍCONOS ---
 import { TrashIcon, MoveIcon } from '../../../../components/Icons'
 
 interface ExerciseListProps {

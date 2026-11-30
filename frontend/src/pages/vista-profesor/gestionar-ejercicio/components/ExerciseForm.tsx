@@ -7,7 +7,6 @@ import { CheckIcon, PlusIcon } from '../../../../components/Icons'
 import { ExerciseSelectors } from './ExerciseSelectors'
 import { ExerciseImageUploader } from './ExerciseImageUploader'
 
-// Definimos la interfaz de los valores del formulario (sin ID ni fecha)
 export type ExerciseFormValues = Omit<Exercise, 'id' | 'createdAt'>
 
 interface ExerciseFormProps {
