@@ -5,7 +5,6 @@ import { ExerciseForm } from './gestionar-ejercicio/components/ExerciseForm'
 import type { ExerciseFormValues } from './gestionar-ejercicio/components/ExerciseForm'
 import { ExerciseEdit } from './gestionar-ejercicio/editar-ejercicio/components/ExerciseEdit'
 import { ExerciseCardPreview } from './gestionar-ejercicio/components/ExerciseCardPreview'
-import { ExerciseList } from './gestionar-ejercicio/components/ExerciseList'
 import { DashboardProfesorPage } from './dashboard/dashboardProfesor'
 import { CrearPlanEntrenamientoPage } from './gestionar-plan-entrenamiento/crear-plan-entrenamiento/CrearPlanEntrenamientoPage'
 import { CrearAlumnoPage } from './gestionar-alumno/crear-alumno/CrearAlumnoPage'
@@ -302,11 +301,6 @@ export default function VistaProfesor() {
               </div>
             </div>
           </main>
-          <ExerciseList
-            exercises={exercises}
-            onDeleteExercise={handleDeleteExercise}
-            onSelectForEdit={handleStartEdit}
-          />
         </>
       )}
 
