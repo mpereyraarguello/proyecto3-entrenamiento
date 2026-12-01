@@ -1,28 +1,27 @@
 import React from 'react'
-import { EXERCISE_TYPES, MUSCLE_GROUPS } from '../../../../types/exercise'
-import type { ExerciseType, MuscleGroup } from '../../../../types/exercise'
 import { 
   DumbbellIcon, HeartPulseIcon, FlameIcon, ShieldZapIcon, ActivityIcon 
 } from '../../../../components/Icons';
+import{ GrupoMuscular} from '../../../../types/exercise';
+import { TipoEjercicio } from '../../../../types/exercise';
 
 interface ExerciseSelectorsProps {
-  tipoEjercicio: ExerciseType
-  onChangeTipo: (tipo: ExerciseType) => void
-  grupoMuscular: MuscleGroup
-  onChangeGrupo: (grupo: MuscleGroup) => void
+  tipoEjercicio: TipoEjercicio
+  onChangeTipo: (tipo: TipoEjercicio) => void
+  grupoMuscular: GrupoMuscular
+  onChangeGrupo: (grupo: GrupoMuscular) => void
 }
 
 export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
   tipoEjercicio, onChangeTipo, grupoMuscular, onChangeGrupo
 }) => {
   
-  const getTypeIcon = (typeId: ExerciseType) => {
+  const getTypeIcon = (typeId: TipoEjercicio) => {
     switch (typeId) {
-      case 'fuerza': return <DumbbellIcon size={20} />
-      case 'cardio': return <HeartPulseIcon size={20} />
-      case 'calentamiento': return <FlameIcon size={20} />
-      case 'core': return <ShieldZapIcon size={20} />
-      case 'estiramiento': return <ActivityIcon size={20} />
+      case 'Core': return <ShieldZapIcon size={20} />
+      case 'Fuerza': return <DumbbellIcon size={20} />
+      case 'Cardio': return <HeartPulseIcon size={20} />
+      case 'Estiramiento': return <ActivityIcon size={20} />
       default: return <DumbbellIcon size={20} />
     }
   }
@@ -34,18 +33,18 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
           <span>Tipo de Ejercicio *</span>
         </label>
         <div className="type-chips-grid">
-          {EXERCISE_TYPES.map((type) => {
-            const isActive = tipoEjercicio === type.id
+          {Object.values(TipoEjercicio).map((tipo) => {
+            const isActive = tipoEjercicio === tipo
             return (
               <button
-                key={type.id}
+                key={tipo}
                 type="button"
                 className={`type-chip ${isActive ? 'active' : ''}`}
-                onClick={() => onChangeTipo(type.id)}
-                title={type.description}
+                onClick={() => onChangeTipo(tipo)}
+                title={tipo}
               >
-                <div className="chip-icon">{getTypeIcon(type.id)}</div>
-                <div className="chip-label">{type.label}</div>
+                <div className="chip-icon">{getTypeIcon(tipo)}</div>
+                <div className="chip-label">{tipo}</div>
               </button>
             )
           })}
@@ -57,16 +56,16 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
           <span>Grupo Muscular *</span>
         </label>
         <div className="muscle-grid">
-          {MUSCLE_GROUPS.map((group) => {
-            const isActive = grupoMuscular === group.id
+          {Object.values(GrupoMuscular).map((grupo) => {
+            const isActive = grupoMuscular === grupo
             return (
               <button
-                key={group.id}
+                key={grupo}
                 type="button"
                 className={`muscle-chip ${isActive ? 'active' : ''}`}
-                onClick={() => onChangeGrupo(group.id)}
+                onClick={() => onChangeGrupo(grupo)}
               >
-                <span>{group.label}</span>
+                <span>{grupo}</span>
               </button>
             )
           })}

@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import type { Exercise } from '../../../../../types/exercise'
-import { EXERCISE_TYPES, MUSCLE_GROUPS } from '../../../../../types/exercise'
+import { GrupoMuscular, TipoEjercicio, type Exercise } from '../../../../../types/exercise'
 import { Button } from '../../../../../components/Button/Button'
 import { Badge } from '../../../../../components/Badge/Badge'
 import { EmptyState } from '../../../../../components/EmptyState/EmptyState'
@@ -58,8 +57,8 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
     setSelectedType('todos')
   }
 
-  const selectedMuscleLabel = MUSCLE_GROUPS.find((m) => m.id === selectedMuscle)?.label || selectedMuscle
-  const selectedTypeLabel = EXERCISE_TYPES.find((t) => t.id === selectedType)?.label || selectedType
+  const selectedMuscleLabel = Object.values(GrupoMuscular).find((m) => m === selectedMuscle) || selectedMuscle
+  const selectedTypeLabel = Object.values(TipoEjercicio).find((t) => t === selectedType) || selectedType
 
   return (
     <div className="search-page-container">
@@ -102,12 +101,12 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
             <button type="button" className={`filter-pill ${selectedType === 'todos' ? 'active' : ''}`} onClick={() => setSelectedType('todos')}>
               Todos los tipos
             </button>
-            {EXERCISE_TYPES.map((type) => {
-              const isActive = selectedType === type.id
+            {Object.values(TipoEjercicio).map((type) => {
+              const isActive = selectedType === type
               return (
-                <button key={type.id} type="button" className={`filter-pill ${isActive ? 'active' : ''}`} onClick={() => setSelectedType(type.id)}>
-                  <span className="pill-icon">{getTypeIcon(type.id)}</span>
-                  <span>{type.label}</span>
+                <button key={type} type="button" className={`filter-pill ${isActive ? 'active' : ''}`} onClick={() => setSelectedType(type)}>
+                  <span className="pill-icon">{getTypeIcon(type)}</span>
+                  <span>{type}</span>
                 </button>
               )
             })}
@@ -120,11 +119,11 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
             <button type="button" className={`filter-pill ${selectedMuscle === 'todos' ? 'active' : ''}`} onClick={() => setSelectedMuscle('todos')}>
               Todos los grupos
             </button>
-            {MUSCLE_GROUPS.map((group) => {
-              const isActive = selectedMuscle === group.id
+            {Object.values(GrupoMuscular).map((group) => {
+              const isActive = selectedMuscle === group
               return (
-                <button key={group.id} type="button" className={`filter-pill ${isActive ? 'active' : ''}`} onClick={() => setSelectedMuscle(group.id)}>
-                  <span>{group.label}</span>
+                <button key={group} type="button" className={`filter-pill ${isActive ? 'active' : ''}`} onClick={() => setSelectedMuscle(group)}>
+                  <span>{group}</span>
                 </button>
               )
             })}
@@ -172,8 +171,8 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
       ) : (
         <div className="results-grid">
           {filteredExercises.map((exercise) => {
-            const muscleObj = MUSCLE_GROUPS.find((m) => m.id === exercise.grupoMuscular)
-            const typeObj = EXERCISE_TYPES.find((t) => t.id === exercise.tipoEjercicio)
+            const muscleObj = Object.values(GrupoMuscular).find((m) => m === exercise.grupoMuscular)
+            const typeObj = Object.values(TipoEjercicio).find((t) => t === exercise.tipoEjercicio)
 
             return (
               <div key={exercise.id} className="result-card">
@@ -186,10 +185,10 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
                   <div className="result-meta-area">
                     <div className="result-tags-row">
                       <Badge variante="exito" tamano="chico" className="meta-badge-neon">
-                        {typeObj?.label || exercise.tipoEjercicio}
+                        {exercise.tipoEjercicio}
                       </Badge>
                       <Badge variante="neutral" tamano="chico">
-                        {muscleObj?.label || exercise.grupoMuscular}
+                        {exercise.grupoMuscular}
                       </Badge>
                     </div>
                     <p className={`result-observation-snippet ${!exercise.observacion ? 'muted' : ''}`}>
@@ -254,13 +253,13 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
               <div className="meta-row">
                 <span className="meta-label">Tipo de Ejercicio</span>
                 <Badge variante="exito" className="meta-badge-neon">
-                  {EXERCISE_TYPES.find((t) => t.id === activeModalExercise.tipoEjercicio)?.label}
+                  {activeModalExercise.tipoEjercicio}
                 </Badge>
               </div>
               <div className="meta-row">
                 <span className="meta-label">Grupo Muscular</span>
                 <span className="meta-value">
-                  {MUSCLE_GROUPS.find((m) => m.id === activeModalExercise.grupoMuscular)?.label}
+                  {activeModalExercise.grupoMuscular}
                 </span>
               </div>
               {activeModalExercise.observacion && (

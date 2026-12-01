@@ -1,6 +1,9 @@
-// src/pages/vista-profesor/VistaProfesor.tsx
-import { useState, useEffect } from 'react'
-import type { Exercise, ExerciseType, MuscleGroup } from '../../types/exercise'
+import { useState } from 'react'
+import type { Exercise } from '../../types/exercise'
+import { GrupoMuscular, TipoEjercicio } from '../../types/exercise'
+import { useExercises } from '../../context/ExerciseContext'
+import { LoadingSpinner } from '../../components/LoadingSpinner/LoadingSpinner'
+import { ErrorMessage } from '../../components/ErrorMessage/ErrorMessage'
 import { ExerciseForm } from './gestionar-ejercicio/components/ExerciseForm'
 import type { ExerciseFormValues } from './gestionar-ejercicio/components/ExerciseForm'
 import { ExerciseEdit } from './gestionar-ejercicio/editar-ejercicio/components/ExerciseEdit'
@@ -11,7 +14,6 @@ import { CrearAlumnoPage } from './gestionar-alumno/crear-alumno/CrearAlumnoPage
 import { ModificarAlumnoPage } from './gestionar-alumno/modificar-alumno/ModificarAlumnoPage'
 import { CheckIcon, DumbbellIcon, PlusIcon, SearchIcon, EditIcon } from '../../components/Icons'
 import { UserPlusIcon, UserEditIcon } from './gestionar-alumno/components-comunes/Icons'
-import { INITIAL_EXERCISES } from '../../data/initialExercises'
 import { ConsultarEjercicio } from './gestionar-ejercicio/consultar-ejercicio/components/ExerciseConsult'
 
 type TabId =
@@ -23,42 +25,32 @@ type TabId =
   | 'crear-alumno'
   | 'modificar-alumno'
 
+const INITIAL_FORM_VALUES: ExerciseFormValues = {
+  nombre: '',
+  observacion: '',
+  imagenUrl: '/exercise-example.png',
+  grupoMuscular: GrupoMuscular.TREN_INFERIOR,
+  tipoEjercicio: TipoEjercicio.FUERZA,
+}
+
 export default function VistaProfesor() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard')
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null)
-
-  const [exercises, setExercises] = useState<Exercise[]>(() => {
-    try {
-      const saved = localStorage.getItem('gym_exercises_data')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch {
-      // Fallback
-    }
-    return INITIAL_EXERCISES
-  })
-
-  // 1. El estado ahora coincide con ExerciseFormValues (sin id ni createdAt)
-  const [formData, setFormData] = useState<ExerciseFormValues>({
-    nombre: '',
-    observacion: '',
-    imagenUrl: '/exercise-example.png',
-    grupoMuscular: 'piernas' as MuscleGroup, // Asegurate que este ID exista en tus MUSCLE_GROUPS
-    tipoEjercicio: 'fuerza' as ExerciseType,
-  })
-
+  
+  const [formData, setFormData] = useState<ExerciseFormValues>(INITIAL_FORM_VALUES)
   const [errorNombre, setErrorNombre] = useState<string>('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('gym_exercises_data', JSON.stringify(exercises))
-    } catch (e) {
-      console.error('Error saving exercises:', e)
-    }
-  }, [exercises])
+
+  const { 
+    exercises, 
+    cargando, 
+    error, 
+    recargar, 
+    crearEjercicio, 
+    actualizarEjercicio, 
+    eliminarEjercicio 
+  } = useExercises()
 
   const showToast = (msg: string) => {
     setToastMessage(msg)
@@ -72,36 +64,31 @@ export default function VistaProfesor() {
     }
   }
 
-  // 2. Nueva función para guardar (El ExerciseForm solo llama a onSubmit, nosotros creamos el objeto)
-  const handleCreateSubmit = () => {
+  const handleCreateSubmit = async () => {
     if (!formData.nombre.trim()) {
       setErrorNombre('El nombre del ejercicio es obligatorio.')
       return
     }
-    setErrorNombre('')
-
-    const newExercise: Exercise = {
-      id: Date.now().toString(),
-      createdAt: new Date().toISOString(),
-      ...formData,
-      imagenUrl: formData.imagenUrl.trim() || '/exercise-example.png',
-      nombre: formData.nombre.trim(),
-      observacion: formData.observacion.trim(),
+    
+    try {
+      await crearEjercicio(formData) // Llama al backend
+      showToast(`¡Ejercicio "${formData.nombre}" registrado exitosamente!`)
+      handleResetRegisterForm()
+      setActiveTab('consulta')
+    } catch (err) {
+      showToast('Error al registrar el ejercicio')
     }
-
-    setExercises((prev) => [newExercise, ...prev])
-    showToast(`¡Ejercicio "${newExercise.nombre}" registrado exitosamente!`)
-    handleResetRegisterForm()
-    setActiveTab('consulta')
   }
 
-  const handleUpdateExercise = (updatedExercise: Exercise) => {
-    setExercises((prev) =>
-      prev.map((ex) => (ex.id === updatedExercise.id ? updatedExercise : ex))
-    )
-    showToast(`¡Ejercicio "${updatedExercise.nombre}" actualizado con éxito!`)
-    setEditingExercise(null)
-    setActiveTab('consulta')
+  const handleUpdateExercise = async (updatedExercise: Exercise) => {
+    try {
+      await actualizarEjercicio(updatedExercise.id, updatedExercise) // Llama al backend
+      showToast(`¡Ejercicio "${updatedExercise.nombre}" actualizado con éxito!`)
+      setEditingExercise(null)
+      setActiveTab('consulta')
+    } catch (err) {
+      showToast('Error al actualizar el ejercicio')
+    }
   }
 
   const handleStartEdit = (exercise: Exercise) => {
@@ -115,24 +102,25 @@ export default function VistaProfesor() {
     setActiveTab('consulta')
   }
 
-  const handleDeleteExercise = (id: string) => {
-    const toDelete = exercises.find((e) => e.id === id)
-    setExercises((prev) => prev.filter((e) => e.id !== id))
-    if (editingExercise?.id === id) {
-      setEditingExercise(null)
-      setActiveTab('consulta')
+  const handleDeleteExercise = async (id: string) => {
+    try {
+      const toDelete = exercises.find((e) => e.id === id)
+      
+      await eliminarEjercicio(id) // Llama al backend
+      
+      if (editingExercise?.id === id) {
+        setEditingExercise(null)
+        setActiveTab('consulta')
+      }
+      
+      if (toDelete) showToast(`Ejercicio "${toDelete.nombre}" eliminado.`)
+    } catch (err) {
+      showToast('Error al eliminar el ejercicio')
     }
-    if (toDelete) showToast(`Ejercicio "${toDelete.nombre}" eliminado.`)
   }
 
   const handleResetRegisterForm = () => {
-    setFormData({
-      nombre: '',
-      observacion: '',
-      imagenUrl: '/exercise-example.png',
-      grupoMuscular: 'piernas' as MuscleGroup,
-      tipoEjercicio: 'fuerza' as ExerciseType,
-    })
+    setFormData(INITIAL_FORM_VALUES)
     setErrorNombre('')
   }
 
@@ -144,6 +132,9 @@ export default function VistaProfesor() {
     setActiveTab('registro')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  if (cargando) return <LoadingSpinner mensaje="Cargando ejercicios..." />
+  if (error) return <ErrorMessage mensaje={error} onReintentar={recargar} />
 
   return (
     <div className="app-container">
@@ -178,7 +169,7 @@ export default function VistaProfesor() {
             <button
               type="button"
               className={`nav-tab-btn ${activeTab === 'registro' ? 'active' : ''}`}
-              onClick={() => { setEditingExercise(null); setActiveTab('registro') }}
+              onClick={() => { setEditingExercise(null); handleResetRegisterForm(); setActiveTab('registro') }}
             >
               <PlusIcon size={18} />
               Registrar Ejercicio
@@ -251,7 +242,6 @@ export default function VistaProfesor() {
         <>
           <main className="main-layout">
             <div className="form-column">
-              {/* NUEVAS PROPS PARA EL FORMULARIO */}
               <ExerciseForm
                 currentValues={formData}
                 onFormChange={handleFormChange}
@@ -304,13 +294,11 @@ export default function VistaProfesor() {
         </>
       )}
 
-      {/* VISTA: Registrar Alumno */}
       {activeTab === 'crear-alumno' && <CrearAlumnoPage />}
 
-      {/* VISTA: Modificar Alumno */}
       {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
 
-      {/* Toast */}
+
       {toastMessage && (
         <div className="toast-notification">
           <div

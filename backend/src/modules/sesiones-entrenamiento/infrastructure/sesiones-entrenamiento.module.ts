@@ -18,7 +18,7 @@ import { PLAN_CONSULTA_PORT } from '../application/ports/plan-consulta.port';
 import { PlanConsultaAdapter } from './adapters/out/modules/plan-consulta.adapter';
 import { GENERADOR_ID } from '../../../shared/application/ports/generador-id.port';
 import { RELOJ_PORT } from '../../../shared/application/ports/reloj.port';
-import { UuidGeneradorIdAdapter } from '../../../shared/infrastructure/adapters/generador-id-numerico.adapter';
+import { UuidGeneradorIdAdapter } from '../../../shared/infrastructure/adapters/uuid.generador-id';
 import { RelojSystemAdapter } from '../../../shared/infrastructure/adapters/reloj.system';
 
 // Validators
