@@ -145,7 +145,6 @@ export default function VistaProfesor() {
               <SearchIcon size={18} /> Consultar Ejercicios
             </button>
 
-            {/* 4. Usamos la función de reseteo en el botón de la barra de navegación */}
             <button 
               type="button" 
               className={`nav-tab-btn ${activeTab === 'registro' ? 'active' : ''}`} 
