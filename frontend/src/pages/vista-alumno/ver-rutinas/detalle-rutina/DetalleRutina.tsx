@@ -1,9 +1,10 @@
-// DetalleRutina.tsx
+
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
 import MensajeEstado from "../components-comunes/MensajeEstado";
+
 import type { RutinaDetalle } from "../types/rutinas.types";
 import PausasRecomendadas from "./components/PausasRecomendadas";
 import ProgresionSemanal from "./components/ProgresionSemanal";
@@ -13,6 +14,8 @@ import SeccionEjercicios from "./components/SeccionEjercicios";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
 import { obtenerDetalleRutina } from "./services/detalleRutinaApi";
 import "./DetalleRutina.css";
+import  { Badge } from "../../../../components/Badge/Badge";
+import  { Button } from "../../../../components/Button/Button";
 
 const IconoRutina = () => (
   <svg
@@ -46,16 +49,47 @@ const IconoPlay = () => (
   </svg>
 );
 
+const IconoPeso = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6 6v12" />
+    <path d="M18 6v12" />
+    <path d="M3 8v8" />
+    <path d="M21 8v8" />
+    <path d="M6 12h12" />
+  </svg>
+);
+
 export default function DetalleRutina() {
   const navigate = useNavigate();
-  const { id: planId, idRutina } = useParams<{ id: string; idRutina: string }>();
+  const { id: planId, idRutina } = useParams<{
+    id: string;
+    idRutina: string;
+  }>();
 
   const [rutina, setRutina] = useState<RutinaDetalle | null>(null);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!idRutina) return;
+    if (!idRutina) {
+      setError(true);
+      setCargando(false);
+      return;
+    }
+
+    setCargando(true);
+    setError(false);
+
     obtenerDetalleRutina(idRutina)
       .then((data) => {
         if (data) {
@@ -113,8 +147,6 @@ export default function DetalleRutina() {
           />
         )}
 
-
-
         {!cargando && !error && rutina && (
           <div className="detalle-rutina__contenido">
             <PausasRecomendadas pausas={rutina.pausas} />
@@ -125,7 +157,13 @@ export default function DetalleRutina() {
 
             <SeccionCore titulo="Core" ejercicios={rutina.core} />
 
-            <SeccionFuerza titulo="Fuerza" ejercicios={rutina.fuerza} />
+            <section className="detalle-rutina__fuerza">
+              <SeccionFuerza
+                titulo="Fuerza"
+                ejercicios={rutina.fuerza}
+              />
+
+            </section>
 
             <SeccionCardio cardio={rutina.cardio} />
 
@@ -134,21 +172,22 @@ export default function DetalleRutina() {
             />
 
             <div className="detalle-rutina__acciones">
-              <button
+              <Button
+                variante="primario"
                 type="button"
-                className="detalle-rutina__boton detalle-rutina__boton--iniciar"
                 onClick={iniciarSesion}
+                icono={<IconoPlay />}
               >
-                <IconoPlay />
                 Iniciar
-              </button>
-              <button
+              </Button>
+
+              <Button
+                variante="cancelar"
                 type="button"
-                className="detalle-rutina__boton detalle-rutina__boton--cancelar"
                 onClick={volverALista}
               >
                 Cancelar
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -160,4 +199,3 @@ export default function DetalleRutina() {
 // Subsecciones semánticas reutilizando SeccionEjercicios para legibilidad
 const SeccionCore = SeccionEjercicios;
 const SeccionFuerza = SeccionEjercicios;
-
