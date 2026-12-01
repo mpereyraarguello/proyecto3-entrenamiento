@@ -30,7 +30,7 @@ export class AlumnoUnicoValidator {
   }
 
   async validarParaModificar(
-    idActual: string,
+    idActual: number,
     nuevoCorreo: string,
     nuevoDni: string,
   ): Promise<void> {

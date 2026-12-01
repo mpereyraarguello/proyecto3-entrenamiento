@@ -7,16 +7,13 @@ import { ModificarAlumnoUseCase } from '../../../../application/use-cases/modifi
 import { ModificarAlumnoCommand } from '../../../../application/use-cases/modificar-alumno/modificar-alumno.command';
 import { EliminarAlumnoUseCase } from '../../../../application/use-cases/eliminar-alumno/eliminar-alumno.use-case';
 import { EliminarAlumnoCommand } from '../../../../application/use-cases/eliminar-alumno/eliminar-alumno.command';
-import { ObtenerAlumnoUseCase } from '../../../../application/use-cases/obtener-alumno/obtener-alumno.use-case';
-import { ObtenerAlumnoCommand } from '../../../../application/use-cases/obtener-alumno/obtener-alumno.command';
-import { ListarAlumnosUseCase } from '../../../../application/use-cases/listar-alumnos/listar-alumnos.use-case';
-import { ListarAlumnosCommand } from '../../../../application/use-cases/listar-alumnos/listar-alumnos.command';
 
 // DTOs y Responses
 import { CrearAlumnoDto } from './dtos/crear-alumno.dto';
 import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { ListarAlumnosQueryDto } from './dtos/listar-alumnos-query.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
+import { AlumnoFinder } from 'src/modules/alumnos/application/finders/alumno.finder';
 
 @Controller('alumnos')
 export class AlumnosController {
@@ -24,8 +21,7 @@ export class AlumnosController {
     private readonly crearAlumnoUseCase: CrearAlumnoUseCase,
     private readonly modificarAlumnoUseCase: ModificarAlumnoUseCase,
     private readonly eliminarAlumnoUseCase: EliminarAlumnoUseCase,
-    private readonly obtenerAlumnoUseCase: ObtenerAlumnoUseCase,
-    private readonly listarAlumnosUseCase: ListarAlumnosUseCase,
+    private readonly alumnoFinder: AlumnoFinder,
   ) {}
 
   @Post()
@@ -48,19 +44,17 @@ export class AlumnosController {
   async findAll(
     @Query() query: ListarAlumnosQueryDto,
   ): Promise<AlumnoResponse[]> {
-    const command = new ListarAlumnosCommand(query.termino);
-    return this.listarAlumnosUseCase.execute(command);
+    return this.alumnoFinder.findAll(query.termino);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<AlumnoResponse> {
-    const command = new ObtenerAlumnoCommand(id);
-    return this.obtenerAlumnoUseCase.execute(command);
+  async findOne(@Param('id') id: number): Promise<AlumnoResponse> {
+    return this.alumnoFinder.findById(id);
   }
 
   @Patch(':id')
   async update(
-    @Param('id') id: string,
+    @Param('id') id: number,
     @Body() dto: ModificarAlumnoDto,
   ): Promise<AlumnoResponse> {
     const command = new ModificarAlumnoCommand(
@@ -79,7 +73,7 @@ export class AlumnosController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id') id: string): Promise<void> {
+  async remove(@Param('id') id: number): Promise<void> {
     const command = new EliminarAlumnoCommand(id);
     await this.eliminarAlumnoUseCase.execute(command);
   }

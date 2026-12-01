@@ -23,6 +23,9 @@ export class AlumnoPersistenceMapper {
 
   static toOrm(dominio: Alumno): AlumnoOrmEntity {
     const orm = new AlumnoOrmEntity();
+    if(dominio.getId() === 0) {
+      orm.id = dominio.getId(); // Permitir que la base de datos genere el ID automáticamente
+    }
     orm.id = dominio.getId();
     orm.nombre = dominio.getNombre();
     orm.apellido = dominio.getApellido();

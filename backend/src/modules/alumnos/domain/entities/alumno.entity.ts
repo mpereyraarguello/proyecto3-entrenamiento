@@ -5,7 +5,7 @@ import { AlumnoInvalidoException } from '../exceptions/alumno-invalido.exception
 import { AlumnoCreadoEvent } from '../events/alumno-creado.event';
 
 export interface AlumnoProps {
-  id: string;
+  id: number;
   nombre: string;
   apellido: string;
   dni: string;
@@ -20,7 +20,7 @@ export interface AlumnoProps {
 }
 
 export interface CrearAlumnoParams {
-  id: string;
+  id: number;
   nombre: string;
   apellido: string;
   dni: string;
@@ -49,12 +49,12 @@ const MAX_LONGITUD_NOMBRE = 50;
 
 export class Alumno extends AggregateRoot<string> {
   private constructor(private readonly props: AlumnoProps) {
-    super(props.id);
+    super(props.id.toString());
   }
 
   static crear(params: CrearAlumnoParams): Alumno {
-    if (!params.id || params.id.trim().length === 0) {
-      throw new AlumnoInvalidoException('El identificador del alumno es obligatorio.');
+    if (params.id !== undefined && params.id !== null && params.id < 0) {
+      throw new AlumnoInvalidoException('El identificador del alumno no puede ser negativo.');
     }
 
     const nombreLimpio = Alumno.validarNombre(params.nombre, 'nombre');
@@ -65,7 +65,7 @@ export class Alumno extends AggregateRoot<string> {
     const objetivosUnicos = Alumno.validarObjetivos(params.objetivos);
 
     const alumno = new Alumno({
-      id: params.id.trim(),
+      id: params.id,
       nombre: nombreLimpio,
       apellido: apellidoLimpio,
       dni: dniLimpio,
@@ -130,7 +130,7 @@ export class Alumno extends AggregateRoot<string> {
     this.props.actualizadoEn = fechaActual;
   }
 
-  getId(): string {
+  getId(): number {
     return this.props.id;
   }
 
