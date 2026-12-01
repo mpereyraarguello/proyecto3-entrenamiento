@@ -23,8 +23,6 @@ export class CrearAlumnoUseCase {
     @Inject(ALUMNO_REPOSITORY)
     private readonly repository: AlumnoRepository,
     private readonly validator: AlumnoUnicoValidator,
-    @Inject(GENERADOR_ID)
-    private readonly generadorId: GeneradorId,
     @Inject(RELOJ_PORT)
     private readonly reloj: RelojPort,
   ) {}
@@ -38,7 +36,7 @@ export class CrearAlumnoUseCase {
 
     // 3) Construir el agregado de dominio (simple -> Alumno.crear)
     const alumno = Alumno.crear({
-      id: this.generadorId.generar(),
+      id: 0,
       nombre: command.nombre,
       apellido: command.apellido,
       dni: command.dni,
@@ -50,9 +48,9 @@ export class CrearAlumnoUseCase {
     });
 
     // 4) Persistir el agregado
-    await this.repository.save(alumno);
+    const guardado = await this.repository.save(alumno);
 
     // 5) Devolver la response resuelta para el frontend
-    return AlumnoResponse.desdeDominio(alumno);
+    return AlumnoResponse.desdeDominio(guardado);
   }
 }

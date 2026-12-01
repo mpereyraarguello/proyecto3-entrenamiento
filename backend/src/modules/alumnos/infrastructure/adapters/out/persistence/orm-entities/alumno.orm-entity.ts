@@ -1,9 +1,9 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, PrimaryColumn, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('alumnos')
 export class AlumnoOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id!: string;
+  @PrimaryGeneratedColumn()
+  id!: number;
 
   @Column('varchar', { length: 50 })
   nombre!: string;

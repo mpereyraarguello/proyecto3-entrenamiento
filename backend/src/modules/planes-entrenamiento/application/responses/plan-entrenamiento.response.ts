@@ -85,4 +85,63 @@ export class PlanEntrenamientoResponse {
   private static formatearPausa(pausa: { getMinutos(): number; getSegundos(): number }): string {
     return `${pausa.getMinutos()}' ${pausa.getSegundos()}"`;
   }
+
+}
+
+// Para seguimiento
+
+export class ItemRutinaResumenResponse {
+  constructor(
+    public readonly id: number,
+    public readonly ejercicioId: number,
+    public readonly tipo: string,
+    public readonly pesoInicialRecomendado: number | null,
+    public readonly series: number | null,
+    public readonly repeticiones: number | null,
+  ) {}
+}
+
+export class RutinaResumenResponse {
+  constructor(
+    public readonly id: number,
+    public readonly numero: number,
+    public readonly items: ItemRutinaResumenResponse[],
+  ) {}
+}
+
+export class PlanResumenResponse {
+  constructor(
+    public readonly id: number,
+    public readonly alumnoId: number,
+    public readonly numeroPlan: number,
+    public readonly nombre: string,
+    public readonly fechaInicio: string,
+    public readonly fechaFin: string,
+    public readonly estado: string,
+    public readonly rutinas: RutinaResumenResponse[],
+  ) {}
+
+  static desdeDominio(plan: PlanEntrenamiento): PlanResumenResponse {
+    return new PlanResumenResponse(
+      plan.getId(),
+      plan.getAlumnoId(),
+      plan.getNumeroPlan(),
+      plan.getNombre(),
+      plan.getPeriodo().getInicio().toISOString(),
+      plan.getPeriodo().getFin().toISOString(),
+      plan.getEstado(),
+      plan.getRutinas().map((r) => ({
+        id: r.getId(),
+        numero: r.getNumero(),
+        items: r.getItems().map((i) => ({
+          id: i.getId(),
+          ejercicioId: i.getEjercicioId(),
+          tipo: i.getTipo(),
+          pesoInicialRecomendado: i.getPesoInicialRecomendado(),
+          series: i.getSeriesRepeticiones()?.getSeries() ?? null,
+          repeticiones: i.getSeriesRepeticiones()?.getRepeticiones() ?? null,
+        })),
+      })),
+    );
+  }
 }

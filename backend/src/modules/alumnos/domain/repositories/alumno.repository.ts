@@ -1,8 +1,9 @@
+import { AlumnoResponse } from '../../application/responses/alumno.response';
 import { Alumno } from '../entities/alumno.entity';
 
 export interface AlumnoRepository {
-  save(alumno: Alumno): Promise<void>;
-  findById(id: string): Promise<Alumno | null>;
+  save(alumno: Alumno): Promise<Alumno>;
+  findById(id: number): Promise<Alumno | null>;
   findByCorreo(correo: string): Promise<Alumno | null>;
   findByDni(dni: string): Promise<Alumno | null>;
   findAll(termino?: string): Promise<Alumno[]>;
