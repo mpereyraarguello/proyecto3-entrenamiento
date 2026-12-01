@@ -13,12 +13,16 @@ export class AlumnoTypeOrmRepository implements AlumnoRepository {
     private readonly ormRepo: Repository<AlumnoOrmEntity>,
   ) {}
 
-  async save(alumno: Alumno): Promise<void> {
+  async save(alumno: Alumno): Promise<Alumno> {
     const orm = AlumnoPersistenceMapper.toOrm(alumno);
-    await this.ormRepo.save(orm);
+    if(alumno.getId() === 0) {
+      orm.id = undefined as any; // Permitir que la base de datos genere el ID automáticamente
+    }
+    const guardado = await this.ormRepo.save(orm);
+    return AlumnoPersistenceMapper.toDomain(guardado);
   }
 
-  async findById(id: string): Promise<Alumno | null> {
+  async findById(id: number): Promise<Alumno | null> {
     const orm = await this.ormRepo.findOne({
       where: { id, activo: true },
     });
@@ -58,7 +62,7 @@ export class AlumnoTypeOrmRepository implements AlumnoRepository {
     return entities.map((orm) => AlumnoPersistenceMapper.toDomain(orm));
   }
 
-  async existePorId(id: string): Promise<boolean> {
+  async existePorId(id: number): Promise<boolean> {
     const count = await this.ormRepo.count({
       where: { id, activo: true },
     });

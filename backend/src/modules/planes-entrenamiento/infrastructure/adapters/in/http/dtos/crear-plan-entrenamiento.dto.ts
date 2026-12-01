@@ -4,78 +4,62 @@ import {
   ArrayMinSize,
   IsArray,
   IsDateString,
+  IsInt,
   IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsPhoneNumber,
   IsString,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ItemRutinaDto } from './item-rutina.dto';
-import { isNumberObject } from 'util/types';
-
-export class RutinaDto {
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => ItemRutinaDto)
-  items: ItemRutinaDto[];
-}
-
-class PausaDto {
-  @IsNumber()
-  @Min(0)
-  minutos: number;
-
-  @IsNumber()
-  @Min(0)
-  segundos: number;
-}
+import { CrearRutinaDto } from './crear-rutina.dto';
+import { PausaDto } from './pausa.dto';
+import { CANTIDAD_RUTINAS_POR_PLAN } from '../../../../../domain/constants/reglas-plan.constants';
 
 export class CrearPlanEntrenamientoDto {
-  @IsNumber()
-  @IsNotEmpty()
-  alumnoId: number;
+  @IsInt({ message: 'El alumnoId debe ser un número entero.' })
+  @Min(1, { message: 'El alumnoId debe ser mayor a 0.' })
+  alumnoId!: number;
 
-  @IsNumber()
-  @IsNotEmpty()
-  alumnoId: number;
+  @IsInt({ message: 'El objetivoId debe ser un número entero.' })
+  @Min(1, { message: 'El objetivoId debe ser mayor a 0.' })
+  objetivoId!: number;
 
-  @IsNumber()
-  @IsNotEmpty()
-  objetivoId: number;
+  @IsString({ message: 'El nombre debe ser texto.' })
+  @IsNotEmpty({ message: 'El nombre es obligatorio.' })
+  @MaxLength(150, { message: 'El nombre no puede superar los 150 caracteres.' })
+  nombre!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  nombre: string;
-
-  @IsDateString()
-  fechaInicio: string; // llega como string ISO, el controller lo convierte a Date
+  @IsDateString({}, { message: 'La fecha de inicio debe tener formato ISO (YYYY-MM-DD).' })
+  fechaInicio!: string;
 
   @ValidateNested()
   @Type(() => PausaDto)
-  microPausa: PausaDto;
+  microPausa!: PausaDto;
 
   @ValidateNested()
   @Type(() => PausaDto)
-  macroPausa: PausaDto;
+  macroPausa!: PausaDto;
 
   @IsArray()
-  @ArrayMinSize(3)
-  @ArrayMaxSize(3)
+  @ArrayMinSize(CANTIDAD_RUTINAS_POR_PLAN, {
+    message: `El plan debe tener exactamente ${CANTIDAD_RUTINAS_POR_PLAN} rutinas.`,
+  })
+  @ArrayMaxSize(CANTIDAD_RUTINAS_POR_PLAN, {
+    message: `El plan debe tener exactamente ${CANTIDAD_RUTINAS_POR_PLAN} rutinas.`,
+  })
   @ValidateNested({ each: true })
-  @Type(() => RutinaDto)
-  rutinas: RutinaDto[];
+  @Type(() => CrearRutinaDto)
+  rutinas!: CrearRutinaDto[];
 
   @IsArray()
-  @IsString({ each: true })
-  calentamientoIds: string[];
+  @IsInt({ each: true, message: 'Los IDs de calentamiento deben ser números.' })
+  calentamientoIds!: number[];
 
   @IsArray()
-  @IsString({ each: true })
-  estiramientoIds: string[];
+  @IsInt({ each: true, message: 'Los IDs de estiramiento deben ser números.' })
+  estiramientoIds!: number[];
 
   @IsArray()
-  @IsString({ each: true })
-  cardioIds: string[];
+  @IsInt({ each: true, message: 'Los IDs de cardio deben ser números.' })
+  cardioIds!: number[];
 }
