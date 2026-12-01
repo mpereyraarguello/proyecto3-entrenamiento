@@ -1,18 +1,19 @@
 // src/pages/vista-profesor/VistaProfesor.tsx
 import { useState, useEffect } from 'react'
 import type { Exercise, ExerciseType, MuscleGroup } from '../../types/exercise'
-import { ExerciseForm } from './gestionar-ejercicio/crear-ejercicio/components/ExerciseForm'
+import { ExerciseForm } from './gestionar-ejercicio/components/ExerciseForm'
+import type { ExerciseFormValues } from './gestionar-ejercicio/components/ExerciseForm'
 import { ExerciseEdit } from './gestionar-ejercicio/editar-ejercicio/components/ExerciseEdit'
-import { ExerciseCardPreview } from './gestionar-ejercicio/crear-ejercicio/components/ExerciseCardPreview'
+import { ExerciseCardPreview } from './gestionar-ejercicio/components/ExerciseCardPreview'
 import { ExerciseList } from './gestionar-ejercicio/components/ExerciseList'
-import { ExerciseSearch } from './gestionar-ejercicio/consultar-ejercicio/components/ExerciseSearch'
 import { DashboardProfesorPage } from './dashboard/dashboardProfesor'
 import { CrearPlanEntrenamientoPage } from './gestionar-plan-entrenamiento/crear-plan-entrenamiento/CrearPlanEntrenamientoPage'
-import { CheckIcon, DumbbellIcon, PlusIcon, SearchIcon, EditIcon } from './gestionar-ejercicio/components/Icons'
-import { INITIAL_EXERCISES } from '../../data/initialExercises'
 import { CrearAlumnoPage } from './gestionar-alumno/crear-alumno/CrearAlumnoPage'
 import { ModificarAlumnoPage } from './gestionar-alumno/modificar-alumno/ModificarAlumnoPage'
+import { CheckIcon, DumbbellIcon, PlusIcon, SearchIcon, EditIcon } from '../../components/Icons'
 import { UserPlusIcon, UserEditIcon } from './gestionar-alumno/components-comunes/Icons'
+import { INITIAL_EXERCISES } from '../../data/initialExercises'
+import { ConsultarEjercicio } from './gestionar-ejercicio/consultar-ejercicio/components/ExerciseConsult'
 
 type TabId =
   | 'dashboard'
@@ -40,14 +41,16 @@ export default function VistaProfesor() {
     return INITIAL_EXERCISES
   })
 
-  const [formData, setFormData] = useState({
+  // 1. El estado ahora coincide con ExerciseFormValues (sin id ni createdAt)
+  const [formData, setFormData] = useState<ExerciseFormValues>({
     nombre: '',
     observacion: '',
     imagenUrl: '/exercise-example.png',
-    grupoMuscular: 'Tren Inferior' as MuscleGroup,
+    grupoMuscular: 'piernas' as MuscleGroup, // Asegurate que este ID exista en tus MUSCLE_GROUPS
     tipoEjercicio: 'fuerza' as ExerciseType,
   })
 
+  const [errorNombre, setErrorNombre] = useState<string>('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -63,11 +66,30 @@ export default function VistaProfesor() {
     setTimeout(() => setToastMessage(null), 3500)
   }
 
-  const handleFormChange = (field: string, value: string) => {
+  const handleFormChange = (field: keyof ExerciseFormValues, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
+    if (field === 'nombre' && errorNombre && value.trim()) {
+      setErrorNombre('')
+    }
   }
 
-  const handleSaveExercise = (newExercise: Exercise) => {
+  // 2. Nueva función para guardar (El ExerciseForm solo llama a onSubmit, nosotros creamos el objeto)
+  const handleCreateSubmit = () => {
+    if (!formData.nombre.trim()) {
+      setErrorNombre('El nombre del ejercicio es obligatorio.')
+      return
+    }
+    setErrorNombre('')
+
+    const newExercise: Exercise = {
+      id: Date.now().toString(),
+      createdAt: new Date().toISOString(),
+      ...formData,
+      imagenUrl: formData.imagenUrl.trim() || '/exercise-example.png',
+      nombre: formData.nombre.trim(),
+      observacion: formData.observacion.trim(),
+    }
+
     setExercises((prev) => [newExercise, ...prev])
     showToast(`¡Ejercicio "${newExercise.nombre}" registrado exitosamente!`)
     handleResetRegisterForm()
@@ -109,9 +131,10 @@ export default function VistaProfesor() {
       nombre: '',
       observacion: '',
       imagenUrl: '/exercise-example.png',
-      grupoMuscular: 'Tren Inferior',
-      tipoEjercicio: 'fuerza',
+      grupoMuscular: 'piernas' as MuscleGroup,
+      tipoEjercicio: 'fuerza' as ExerciseType,
     })
+    setErrorNombre('')
   }
 
   const handleNavigateToRegister = (initialName?: string) => {
@@ -206,7 +229,7 @@ export default function VistaProfesor() {
 
       {/* VISTA 1: CONSULTA Y BÚSQUEDA DE EJERCICIOS */}
       {activeTab === 'consulta' && (
-        <ExerciseSearch
+        <ConsultarEjercicio
           exercises={exercises}
           onDeleteExercise={handleDeleteExercise}
           onSelectForEdit={handleStartEdit}
@@ -229,11 +252,14 @@ export default function VistaProfesor() {
         <>
           <main className="main-layout">
             <div className="form-column">
+              {/* NUEVAS PROPS PARA EL FORMULARIO */}
               <ExerciseForm
                 currentValues={formData}
                 onFormChange={handleFormChange}
-                onSaveExercise={handleSaveExercise}
-                onReset={handleResetRegisterForm}
+                onSubmit={handleCreateSubmit}
+                onCancel={handleResetRegisterForm}
+                isEditing={false}
+                errorNombre={errorNombre}
               />
             </div>
             <div className="preview-column">
