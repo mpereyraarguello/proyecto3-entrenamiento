@@ -27,7 +27,6 @@ export const ExerciseDeleteAction: React.FC<ExerciseDeleteActionProps> = ({
 
   return (
     <>
-      {/* RENDERIZADO DEL BOTÓN SEGÚN LA VARIANTE */}
       {variant === 'icon' && (
         <Button
           type="button"
@@ -55,7 +54,7 @@ export const ExerciseDeleteAction: React.FC<ExerciseDeleteActionProps> = ({
         <Button
           type="button"
           variante="secundario"
-          className={`btn-danger-outline ${className}`} // Tu clase de CSS
+          className={`btn-danger-outline ${className}`}
           onClick={() => setIsDialogOpen(true)}
           icono={<TrashIcon size={16} />}
         >
@@ -63,7 +62,6 @@ export const ExerciseDeleteAction: React.FC<ExerciseDeleteActionProps> = ({
         </Button>
       )}
 
-      {/* EL MODAL DE CONFIRMACIÓN (Genérico) */}
       <ConfirmDialog
         abierto={isDialogOpen}
         titulo="¿Eliminar el ejercicio?"

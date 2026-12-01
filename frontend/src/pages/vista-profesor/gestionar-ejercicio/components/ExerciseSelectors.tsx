@@ -29,7 +29,6 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
 
   return (
     <>
-      {/* Tipo de Ejercicio */}
       <div className="form-group">
         <label className="field-label">
           <span>Tipo de Ejercicio *</span>
@@ -53,7 +52,6 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
         </div>
       </div>
 
-      {/* Grupo Muscular */}
       <div className="form-group">
         <label className="field-label">
           <span>Grupo Muscular *</span>

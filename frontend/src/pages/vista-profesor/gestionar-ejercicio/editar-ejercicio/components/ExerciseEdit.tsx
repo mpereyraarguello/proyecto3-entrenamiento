@@ -70,7 +70,6 @@ export const ExerciseEdit: React.FC<ExerciseEditProps> = ({
         </span>
       </div>
 
-      {/* Layout Principal */}
       <div className="main-layout" style={{ margin: 0, padding: 0 }}>
         <div className="form-column">
           <ExerciseForm
@@ -84,7 +83,6 @@ export const ExerciseEdit: React.FC<ExerciseEditProps> = ({
         </div>
 
         <div className="preview-column">
-          {/* ¡Magia! El preview lee del estado que actualiza el formulario */}
           <ExerciseCardPreview
             nombre={formValues.nombre}
             observacion={formValues.observacion}

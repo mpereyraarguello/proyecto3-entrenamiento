@@ -12,7 +12,7 @@ interface CrearEjercicioProps {
   onCancel: () => void // Para volver atrás
 }
 
-// 1. Definimos el estado inicial vacío
+// Definimos el estado inicial vacío
 const INITIAL_FORM_VALUES: ExerciseFormValues = {
   nombre: '',
   observacion: '',
@@ -25,11 +25,11 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
   onSaveExercise,
   onCancel,
 }) => {
-  // 2. El estado local que se actualizará en tiempo real
+  // El estado local que se actualizará en tiempo real
   const [formValues, setFormValues] = useState<ExerciseFormValues>(INITIAL_FORM_VALUES)
   const [errorNombre, setErrorNombre] = useState<string>('')
 
-  // 3. Manejador de cambios (idéntico al de Edit)
+  // Manejador de cambios 
   const handleFormChange = (field: keyof ExerciseFormValues, value: string) => {
     setFormValues((prev) => ({ ...prev, [field]: value }))
     if (field === 'nombre' && errorNombre && value.trim()) {
@@ -37,7 +37,7 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
     }
   }
 
-  // 4. Manejador de guardado
+  // Guardado
   const handleSubmit = () => {
     if (!formValues.nombre.trim()) {
       setErrorNombre('El nombre del ejercicio es obligatorio.')
@@ -57,11 +57,9 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
 
     onSaveExercise(newExercise)
     
-    // Limpiamos el formulario después de guardar (opcional)
     setFormValues(INITIAL_FORM_VALUES)
   }
 
-  // 5. Manejador para limpiar/cancelar
   const handleReset = () => {
     setFormValues(INITIAL_FORM_VALUES)
     setErrorNombre('')
@@ -69,7 +67,6 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
 
   return (
     <div className="search-page-container">
-      {/* Cabecera de la pantalla */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
         <Button
           variante="secundario"
@@ -85,7 +82,7 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
       {/* Layout de dos columnas (Formulario | Preview) */}
       <div className="main-layout" style={{ margin: 0, padding: 0 }}>
         
-        {/* Columna Izquierda: Formulario Reutilizable */}
+
         <div className="form-column">
           <ExerciseForm
             currentValues={formValues}
@@ -97,7 +94,6 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
           />
         </div>
 
-        {/* Columna Derecha: Preview en tiempo real */}
         <div className="preview-column">
           <ExerciseCardPreview
             nombre={formValues.nombre}

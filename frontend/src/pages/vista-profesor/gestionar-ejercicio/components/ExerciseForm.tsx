@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Exercise, ExerciseType, MuscleGroup } from '../../../../types/exercise'
+import type { Exercise} from '../../../../types/exercise'
 import { Input } from '../../../../components/Input/Input'
 import { Textarea } from '../../../../components/TextArea/TextArea'
 import { Button } from '../../../../components/Button/Button'

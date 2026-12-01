@@ -35,7 +35,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
         </h3>
       </div>
 
-      {/* Tarjeta tipo Ficha idéntica a la imagen de ejemplo subida por el usuario */}
       <div
         className="exercise-card-replica"
         style={{
@@ -44,7 +43,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
           borderColor: cardTheme === 'light' ? '#e2e8f0' : 'rgba(110, 139, 126, 0.4)',
         }}
       >
-        {/* Icono de 4 flechas de movimiento superior derecho como en el ejemplo */}
         <div
           className="card-icon-top-right"
           title="Mover o reordenar ejercicio"
@@ -53,7 +51,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
           <MoveIcon size={18} />
         </div>
 
-        {/* Imagen central */}
         <div className="card-image-container">
           <img
             src={displayImage}
@@ -68,7 +65,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
           />
         </div>
 
-        {/* Nombre del ejercicio */}
         <div
           className="card-title font-colvetica"
           style={{ color: cardTheme === 'light' ? '#1a1a1a' : '#FFFFFF' }}
@@ -77,7 +73,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
         </div>
       </div>
 
-      {/* Metadatos y detalles complementarios */}
       <div className="preview-card-meta">
         <div className="meta-row">
           <span className="meta-label">Tipo de Ejercicio</span>
