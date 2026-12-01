@@ -4,6 +4,7 @@ import VistaAlumno from "./pages/vista-alumno/VistaAlumno";
 import VistaProfesor from "./pages/vista-profesor/VistaProfesor";
 import "./App.css";
 import VistaPrueba from "./VistaPrueba";
+import InicioSesion from "./pages/vista-general/pages/InicioSesion/InicioSesion";
 
 export default function App() {
   return (
@@ -15,6 +16,8 @@ export default function App() {
       <Route path="/*" element={<VistaAlumno />} />
 
       <Route path="/prueba" element={<VistaPrueba />} />
+
+      <Route path="/login" element={<InicioSesion />} />
     </Routes>
   );
 }
