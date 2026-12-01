@@ -7,11 +7,13 @@ import {
   IsNotEmpty,
   IsNumber,
   IsOptional,
+  IsPhoneNumber,
   IsString,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { ItemRutinaDto } from './item-rutina.dto';
+import { isNumberObject } from 'util/types';
 
 export class RutinaDto {
   @IsArray()
@@ -31,13 +33,17 @@ class PausaDto {
 }
 
 export class CrearPlanEntrenamientoDto {
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  alumnoId: string;
+  alumnoId: number;
 
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  objetivoId: string;
+  alumnoId: number;
+
+  @IsNumber()
+  @IsNotEmpty()
+  objetivoId: number;
 
   @IsString()
   @IsNotEmpty()

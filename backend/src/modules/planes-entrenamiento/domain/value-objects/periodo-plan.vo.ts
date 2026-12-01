@@ -1,4 +1,4 @@
-import { PeriodoPlanInvalidoException } from '../exceptions/periodo-plan-invalido.exceptions';
+import { PeriodoPlanInvalidoException } from '../exceptions/periodo-plan-invalido.exception';
 import {
   DIAS_POR_SEMANA,
   DURACION_PLAN_EN_DIAS,

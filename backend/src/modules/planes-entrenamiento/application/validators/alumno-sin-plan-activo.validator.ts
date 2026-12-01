@@ -1,8 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_CONSULTA_PORT,
-  type AlumnoConsultaPort,
-} from '../ports/alumno-consulta.ports';
+import { ALUMNO_CONSULTA_PORT, type AlumnoConsultaPort } from '../ports/alumno-consulta.ports';
 import {
   PLAN_ENTRENAMIENTO_REPOSITORY,
   type PlanEntrenamientoRepository,
@@ -19,14 +16,11 @@ export class AlumnoSinPlanActivoValidator {
     private readonly planRepository: PlanEntrenamientoRepository,
   ) {}
 
-  async validar(alumnoId: string): Promise<void> {
+  async validar(alumnoId: number): Promise<void> {
     const existe = await this.alumnoConsulta.existeAlumno(alumnoId);
     if (!existe) {
-      throw new ValidacionDeNegocioException(
-        `El alumno con id ${alumnoId} no existe.`,
-      );
+      throw new ValidacionDeNegocioException(`El alumno con id ${alumnoId} no existe.`);
     }
-
     const activo = await this.planRepository.findActivoByAlumno(alumnoId);
     if (activo) {
       throw new AlumnoYaTienePlanActivoException(alumnoId);

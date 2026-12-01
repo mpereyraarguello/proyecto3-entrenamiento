@@ -10,7 +10,7 @@ import { NumeroRutina } from '../../../../../domain/value-objects/numero-rutina.
 import { PeriodoPlan } from '../../../../../domain/value-objects/periodo-plan.vo';
 import { Pausa } from '../../../../../domain/value-objects/pausa.vo';
 import { SeriesRepeticiones } from '../../../../../domain/value-objects/series-repeticiones.vo';
-import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enums';
+import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enum';
 import { TipoEjercicio } from '../../../../../../../shared/domain/enums/tipo-ejercicio.enum';
 
 export class PlanEntrenamientoPersistenceMapper {
@@ -44,7 +44,7 @@ export class PlanEntrenamientoPersistenceMapper {
   }
 
   private static toRutinaDomain(orm: RutinaOrmEntity): Rutina {
-    const itemsDominio = orm.items.map((i) => this.toItemRutinaDomain(i));
+    const itemsDominio = (orm.items || []).map((i) => this.toItemRutinaDomain(i));
 
     return Rutina.reconstituir({
       id: orm.id,
@@ -75,7 +75,7 @@ export class PlanEntrenamientoPersistenceMapper {
   static toOrm(dominio: PlanEntrenamiento): PlanEntrenamientoOrmEntity {
     const orm = new PlanEntrenamientoOrmEntity();
     
-    orm.id = dominio.getId();
+    orm.id = dominio.getId() === 0 ? (undefined as any) : dominio.getId();
     orm.alumnoId = dominio.getAlumnoId();
     orm.objetivoId = dominio.getObjetivoId();
     orm.nombre = dominio.getNombre();
@@ -95,13 +95,15 @@ export class PlanEntrenamientoPersistenceMapper {
 
     orm.rutinas = dominio.getRutinas().map((r) => {
       const rutinaOrm = new RutinaOrmEntity();
-      rutinaOrm.id = r.getId();
+      rutinaOrm.id = r.getId() === 0 ? (undefined as any) : r.getId();
       rutinaOrm.numero = r.getNumero();
+
+      rutinaOrm.plan = orm;
       rutinaOrm.planId = orm.id;
       
       rutinaOrm.items = r.getItems().map((i) => {
         const itemOrm = new ItemRutinaOrmEntity();
-        itemOrm.id = i.getId();
+        itemOrm.id = i.getId() === 0 ? (undefined as any) : i.getId();
         itemOrm.ejercicioId = i.getEjercicioId();
         itemOrm.tipo = i.getTipo();
         itemOrm.pesoInicialRecomendado = i.getPesoInicialRecomendado();
@@ -109,6 +111,8 @@ export class PlanEntrenamientoPersistenceMapper {
         itemOrm.series = i.getSeriesRepeticiones()?.getSeries() ?? null;
         itemOrm.repeticiones = i.getSeriesRepeticiones()?.getRepeticiones() ?? null;
         itemOrm.orden = i.getOrden();
+        
+        itemOrm.rutina = rutinaOrm;
         itemOrm.rutinaId = rutinaOrm.id;
         return itemOrm;
       });

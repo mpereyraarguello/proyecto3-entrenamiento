@@ -4,54 +4,55 @@ import { NumeroPlan } from '../value-objects/numero-plan.vo';
 import { PeriodoPlan } from '../value-objects/periodo-plan.vo';
 import { Pausa } from '../value-objects/pausa.vo';
 import { Rutina } from './rutina.entity';
-import { EstadoPlan } from '../enums/estado-plan.enums';
+import { EstadoPlan } from '../enums/estado-plan.enum';
 import { CANTIDAD_RUTINAS_POR_PLAN } from '../constants/reglas-plan.constants';
 import { PlanConRutinasInvalidasException } from '../exceptions/plan-con-rutinas-invalidas.exception';
 import { PlanCreadoEvent } from '../events/plan-creado.event';
 
 export interface PlanEntrenamientoProps {
-  id: string;
-  alumnoId: string;
-  objetivoId: string;
+  id: number;
+  alumnoId: number;
+  objetivoId: number;
   nombre: string;
   numero: NumeroPlan;
   periodo: PeriodoPlan;
   microPausa: Pausa;
   macroPausa: Pausa;
   rutinas: Rutina[];
-  calentamientoIds: string[];
-  estiramientoIds: string[];
-  cardioIds: string[];
+  calentamientoIds: number[];
+  estiramientoIds: number[];
+  cardioIds: number[];
   estado: EstadoPlan;
 }
 
-export class PlanEntrenamiento extends AggregateRoot<string> {
+export class PlanEntrenamiento extends AggregateRoot<number> {
   private constructor(private readonly props: PlanEntrenamientoProps) {
     super(props.id);
   }
 
   static crear(params: {
-    id: string;
-    alumnoId: string;
-    objetivoId: string;
+    id: number;
+    alumnoId: number;
+    objetivoId: number;
     nombre: string;
     numero: NumeroPlan;
     periodo: PeriodoPlan;
     microPausa: Pausa;
     macroPausa: Pausa;
     rutinas: Rutina[];
-    calentamientoIds: string[];
-    estiramientoIds: string[];
-    cardioIds: string[];
+    calentamientoIds: number[];
+    estiramientoIds: number[];
+    cardioIds: number[];
+    fechaActual: Date;
   }): PlanEntrenamiento {
-    if (!params.id || params.id.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El id del plan es obligatorio.');
+    if (params.id !== undefined && params.id !== null && params.id < 0) {
+      throw new ValidacionDeNegocioException('El id del plan no puede ser negativo.');
     }
     PlanEntrenamiento.validarCantidadRutinas(params.rutinas);
     if (!params.nombre || params.nombre.trim().length === 0) {
       throw new ValidacionDeNegocioException('El nombre del plan es obligatorio.');
     }
-    if (!params.alumnoId) {
+    if (!params.alumnoId || params.alumnoId < 1) {
       throw new ValidacionDeNegocioException('El plan debe tener un alumno asignado.');
     }
 
@@ -64,9 +65,7 @@ export class PlanEntrenamiento extends AggregateRoot<string> {
       estado: EstadoPlan.ACTIVO,
     });
 
-    plan.addDomainEvent(
-      new PlanCreadoEvent(plan.getId(), plan.getAlumnoId(), new Date()),
-    );
+    plan.addDomainEvent(new PlanCreadoEvent(plan.getId(), plan.getAlumnoId(), params.fechaActual));
     return plan;
   }
 
@@ -94,18 +93,18 @@ export class PlanEntrenamiento extends AggregateRoot<string> {
   estaActivo(): boolean { return this.props.estado === EstadoPlan.ACTIVO; }
   semanaActual(fechaActual: Date): number { return this.props.periodo.semanaActual(fechaActual); }
 
-  getId(): string { return this.props.id; }
-  getAlumnoId(): string { return this.props.alumnoId; }
-  getObjetivoId(): string { return this.props.objetivoId; }
+  getId(): number { return this.props.id; }
+  getAlumnoId(): number { return this.props.alumnoId; }
+  getObjetivoId(): number { return this.props.objetivoId; }
   getNombre(): string { return this.props.nombre; }
   getNumeroPlan(): number { return this.props.numero.getValor(); }
   getPeriodo(): PeriodoPlan { return this.props.periodo; }
   getMicroPausa(): Pausa { return this.props.microPausa; }
   getMacroPausa(): Pausa { return this.props.macroPausa; }
   getRutinas(): ReadonlyArray<Rutina> { return this.props.rutinas; }
-  getCalentamientoIds(): ReadonlyArray<string> { return this.props.calentamientoIds; }
-  getEstiramientoIds(): ReadonlyArray<string> { return this.props.estiramientoIds; }
-  getCardioIds(): ReadonlyArray<string> { return this.props.cardioIds; }
+  getCalentamientoIds(): ReadonlyArray<number> { return this.props.calentamientoIds; }
+  getEstiramientoIds(): ReadonlyArray<number> { return this.props.estiramientoIds; }
+  getCardioIds(): ReadonlyArray<number> { return this.props.cardioIds; }
   getEstado(): EstadoPlan { return this.props.estado; }
 
   private static validarCantidadRutinas(rutinas: Rutina[]): void {
@@ -116,9 +115,7 @@ export class PlanEntrenamiento extends AggregateRoot<string> {
     }
     const numeros = new Set(rutinas.map((r) => r.getNumero()));
     if (numeros.size !== rutinas.length) {
-      throw new PlanConRutinasInvalidasException(
-        'Las rutinas del plan no pueden repetir número.',
-      );
+      throw new PlanConRutinasInvalidasException('Las rutinas del plan no pueden repetir número.');
     }
   }
 }

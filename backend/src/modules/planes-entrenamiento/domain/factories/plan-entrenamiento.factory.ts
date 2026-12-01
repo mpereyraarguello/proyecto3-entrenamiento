@@ -10,7 +10,7 @@ import { GeneradorId } from '../../../../shared/application/ports/generador-id.p
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
 
 export interface CrearItemRutinaInput {
-  ejercicioId: string;
+  ejercicioId: number;
   tipo: TipoEjercicio;
   pesoInicialRecomendado?: number | null;
   observacion?: string | null;
@@ -22,17 +22,18 @@ export interface CrearRutinaInput {
 }
 
 export interface CrearPlanEntrenamientoInput {
-  alumnoId: string;
-  objetivoId: string;
+  alumnoId: number;
+  objetivoId: number;
   nombre: string;
   fechaInicio: Date;
   numeroPlan: number;
   microPausa: Pausa;
   macroPausa: Pausa;
   rutinas: CrearRutinaInput[];
-  calentamientoIds: string[];
-  estiramientoIds: string[];
-  cardioIds: string[];
+  calentamientoIds: number[];
+  estiramientoIds: number[];
+  cardioIds: number[];
+  fechaActual: Date;
 }
 
 /**
@@ -46,10 +47,10 @@ export interface CrearPlanEntrenamientoInput {
  *   del mapper de persistencia.
  */
 export class PlanEntrenamientoFactory {
-  constructor(private readonly generadorId: GeneradorId) {}
+  constructor() {}
 
   crear(input: CrearPlanEntrenamientoInput): PlanEntrenamiento {
-    const planId = this.generadorId.generar();
+    const planId = 0; // Se asume que el id se genera en la persistencia (auto-incremental)
 
     const rutinas = input.rutinas.map((rutinaInput, idx) =>
       this.crearRutina(rutinaInput, idx + 1),
@@ -59,7 +60,7 @@ export class PlanEntrenamientoFactory {
     const numero = NumeroPlan.crear(input.numeroPlan);
 
     return PlanEntrenamiento.crear({
-      id: planId,
+      id: 0, // Se asume que el id se genera en la persistencia (auto-incremental)
       alumnoId: input.alumnoId,
       objetivoId: input.objetivoId,
       nombre: input.nombre,
@@ -71,14 +72,15 @@ export class PlanEntrenamientoFactory {
       calentamientoIds: input.calentamientoIds,
       estiramientoIds: input.estiramientoIds,
       cardioIds: input.cardioIds,
+      fechaActual: input.fechaActual,
     });
   }
 
   private crearRutina(input: CrearRutinaInput, numero: number): Rutina {
-    const rutinaId = this.generadorId.generar();
+    const rutinaId = 0; // Se asume que el id se genera en la persistencia (auto-incremental)
 
     const items = input.items.map((itemInput, idx) => {
-      const itemId = this.generadorId.generar();
+      const itemId = 0; // Se asume que el id se genera en la persistencia (auto-incremental)
       return ItemRutina.crear({
         id: itemId,
         ejercicioId: itemInput.ejercicioId,
@@ -91,7 +93,7 @@ export class PlanEntrenamientoFactory {
     });
 
     return Rutina.crear({
-      id: rutinaId,
+      id: 0, // Se asume que el id se genera en la persistencia (auto-incremental)
       numero: NumeroRutina.crear(numero),
       items,
     });
