@@ -41,7 +41,6 @@ export default function VistaProfesor() {
   const [errorNombre, setErrorNombre] = useState<string>('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
-
   const { 
     exercises, 
     cargando, 
@@ -71,7 +70,7 @@ export default function VistaProfesor() {
     }
     
     try {
-      await crearEjercicio(formData) // Llama al backend
+      await crearEjercicio(formData) 
       showToast(`¡Ejercicio "${formData.nombre}" registrado exitosamente!`)
       handleResetRegisterForm()
       setActiveTab('consulta')
@@ -82,7 +81,7 @@ export default function VistaProfesor() {
 
   const handleUpdateExercise = async (updatedExercise: Exercise) => {
     try {
-      await actualizarEjercicio(updatedExercise.id, updatedExercise) // Llama al backend
+      await actualizarEjercicio(updatedExercise.id, updatedExercise) 
       showToast(`¡Ejercicio "${updatedExercise.nombre}" actualizado con éxito!`)
       setEditingExercise(null)
       setActiveTab('consulta')
@@ -105,14 +104,11 @@ export default function VistaProfesor() {
   const handleDeleteExercise = async (id: string) => {
     try {
       const toDelete = exercises.find((e) => e.id === id)
-      
-      await eliminarEjercicio(id) // Llama al backend
-      
+      await eliminarEjercicio(id) 
       if (editingExercise?.id === id) {
         setEditingExercise(null)
         setActiveTab('consulta')
       }
-      
       if (toDelete) showToast(`Ejercicio "${toDelete.nombre}" eliminado.`)
     } catch (err) {
       showToast('Error al eliminar el ejercicio')
@@ -133,12 +129,9 @@ export default function VistaProfesor() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  if (cargando) return <LoadingSpinner mensaje="Cargando ejercicios..." />
-  if (error) return <ErrorMessage mensaje={error} onReintentar={recargar} />
-
   return (
     <div className="app-container">
-      {/* Header */}
+      {/* Header (Siempre visible) */}
       <header className="app-header">
         <div className="header-content">
           <div className="header-brand">
@@ -149,65 +142,32 @@ export default function VistaProfesor() {
           </div>
 
           <nav className="header-nav">
-            <button
-              type="button"
-              className={`nav-tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`}
-              onClick={() => setActiveTab('dashboard')}
-            >
+            <button type="button" className={`nav-tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>
               Dashboard
             </button>
-
-            <button
-              type="button"
-              className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`}
-              onClick={() => setActiveTab('consulta')}
-            >
-              <SearchIcon size={18} />
-              Consultar Ejercicios
+            <button type="button" className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`} onClick={() => setActiveTab('consulta')}>
+              <SearchIcon size={18} /> Consultar Ejercicios
             </button>
-
-            <button
-              type="button"
-              className={`nav-tab-btn ${activeTab === 'registro' ? 'active' : ''}`}
-              onClick={() => { setEditingExercise(null); handleResetRegisterForm(); setActiveTab('registro') }}
-            >
-              <PlusIcon size={18} />
-              Registrar Ejercicio
+            <button type="button" className={`nav-tab-btn ${activeTab === 'registro' ? 'active' : ''}`} onClick={() => { setEditingExercise(null); handleResetRegisterForm(); setActiveTab('registro') }}>
+              <PlusIcon size={18} /> Registrar Ejercicio
             </button>
-
-            <button
-              type="button"
-              className={`nav-tab-btn ${activeTab === 'crear-alumno' ? 'active' : ''}`}
-              onClick={() => setActiveTab('crear-alumno')}
-            >
-              <UserPlusIcon size={18} />
-              Registrar Alumno
+            <button type="button" className={`nav-tab-btn ${activeTab === 'crear-alumno' ? 'active' : ''}`} onClick={() => setActiveTab('crear-alumno')}>
+              <UserPlusIcon size={18} /> Registrar Alumno
             </button>
-
-            <button
-              type="button"
-              className={`nav-tab-btn ${activeTab === 'modificar-alumno' ? 'active' : ''}`}
-              onClick={() => setActiveTab('modificar-alumno')}
-            >
-              <UserEditIcon size={18} />
-              Modificar Alumno
+            <button type="button" className={`nav-tab-btn ${activeTab === 'modificar-alumno' ? 'active' : ''}`} onClick={() => setActiveTab('modificar-alumno')}>
+              <UserEditIcon size={18} /> Modificar Alumno
             </button>
 
             {editingExercise && (
-              <button
-                type="button"
-                className={`nav-tab-btn ${activeTab === 'edicion' ? 'active' : ''}`}
-                onClick={() => setActiveTab('edicion')}
-                style={{ borderColor: 'var(--neon-green)' }}
-              >
-                <EditIcon size={16} />
-                Editar ({editingExercise.nombre.slice(0, 15)}...)
+              <button type="button" className={`nav-tab-btn ${activeTab === 'edicion' ? 'active' : ''}`} onClick={() => setActiveTab('edicion')} style={{ borderColor: 'var(--neon-green)' }}>
+                <EditIcon size={16} /> Editar ({editingExercise.nombre.slice(0, 15)}...)
               </button>
             )}
           </nav>
         </div>
       </header>
 
+      {/* 1. DASHBOARD (No le importa si el backend falló) */}
       {activeTab === 'dashboard' && (
         <DashboardProfesorPage
           onNavigateToRegister={() => handleNavigateToRegister()}
@@ -215,19 +175,32 @@ export default function VistaProfesor() {
           onNavigateToCrearPlan={() => setActiveTab('crear-plan')}
         />
       )}
+      
       {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
 
-      {/* VISTA 1: CONSULTA Y BÚSQUEDA DE EJERCICIOS */}
+      {/* 2. CONSULTA DE EJERCICIOS (Acá SÍ mostramos carga y error) */}
       {activeTab === 'consulta' && (
-        <ConsultarEjercicio
-          exercises={exercises}
-          onDeleteExercise={handleDeleteExercise}
-          onSelectForEdit={handleStartEdit}
-          onNavigateToRegister={handleNavigateToRegister}
-        />
+        <>
+          {cargando ? (
+            <div style={{ padding: '2rem' }}>
+              <LoadingSpinner mensaje="Cargando ejercicios..." />
+            </div>
+          ) : error ? (
+            <div style={{ padding: '2rem' }}>
+              <ErrorMessage mensaje={error} onReintentar={recargar} />
+            </div>
+          ) : (
+            <ConsultarEjercicio
+              exercises={exercises}
+              onDeleteExercise={handleDeleteExercise}
+              onSelectForEdit={handleStartEdit}
+              onNavigateToRegister={handleNavigateToRegister}
+            />
+          )}
+        </>
       )}
 
-      {/* VISTA: Editar Ejercicio */}
+      {/* 3. EDITAR EJERCICIO */}
       {activeTab === 'edicion' && editingExercise && (
         <ExerciseEdit
           exercise={editingExercise}
@@ -237,77 +210,50 @@ export default function VistaProfesor() {
         />
       )}
 
-      {/* VISTA: Registrar Ejercicio */}
+      {/* 4. REGISTRAR EJERCICIO */}
       {activeTab === 'registro' && (
-        <>
-          <main className="main-layout">
-            <div className="form-column">
-              <ExerciseForm
-                currentValues={formData}
-                onFormChange={handleFormChange}
-                onSubmit={handleCreateSubmit}
-                onCancel={handleResetRegisterForm}
-                isEditing={false}
-                errorNombre={errorNombre}
-              />
-            </div>
-            <div className="preview-column">
-              <ExerciseCardPreview
-                nombre={formData.nombre}
-                observacion={formData.observacion}
-                imagenUrl={formData.imagenUrl}
-                grupoMuscular={formData.grupoMuscular}
-                tipoEjercicio={formData.tipoEjercicio}
-              />
-              <div
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '16px',
-                  padding: '1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1rem',
-                }}
-              >
-                <div
-                  style={{
-                    width: '45px', height: '45px', borderRadius: '10px',
-                    background: 'rgba(0, 255, 0, 0.12)', display: 'flex',
-                    alignItems: 'center', justifyContent: 'center',
-                    color: 'var(--neon-green)', flexShrink: 0,
-                  }}
-                >
-                  <DumbbellIcon size={24} />
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                    Total de Ejercicios
-                  </div>
-                  <div className="font-colvetica" style={{ fontSize: '1.5rem', color: 'var(--text-primary)' }}>
-                    {exercises.length} <span style={{ fontSize: '0.9rem', color: 'var(--neon-green)' }}>registrados</span>
-                  </div>
+        <main className="main-layout">
+          <div className="form-column">
+            <ExerciseForm
+              currentValues={formData}
+              onFormChange={handleFormChange}
+              onSubmit={handleCreateSubmit}
+              onCancel={handleResetRegisterForm}
+              isEditing={false}
+              errorNombre={errorNombre}
+            />
+          </div>
+          <div className="preview-column">
+            <ExerciseCardPreview
+              nombre={formData.nombre}
+              observacion={formData.observacion}
+              imagenUrl={formData.imagenUrl}
+              grupoMuscular={formData.grupoMuscular}
+              tipoEjercicio={formData.tipoEjercicio}
+            />
+            <div style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '16px', padding: '1.25rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div style={{ width: '45px', height: '45px', borderRadius: '10px', background: 'rgba(0, 255, 0, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--neon-green)', flexShrink: 0 }}>
+                <DumbbellIcon size={24} />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Total de Ejercicios</div>
+                <div className="font-colvetica" style={{ fontSize: '1.5rem', color: 'var(--text-primary)' }}>
+                  {exercises.length} <span style={{ fontSize: '0.9rem', color: 'var(--neon-green)' }}>registrados</span>
                 </div>
               </div>
             </div>
-          </main>
-        </>
+          </div>
+        </main>
       )}
 
+      {/* 5. ALUMNOS */}
       {activeTab === 'crear-alumno' && <CrearAlumnoPage />}
-
       {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
 
-
+      {/* TOAST (Siempre visible) */}
       {toastMessage && (
         <div className="toast-notification">
-          <div
-            style={{
-              width: '24px', height: '24px', borderRadius: '50%',
-              backgroundColor: 'var(--neon-green)', display: 'flex',
-              alignItems: 'center', justifyContent: 'center', color: '#000000',
-            }}
-          >
+          <div style={{ width: '24px', height: '24px', borderRadius: '50%', backgroundColor: 'var(--neon-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#000000' }}>
             <CheckIcon size={16} />
           </div>
           <span style={{ fontSize: '0.92rem', fontWeight: 600 }}>{toastMessage}</span>
