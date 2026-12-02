@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PlanEntrenamientoFinder } from '../../../../application/finders/plan-entrenamiento.finder';
-import { PlanResponse } from '../../../../application/responses/plan-entrenamiento.response';
+import { ItemRutinaResponse, PlanResponse, RutinaResponse } from '../../../../application/responses/plan-entrenamiento.response';
 import { PlanEntrenamientoOrmEntity } from './orm-entities/plan-entrenamiento.orm-entity';
 
 @Injectable()
@@ -37,14 +37,28 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
     return count > 0;
   }
 
-  private mapearResponse(orm: PlanEntrenamientoOrmEntity): PlanResponse {
+   private mapearResponse(orm: PlanEntrenamientoOrmEntity): PlanResponse {
+    // Mapeo simple: solo lo que está en la tabla de planes.
     return new PlanResponse(
       orm.id,
       orm.alumnoId,
       orm.nombre,
       orm.numeroPlan,
-      1, // ⚠️ Semana actual simulada, lo ideal es calcularla con la fecha
+      1, 
       orm.estado,
+      (orm.rutinas || []).map(r => new RutinaResponse(
+        r.id,
+        r.numero,
+        (r.items || []).map(i => new ItemRutinaResponse(
+          i.id,
+          i.ejercicioId,
+          'Ejercicio', // El Finder no consulta el nombre
+          i.tipo,
+          i.series ?? 3,
+          i.repeticiones ?? 10,
+          null // El Finder no consulta el peso anterior
+        ))
+      ))
     );
   }
 }

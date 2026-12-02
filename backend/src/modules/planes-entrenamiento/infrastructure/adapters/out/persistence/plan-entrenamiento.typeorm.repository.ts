@@ -35,4 +35,9 @@ export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
     const orms = await this.ormRepo.find({ where: { alumnoId }, relations: { rutinas: { items: true } } });
     return orms.map(PlanPersistenceMapper.toDomain);
   }
+
+  async findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]> {
+    const orms = await this.ormRepo.find({ where: { alumnoId }, relations: { rutinas: { items: true } } });
+    return orms.map(PlanPersistenceMapper.toDomain);
+  }
 }

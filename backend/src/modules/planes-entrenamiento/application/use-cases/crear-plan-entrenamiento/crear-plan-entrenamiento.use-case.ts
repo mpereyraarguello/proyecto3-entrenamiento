@@ -56,6 +56,6 @@ export class CrearPlanEntrenamientoUseCase {
     guardado.registrarCreacion(this.reloj.ahora());
 
     // 6. Retornar Response
-    return PlanResponse.desdeDominio(guardado, this.reloj.ahora());
+    return PlanResponse.desdeDominio(guardado, this.reloj.ahora(), new Map(), new Map());
   }
 }

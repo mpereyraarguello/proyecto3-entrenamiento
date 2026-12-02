@@ -3,6 +3,7 @@ import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.en
 export interface EjercicioParaPlan {
   id: number;
   tipo: TipoEjercicio;
+  nombre: string;
   activo: boolean;
 }
 

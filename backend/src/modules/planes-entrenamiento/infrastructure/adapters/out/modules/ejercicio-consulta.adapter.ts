@@ -17,6 +17,7 @@ export class EjercicioConsultaAdapter implements EjercicioConsultaPort {
     return responses.map((e) => ({
       id: e.id,
       tipo: e.tipo,
+      nombre: e.nombre,
       activo: e.activo,
     }));
   }
