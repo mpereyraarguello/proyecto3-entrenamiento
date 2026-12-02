@@ -1,11 +1,12 @@
 import React, { useState } from 'react'
-import type { Exercise, ExerciseType, MuscleGroup } from '../../../../../types/exercise'
+
 // Importamos los componentes que creamos
 import { ExerciseForm } from '../../components/ExerciseForm'
 import type { ExerciseFormValues }from '../../components/ExerciseForm'
 import { ExerciseCardPreview } from '../../components/ExerciseCardPreview'
 import { ArrowLeftIcon } from '../../../../../components/Icons'
 import { Button } from '../../../../../components/Button/Button'
+import type { Exercise, GrupoMuscular, TipoEjercicio } from '../../../../../types/exercise'
 
 interface CrearEjercicioProps {
   onSaveExercise: (newExercise: Exercise) => void
@@ -17,8 +18,8 @@ const INITIAL_FORM_VALUES: ExerciseFormValues = {
   nombre: '',
   observacion: '',
   imagenUrl: '',
-  grupoMuscular: 'pecho' as MuscleGroup, // Valor por defecto
-  tipoEjercicio: 'fuerza' as ExerciseType, // Valor por defecto
+  grupoMuscular: 'pecho' as GrupoMuscular, // Valor por defecto
+  tipoEjercicio: 'fuerza' as TipoEjercicio, // Valor por defecto
 }
 
 export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({

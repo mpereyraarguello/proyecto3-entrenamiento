@@ -1,14 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import { AlumnoConsultaPort } from '../../../../application/ports/alumno-consulta.ports';
-import { VerificarExistenciaAlumnoUseCase } from '../../../../../alumnos/application/use-cases/verificar-existencia-alumno/verificar-existencia-alumno.use-case';
+import { AlumnoConsultaPort, AlumnoParaPlan } from '../../../../application/ports/alumno-consulta.ports';
+import { ObtenerAlumnoUseCase } from '../../../../../alumnos/application/use-cases/obtener-alumno/obtener-alumno.use-case';
+import { ObtenerAlumnoQuery } from '../../../../../alumnos/application/use-cases/obtener-alumno/obtener-alumno.query';
 
 @Injectable()
 export class AlumnoConsultaAdapter implements AlumnoConsultaPort {
   constructor(
-    private readonly verificarExistenciaAlumno: VerificarExistenciaAlumnoUseCase,
+    private readonly obtenerAlumnoUseCase: ObtenerAlumnoUseCase,
   ) {}
 
-  async existeAlumno(alumnoId: number): Promise<boolean> {
-    return this.verificarExistenciaAlumno.execute(alumnoId);
+  async obtenerAlumno(id: number): Promise<AlumnoParaPlan | null> {
+    const response = await this.obtenerAlumnoUseCase.execute(new ObtenerAlumnoQuery(id));
+    if (!response) return null;
+    
+    // Traducimos la response de Alumnos a nuestro vocabulario
+    return {
+      id: response.id,
+      activo: response.activo,
+    };
   }
 }

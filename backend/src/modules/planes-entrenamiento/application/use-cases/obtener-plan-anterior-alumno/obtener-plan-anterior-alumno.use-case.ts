@@ -22,6 +22,6 @@ export class ObtenerPlanAnteriorAlumnoUseCase {
       (a, b) => b.getNumeroPlan() - a.getNumeroPlan(),
     );
     const anterior = ordenados[1] ?? null;
-    return anterior ? PlanResumenResponse.desdeDominio(anterior) : null;
+    return anterior ? PlanResumenResponse.desdeDominio(anterior, new Date(), new Map(), new Map()) : null;
   }
 }

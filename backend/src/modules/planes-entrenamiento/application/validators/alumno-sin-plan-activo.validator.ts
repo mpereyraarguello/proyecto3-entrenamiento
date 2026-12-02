@@ -1,10 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ALUMNO_CONSULTA_PORT, type AlumnoConsultaPort } from '../ports/alumno-consulta.ports';
-import {
-  PLAN_ENTRENAMIENTO_REPOSITORY,
-  type PlanEntrenamientoRepository,
-} from '../../domain/repositories/plan-entrenamiento.repository';
-import { AlumnoYaTienePlanActivoException } from '../../domain/exceptions/alumno-ya-tiene-plan-activo.exception';
+import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../domain/repositories/plan-entrenamiento.repository';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 @Injectable()
@@ -17,13 +13,14 @@ export class AlumnoSinPlanActivoValidator {
   ) {}
 
   async validar(alumnoId: number): Promise<void> {
-    const existe = await this.alumnoConsulta.existeAlumno(alumnoId);
-    if (!existe) {
-      throw new ValidacionDeNegocioException(`El alumno con id ${alumnoId} no existe.`);
+    const alumno = await this.alumnoConsulta.obtenerAlumno(alumnoId);
+    if (!alumno || !alumno.activo) {
+      throw new ValidacionDeNegocioException(`El alumno con id ${alumnoId} no existe o está inactivo.`);
     }
-    const activo = await this.planRepository.findActivoByAlumno(alumnoId);
-    if (activo) {
-      throw new AlumnoYaTienePlanActivoException(alumnoId);
+
+    const planActivo = await this.planRepository.buscarActivoPorAlumno(alumnoId);
+    if (planActivo) {
+      throw new ValidacionDeNegocioException(`El alumno ${alumnoId} ya tiene un plan activo.`);
     }
   }
 }

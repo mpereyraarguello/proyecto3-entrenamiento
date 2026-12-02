@@ -1,31 +1,26 @@
-import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
-
-export interface ItemRutinaInfo {
-  ejercicioId: string;
-  nombre: string;
-  tipo: TipoEjercicio;
-  orden: number;
-  seriesPlanificadas: number;
-  repeticionesPlanificadas: number;
-  rirPlanificado: number;
-  pesoInicialRecomendado: number | null;
-  observacion: string | null;
+export interface RutinaParaSesion {
+  id: number;
+  numero: number;
+  items: {
+    ejercicioId: number;
+    nombreEjercicio: string;
+    tipo: string; // TipoEjercicio
+    series: number | null;
+    repeticiones: number | null;
+    pesoAnterior: number | null;
+  }[];
 }
 
-export interface PlanActivoConRutinaInfo {
-  planId: string;
-  estaActivo: boolean;
-  estaVencido: boolean;
+export interface PlanParaSesion {
+  id: number;
+  alumnoId: number;
+  estado: string;
   semanaActual: number;
-  rutinaId: string;
-  rutinaNumero: number;
-  tieneCardio: boolean;
-  items: ItemRutinaInfo[];
+  rutinas: RutinaParaSesion[];
 }
 
 export interface PlanConsultaPort {
-  obtenerPlanActivoConRutina(alumnoId: string, rutinaId: string): Promise<PlanActivoConRutinaInfo | null>;
+  obtenerPlanActivo(alumnoId: number): Promise<PlanParaSesion | null>;
 }
 
 export const PLAN_CONSULTA_PORT = Symbol('PLAN_CONSULTA_PORT');
-

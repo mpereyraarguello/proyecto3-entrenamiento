@@ -1,3 +1,4 @@
-export class ObtenerPlanActivoAlumnoCommand {
+export class ConsultarPlanesAlumnoQuery {
   constructor(public readonly alumnoId: number) {}
 }
+

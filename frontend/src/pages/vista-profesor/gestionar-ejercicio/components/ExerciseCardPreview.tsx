@@ -1,14 +1,13 @@
 import React from 'react'
 import { MoveIcon, SparklesIcon } from '../../../../components/Icons'
-import type { ExerciseType, MuscleGroup } from '../../../../types/exercise'
-import { EXERCISE_TYPES, MUSCLE_GROUPS } from '../../../../types/exercise'
+import type { GrupoMuscular, TipoEjercicio } from '../../../../types/exercise'
 
 interface ExerciseCardPreviewProps {
   nombre: string
   observacion: string
   imagenUrl: string
-  grupoMuscular: MuscleGroup
-  tipoEjercicio: ExerciseType
+  grupoMuscular: GrupoMuscular
+  tipoEjercicio: TipoEjercicio
 }
 
 export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
@@ -20,11 +19,14 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
 }) => {
   const cardTheme: 'light' | 'dark' = 'light'
 
-  const typeObj = EXERCISE_TYPES.find((t) => t.id === tipoEjercicio)
-  const muscleObj = MUSCLE_GROUPS.find((m) => m.id === grupoMuscular)
-
   const displayName = nombre.trim() ? nombre : 'Sentadilla con barra'
   const displayImage = imagenUrl.trim() ? imagenUrl : '/exercise-example.png'
+
+  // Formateamos el tipo para que "FUERZA" se vea como "Fuerza"
+  const formatTipo = (tipo: string) => {
+    if (!tipo) return ''
+    return tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase()
+  }
 
   return (
     <div className="preview-wrapper">
@@ -56,7 +58,6 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
             src={displayImage}
             alt={displayName}
             onError={(e) => {
-              // Fallback to sample image if broken
               const target = e.currentTarget
               if (target.src !== window.location.origin + '/exercise-example.png') {
                 target.src = '/exercise-example.png'
@@ -76,13 +77,10 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
       <div className="preview-card-meta">
         <div className="meta-row">
           <span className="meta-label">Tipo de Ejercicio</span>
-          <span className="meta-badge-neon">{typeObj?.label || tipoEjercicio}</span>
         </div>
         <div className="meta-row">
           <span className="meta-label">Grupo Muscular</span>
-          <span className="meta-value">
-            {muscleObj?.label || grupoMuscular}
-          </span>
+          <span className="meta-value">{grupoMuscular}</span>
         </div>
 
         {observacion.trim() ? (

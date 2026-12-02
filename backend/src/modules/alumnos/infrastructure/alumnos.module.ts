@@ -1,44 +1,48 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+// Controllers
 import { AlumnosController } from './adapters/in/http/alumnos.controller';
+
+// ORM
 import { AlumnoOrmEntity } from './adapters/out/persistence/orm-entities/alumno.orm-entity';
 import { AlumnoTypeOrmRepository } from './adapters/out/persistence/alumno.typeorm.repository';
-import { ALUMNO_REPOSITORY } from '../domain/repositories/alumno.repository';
+import { AlumnoTypeOrmFinder } from './adapters/out/persistence/alumno.typeorm.finder';
 
+// Puertos
+import { ALUMNO_REPOSITORY } from '../domain/repositories/alumno.repository';
+import { ALUMNO_FINDER } from '../application/finders/alumno.finder';
 import { RELOJ_PORT } from '../../../shared/application/ports/reloj.port';
 import { RelojSystemAdapter } from '../../../shared/infrastructure/adapters/reloj.system';
 
+// Aplicación (Use Cases y Validators)
 import { AlumnoUnicoValidator } from '../application/validators/alumno-unico.validator';
 import { CrearAlumnoUseCase } from '../application/use-cases/crear-alumno/crear-alumno.use-case';
 import { ModificarAlumnoUseCase } from '../application/use-cases/modificar-alumno/modificar-alumno.use-case';
 import { EliminarAlumnoUseCase } from '../application/use-cases/eliminar-alumno/eliminar-alumno.use-case';
-import { VerificarExistenciaAlumnoUseCase } from '../application/use-cases/verificar-existencia-alumno/verificar-existencia-alumno.use-case';
-import { AlumnoFinder } from '../application/finders/alumno.finder';
-import { ALUMNO_CONSULTA_PORT } from '../application/ports/alumno-consulta.port';
+import { ObtenerAlumnoUseCase } from '../application/use-cases/obtener-alumno/obtener-alumno.use-case';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AlumnoOrmEntity])],
   controllers: [AlumnosController],
   providers: [
+    // Repositorios y Finders
     { provide: ALUMNO_REPOSITORY, useClass: AlumnoTypeOrmRepository },
+    { provide: ALUMNO_FINDER, useClass: AlumnoTypeOrmFinder },
+    
+    // Puertos Shared
     { provide: RELOJ_PORT, useClass: RelojSystemAdapter },
 
+    // Validators y Use Cases
     AlumnoUnicoValidator,
-
-    // Use Cases (escritura + verificación)
     CrearAlumnoUseCase,
     ModificarAlumnoUseCase,
     EliminarAlumnoUseCase,
-    VerificarExistenciaAlumnoUseCase,
-
-    // Finder (lectura)
-    AlumnoFinder,
+    ObtenerAlumnoUseCase,
   ],
   exports: [
-    ALUMNO_CONSULTA_PORT, // ✅ exportamos el puerto
-    VerificarExistenciaAlumnoUseCase, 
-    AlumnoFinder
+    // Exportamos los Use Cases que podrían ser usados por otros módulos
+    ObtenerAlumnoUseCase, 
   ],
 })
 export class AlumnosModule {}

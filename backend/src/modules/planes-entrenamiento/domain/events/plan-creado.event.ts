@@ -1,4 +1,3 @@
-// ✅ ASÍ DEBE QUEDAR
 import { DomainEvent } from '../../../../shared/domain/domain-event.base';
 
 export class PlanCreadoEvent extends DomainEvent {
@@ -7,7 +6,8 @@ export class PlanCreadoEvent extends DomainEvent {
     public readonly alumnoId: number,
     ocurridoEn: Date,
   ) {
-    super(String(planId), ocurridoEn);
+    // Como el ID ahora es number y la clase base DomainEvent espera un number:
+    super(planId, ocurridoEn);
   }
 
   getNombreEvento(): string {
