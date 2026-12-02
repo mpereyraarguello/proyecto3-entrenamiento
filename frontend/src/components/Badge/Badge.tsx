@@ -8,11 +8,12 @@ interface BadgeProps {
   children: ReactNode;
   variante?: VarianteBadge;
   tamano?: 'chico' | 'normal';
+  className?: string;
 }
 
-export function Badge({ children, variante = 'neutral', tamano = 'normal' }: BadgeProps) {
+export function Badge({ children, variante = 'neutral', tamano = 'normal', className }: BadgeProps) {
   return (
-    <span className={`badge badge--${variante} badge--${tamano}`}>
+    <span className={`badge badge--${variante} badge--${tamano} ${className || ''}`}>
       {children}
     </span>
   );

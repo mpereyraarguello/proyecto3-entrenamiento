@@ -3,29 +3,29 @@ import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedCol
 @Entity('ejercicios')
 export class EjercicioOrmEntity {
   @PrimaryGeneratedColumn('increment')
-  id: number;
+  id!: number;
 
   @Column('varchar', { length: 150, unique: true })
-  nombre: string;
+  nombre!: string;
 
   @Column('varchar', { length: 50, name: 'tipo_ejercicio' })
-  tipoEjercicio: string;
+  tipoEjercicio!: string;
 
   @Column('simple-json', { name: 'grupos_musculares' })
-  gruposMusculares: string[];
+  gruposMusculares!: string[];
 
   @Column('text', { nullable: true })
-  observacion: string | null;
+  observacion!: string | null;
 
   @Column('varchar', { length: 500, nullable: true, name: 'imagen_url' })
-  imagenUrl: string | null;
+  imagenUrl!: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn({ name: 'updated_at', nullable: true })
-  updatedAt?: Date | null;
+  updatedAt!: Date | null;
 
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
-  deletedAt?: Date | null;
+  deletedAt!: Date | null;
 }

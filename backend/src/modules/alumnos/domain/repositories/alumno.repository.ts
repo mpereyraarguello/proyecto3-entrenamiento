@@ -12,6 +12,8 @@ export interface AlumnoRepository {
    * Devuelve la entidad de dominio completa, no un DTO.
    */
   buscarPorId(id: number): Promise<Alumno | null>;
+
+  existePorId(id:number): Promise<boolean>;
 }
 
 export const ALUMNO_REPOSITORY = Symbol('ALUMNO_REPOSITORY');

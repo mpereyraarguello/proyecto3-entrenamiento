@@ -29,4 +29,9 @@ export class AlumnoTypeOrmRepository implements AlumnoRepository {
     const orm = await this.ormRepo.findOne({ where: { id } });
     return orm ? AlumnoPersistenceMapper.toDomain(orm) : null;
   }
+
+  async existePorId(id: number): Promise<boolean> {
+    const count = await this.ormRepo.count({ where: { id } });
+    return count > 0;
+  }
 }

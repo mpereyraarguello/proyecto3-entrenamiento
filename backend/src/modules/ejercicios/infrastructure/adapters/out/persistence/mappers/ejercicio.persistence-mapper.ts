@@ -34,7 +34,9 @@ export class EjercicioMapper {
     if (domain.updatedAt) {
       orm.updatedAt = domain.updatedAt;
     }
-    orm.deletedAt = domain.deletedAt;
+    if (domain.deletedAt) {
+      orm.deletedAt = domain.deletedAt;
+    }
     return orm;
   }
 
