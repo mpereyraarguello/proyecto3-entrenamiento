@@ -1,5 +1,10 @@
+export interface AlumnoParaPlan {
+  id: number;
+  activo: boolean;
+}
+
 export interface AlumnoConsultaPort {
-  existeAlumno(alumnoId: number): Promise<boolean>;
+  obtenerAlumno(id: number): Promise<AlumnoParaPlan | null>;
 }
 
 export const ALUMNO_CONSULTA_PORT = Symbol('ALUMNO_CONSULTA_PORT');

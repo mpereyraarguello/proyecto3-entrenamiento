@@ -1,218 +1,53 @@
 import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
 import { EstadoSesion } from '../enums/estado-sesion.enum';
 import { EjercicioSesion } from './ejercicio-sesion.entity';
-import { SerieEjercicio } from '../value-objects/serie-ejercicio.vo';
-import { SesionYaFinalizadaException } from '../exceptions/sesion-ya-finalizada.exception';
 import { SesionIncompletaException } from '../exceptions/sesion-incompleta.exception';
+import { SesionYaFinalizadaException } from '../exceptions/sesion-ya-finalizada.exception';
 import { SesionIniciadaEvent } from '../events/sesion-iniciada.event';
 import { SesionFinalizadaEvent } from '../events/sesion-finalizada.event';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 export interface SesionEntrenamientoProps {
-  id: string;
-  alumnoId: string;
-  planId: string;
-  rutinaId: string;
+  id: number | null;
+  alumnoId: number;
+  planId: number;
+  rutinaId: number;
   rutinaNumero: number;
   semana: number;
   estado: EstadoSesion;
   fechaInicio: Date;
   fechaFin: Date | null;
   bloqueCalentamientoCompletado: boolean;
-  bloqueCardioCompletado: boolean | null;
+  bloqueCardioCompletado: boolean | null; // null si la rutina no tiene cardio
   bloqueEstiramientoCompletado: boolean;
   ejercicios: EjercicioSesion[];
 }
 
-export class SesionEntrenamiento extends AggregateRoot<string> {
-  private constructor(private readonly props: SesionEntrenamientoProps) {
-    super(props.id);
-  }
+export class SesionEntrenamiento extends AggregateRoot<number | null> {
+  private constructor(private readonly props: SesionEntrenamientoProps) { super(props.id); }
 
-  static iniciar(params: {
-    id: string;
-    alumnoId: string;
-    planId: string;
-    rutinaId: string;
-    rutinaNumero: number;
-    semana: number;
-    fechaInicio: Date;
-    tieneCardio: boolean;
-    ejercicios: EjercicioSesion[];
-  }): SesionEntrenamiento {
-    if (!params.id || params.id.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El id de la sesión es obligatorio.');
-    }
-    if (!params.alumnoId || params.alumnoId.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El alumnoId es obligatorio.');
-    }
-    if (!params.planId || params.planId.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El planId es obligatorio.');
-    }
-    if (!params.rutinaId || params.rutinaId.trim().length === 0) {
-      throw new ValidacionDeNegocioException('El rutinaId es obligatorio.');
-    }
-    if (!Number.isInteger(params.rutinaNumero) || params.rutinaNumero < 1 || params.rutinaNumero > 3) {
-      throw new ValidacionDeNegocioException('El número de rutina debe ser 1, 2 o 3.');
-    }
-    if (!Number.isInteger(params.semana) || params.semana < 1 || params.semana > 4) {
-      throw new ValidacionDeNegocioException('La semana del plan debe estar entre 1 y 4.');
-    }
-
-    const sesion = new SesionEntrenamiento({
-      id: params.id,
-      alumnoId: params.alumnoId,
-      planId: params.planId,
-      rutinaId: params.rutinaId,
-      rutinaNumero: params.rutinaNumero,
-      semana: params.semana,
+  static iniciar(params: Omit<SesionEntrenamientoProps, 'id' | 'estado' | 'fechaFin' | 'bloqueCalentamientoCompletado' | 'bloqueCardioCompletado' | 'bloqueEstiramientoCompletado'> & { tieneCardio: boolean }): SesionEntrenamiento {
+    return new SesionEntrenamiento({
+      ...params,
+      id: null,
       estado: EstadoSesion.EN_CURSO,
-      fechaInicio: params.fechaInicio,
       fechaFin: null,
       bloqueCalentamientoCompletado: false,
-      bloqueCardioCompletado: params.tieneCardio ? false : null,
+      bloqueCardioCompletado: params.tieneCardio ? false : null, // Si no hay cardio, es null
       bloqueEstiramientoCompletado: false,
-      // Calentamiento, cardio y estiramiento se marcan como bloques, sin registro por ejercicio
-      ejercicios: params.ejercicios.filter((e) => e.requiereRegistro()),
-    });
-
-    sesion.addDomainEvent(
-      new SesionIniciadaEvent(
-        sesion.getId(),
-        sesion.getAlumnoId(),
-        sesion.getRutinaId(),
-        sesion.getPlanId(),
-        sesion.getFechaInicio(),
-      ),
-    );
-
-    return sesion;
-  }
-
-  static reconstituir(props: SesionEntrenamientoProps): SesionEntrenamiento {
-    return new SesionEntrenamiento({
-      ...props,
-      ejercicios: [...props.ejercicios],
     });
   }
 
-  getId(): string {
-    return this.props.id;
+  static reconstituir(props: SesionEntrenamientoProps): SesionEntrenamiento { return new SesionEntrenamiento(props); }
+
+  asignarId(id: number): void { this.props.id = id; }
+
+  registrarInicio(): void {
+    if (this.props.id === null) return;
+    this.addDomainEvent(new SesionIniciadaEvent(this.props.id, this.props.alumnoId, this.props.planId, this.props.fechaInicio));
   }
 
-  getAlumnoId(): string {
-    return this.props.alumnoId;
-  }
-
-  getPlanId(): string {
-    return this.props.planId;
-  }
-
-  getRutinaId(): string {
-    return this.props.rutinaId;
-  }
-
-  getRutinaNumero(): number {
-    return this.props.rutinaNumero;
-  }
-
-  getSemana(): number {
-    return this.props.semana;
-  }
-
-  getEstado(): EstadoSesion {
-    return this.props.estado;
-  }
-
-  estaEnCurso(): boolean {
-    return this.props.estado === EstadoSesion.EN_CURSO;
-  }
-
-  estaFinalizada(): boolean {
-    return this.props.estado === EstadoSesion.FINALIZADA;
-  }
-
-  getFechaInicio(): Date {
-    return this.props.fechaInicio;
-  }
-
-  getFechaFin(): Date | null {
-    return this.props.fechaFin;
-  }
-
-  isBloqueCalentamientoCompletado(): boolean {
-    return this.props.bloqueCalentamientoCompletado;
-  }
-
-  isBloqueCardioCompletado(): boolean | null {
-    return this.props.bloqueCardioCompletado;
-  }
-
-  isBloqueEstiramientoCompletado(): boolean {
-    return this.props.bloqueEstiramientoCompletado;
-  }
-
-  getEjercicios(): ReadonlyArray<EjercicioSesion> {
-    return this.props.ejercicios;
-  }
-
-  /**
-   * Registra una serie en un ejercicio específico durante la sesión.
-   */
-  registrarSerie(ejercicioId: string, numeroSerie: number, peso: number | string, repeticiones: number | string): void {
-    this.asegurarEnCurso();
-
-    const ejercicio = this.props.ejercicios.find((e) => e.getEjercicioId() === ejercicioId);
-    if (!ejercicio) {
-      throw new ValidacionDeNegocioException(`El ejercicio ${ejercicioId} no pertenece a esta sesión.`);
-    }
-
-    ejercicio.registrarSerie(numeroSerie, peso, repeticiones);
-  }
-
-  /**
-   * Actualiza en lote el avance de la sesión en curso (CP-1A-05).
-   */
-  actualizarAvance(
-    registros: Array<{
-      ejercicioId: string;
-      series: Array<{ numeroSerie: number; peso: number | string; repeticiones: number | string }>;
-    }>,
-    bloques?: {
-      calentamientoCompletado?: boolean;
-      cardioCompletado?: boolean;
-      estiramientoCompletado?: boolean;
-    },
-  ): void {
-    this.asegurarEnCurso();
-
-    for (const reg of registros) {
-      const ejercicio = this.props.ejercicios.find((e) => e.getEjercicioId() === reg.ejercicioId);
-      if (ejercicio) {
-        const seriesVo = reg.series.map((s) =>
-          SerieEjercicio.crear({
-            numeroSerie: s.numeroSerie,
-            peso: s.peso,
-            repeticiones: s.repeticiones,
-          }),
-        );
-        ejercicio.actualizarSeries(seriesVo);
-      }
-    }
-
-    if (bloques) {
-      if (typeof bloques.calentamientoCompletado === 'boolean') {
-        this.props.bloqueCalentamientoCompletado = bloques.calentamientoCompletado;
-      }
-      if (this.props.bloqueCardioCompletado !== null && typeof bloques.cardioCompletado === 'boolean') {
-        this.props.bloqueCardioCompletado = bloques.cardioCompletado;
-      }
-      if (typeof bloques.estiramientoCompletado === 'boolean') {
-        this.props.bloqueEstiramientoCompletado = bloques.estiramientoCompletado;
-      }
-    }
-  }
-
+  // --- MÉTODOS DE BLOQUES ---
   marcarCalentamiento(completado: boolean): void {
     this.asegurarEnCurso();
     this.props.bloqueCalentamientoCompletado = completado;
@@ -231,48 +66,54 @@ export class SesionEntrenamiento extends AggregateRoot<string> {
     this.props.bloqueEstiramientoCompletado = completado;
   }
 
-  /**
-   * Finaliza la sesión validando los obligatorios: calentamiento, core y fuerza (CP-1A-08, CP-2A-01, CP-2A-02).
-   * Cardio y estiramiento son opcionales y quedan registrados como realizados u omitidos (CA.6A.3, CP-6A-3).
-   */
+  // --- MÉTODOS DE EJERCICIOS (CORE / FUERZA) ---
+  registrarSerie(ejercicioId: number, numeroSerie: number, peso: number, repeticiones: number): void {
+    this.asegurarEnCurso();
+    const ej = this.props.ejercicios.find(e => e.getEjercicioId() === ejercicioId);
+    if (!ej) throw new ValidacionDeNegocioException(`El ejercicio ${ejercicioId} no pertenece a esta sesión.`);
+    
+    ej.registrarSerie(numeroSerie, peso, repeticiones);
+  }
+
+  // --- FINALIZAR ---
   finalizar(fechaFin: Date): void {
     this.asegurarEnCurso();
-
-    const pendientes: string[] = [];
-
-    // 1. Validar que calentamiento esté completado
+    
+    // 1. Validar que calentamiento esté completo
     if (!this.props.bloqueCalentamientoCompletado) {
-      pendientes.push('Calentamiento');
+      throw new SesionIncompletaException(['Calentamiento']);
     }
 
-    // 2. Validar que todos los ejercicios de fuerza y core tengan sus series registradas
-    const ejerciciosIncompletos = this.props.ejercicios
-      .filter((e) => !e.estaCompletado())
-      .map((e) => e.getNombre());
-    pendientes.push(...ejerciciosIncompletos);
-
-    if (pendientes.length > 0) {
-      throw new SesionIncompletaException(pendientes);
+    // 2. Validar que todos los ejercicios (core/fuerza) tengan sus series
+    const incompletos = this.props.ejercicios.filter(e => !e.estaCompletado()).map(e => e.getNombre());
+    if (incompletos.length > 0) {
+      throw new SesionIncompletaException(incompletos);
     }
 
     this.props.estado = EstadoSesion.FINALIZADA;
     this.props.fechaFin = fechaFin;
-
-    this.addDomainEvent(
-      new SesionFinalizadaEvent(
-        this.getId(),
-        this.getAlumnoId(),
-        this.getRutinaId(),
-        this.getPlanId(),
-        fechaFin,
-      ),
-    );
+    this.addDomainEvent(new SesionFinalizadaEvent(this.props.id!, this.props.alumnoId, this.props.planId, fechaFin));
   }
 
   private asegurarEnCurso(): void {
     if (this.props.estado === EstadoSesion.FINALIZADA) {
-      throw new SesionYaFinalizadaException(this.props.id);
+      throw new SesionYaFinalizadaException(this.props.id!);
     }
   }
-}
 
+  // --- GETTERS ---
+  getId(): number | null { return this.props.id; }
+  getAlumnoId(): number { return this.props.alumnoId; }
+  getEstado(): EstadoSesion { return this.props.estado; }
+  getEjercicios(): ReadonlyArray<EjercicioSesion> { return this.props.ejercicios; }
+  getFechaInicio(): Date { return this.props.fechaInicio; }
+  getFechaFin(): Date | null { return this.props.fechaFin; }
+
+  getPlanId(): number { return this.props.planId; }
+  getRutinaId(): number { return this.props.rutinaId; }
+  getRutinaNumero(): number { return this.props.rutinaNumero; }
+  getSemana(): number { return this.props.semana; }
+  isBloqueCalentamientoCompletado(): boolean { return this.props.bloqueCalentamientoCompletado; }
+  isBloqueCardioCompletado(): boolean | null { return this.props.bloqueCardioCompletado; }
+  isBloqueEstiramientoCompletado(): boolean { return this.props.bloqueEstiramientoCompletado; }
+}

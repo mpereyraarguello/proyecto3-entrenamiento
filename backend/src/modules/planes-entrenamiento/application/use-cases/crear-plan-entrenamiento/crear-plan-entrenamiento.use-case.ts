@@ -1,70 +1,61 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  PLAN_ENTRENAMIENTO_REPOSITORY,
-  type PlanEntrenamientoRepository,
-} from '../../../domain/repositories/plan-entrenamiento.repository';
+import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../../domain/repositories/plan-entrenamiento.repository';
 import { PlanEntrenamientoFactory } from '../../../domain/factories/plan-entrenamiento.factory';
 import { AlumnoSinPlanActivoValidator } from '../../validators/alumno-sin-plan-activo.validator';
+import { EjerciciosDeRutinaValidosValidator } from '../../validators/ejercicios-de-rutina-validos.validator';
 import { Pausa } from '../../../domain/value-objects/pausa.vo';
-import { SeriesRepeticiones } from '../../../domain/value-objects/series-repeticiones.vo';
-import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
 import { CrearPlanEntrenamientoCommand } from './crear-plan-entrenamiento.command';
-import { PlanEntrenamientoResponse } from '../../responses/plan-entrenamiento.response';
+import { PlanResponse } from '../../responses/plan-entrenamiento.response';
+import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
+import { SiguienteNumeroPlanHelper } from '../../helpers/siguiente-numero-plan.helper';
 
 @Injectable()
 export class CrearPlanEntrenamientoUseCase {
   constructor(
     @Inject(PLAN_ENTRENAMIENTO_REPOSITORY)
     private readonly repository: PlanEntrenamientoRepository,
-    private readonly validator: AlumnoSinPlanActivoValidator,
+    private readonly alumnoValidator: AlumnoSinPlanActivoValidator,
+    private readonly ejercicioValidator: EjerciciosDeRutinaValidosValidator,
     private readonly factory: PlanEntrenamientoFactory,
     @Inject(RELOJ_PORT)
     private readonly reloj: RelojPort,
   ) {}
 
-  async execute(command: CrearPlanEntrenamientoCommand): Promise<PlanEntrenamientoResponse> {
-    // 1) Validaciones externas
-    await this.validator.validar(command.alumnoId);
+  async execute(command: CrearPlanEntrenamientoCommand): Promise<PlanResponse> {
+    // 1. Validaciones (alumno existe, no tiene plan activo, ejercicios válidos)
+    await this.alumnoValidator.validar(command.alumnoId);
+    await this.ejercicioValidator.validar(command.rutinas);
 
-    // 2) Número de plan secuencial por alumno
-    const numeroPlan = await this.obtenerSiguienteNumeroPlan(command.alumnoId);
+    // 2. Calcular el siguiente número de plan usando el historial
+    const historial = await this.repository.buscarHistorialPorAlumno(command.alumnoId);
+    const numeroPlan = SiguienteNumeroPlanHelper.calcular(historial);
 
-    // 3) Construcción del agregado vía factory
-    const fechaActual = this.reloj.ahora();
+    // 3. Crear el agregado
     const plan = this.factory.crear({
       alumnoId: command.alumnoId,
       objetivoId: command.objetivoId,
       nombre: command.nombre,
       fechaInicio: command.fechaInicio,
-      fechaActual,
       numeroPlan,
       microPausa: Pausa.crear(command.microPausa),
       macroPausa: Pausa.crear(command.macroPausa),
-      rutinas: command.rutinas.map((r) => ({
-        items: r.items.map((i) => ({
+      rutinas: command.rutinas.map(r => ({
+        items: r.items.map(i => ({
           ejercicioId: i.ejercicioId,
           tipo: i.tipo,
-          pesoInicialRecomendado: i.pesoInicialRecomendado,
+          pesoInicial: i.pesoInicial,
           observacion: i.observacion,
-          seriesRepeticiones: i.seriesRepeticiones
-            ? SeriesRepeticiones.crear(i.seriesRepeticiones.series, i.seriesRepeticiones.repeticiones)
-            : null,
-        })),
-      })),
-      calentamientoIds: command.calentamientoIds,
-      estiramientoIds: command.estiramientoIds,
-      cardioIds: command.cardioIds,
+        }))
+      }))
     });
 
-    // 4) Persistencia
-    const planGuardado = await this.repository.save(plan);
+    // 4. Guardar el plan en el repositorio
+    const guardado = await this.repository.guardar(plan);
 
-    // 5) Response resuelta
-    return PlanEntrenamientoResponse.desdeDominio(planGuardado, fechaActual);
-  }
+    // 5. Emitir evento post-guardado
+    guardado.registrarCreacion(this.reloj.ahora());
 
-  private async obtenerSiguienteNumeroPlan(alumnoId: number): Promise<number> {
-    const ultimo = await this.repository.findUltimoByAlumno(alumnoId);
-    return ultimo ? ultimo.getNumeroPlan() + 1 : 1;
+    // 6. Retornar Response
+    return PlanResponse.desdeDominio(guardado, this.reloj.ahora());
   }
 }

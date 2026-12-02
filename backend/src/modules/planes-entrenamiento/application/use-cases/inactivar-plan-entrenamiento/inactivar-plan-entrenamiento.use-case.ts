@@ -1,10 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  PLAN_ENTRENAMIENTO_REPOSITORY,
-  type PlanEntrenamientoRepository,
-} from '../../../domain/repositories/plan-entrenamiento.repository';
-import { PlanNoEncontradoException } from '../../../domain/exceptions/plan-no-encontrado.exception';
+import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../../domain/repositories/plan-entrenamiento.repository';
 import { InactivarPlanEntrenamientoCommand } from './inactivar-plan-entrenamiento.command';
+import { ValidacionDeNegocioException } from '../../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 @Injectable()
 export class InactivarPlanEntrenamientoUseCase {
@@ -14,12 +11,12 @@ export class InactivarPlanEntrenamientoUseCase {
   ) {}
 
   async execute(command: InactivarPlanEntrenamientoCommand): Promise<void> {
-    const plan = await this.repository.findById(command.id);
+    const plan = await this.repository.buscarPorId(command.id);
     if (!plan) {
-      throw new PlanNoEncontradoException(command.id);
+      throw new ValidacionDeNegocioException(`El plan con id ${command.id} no existe.`);
     }
 
     plan.inactivar();
-    await this.repository.save(plan);
+    await this.repository.guardar(plan);
   }
 }

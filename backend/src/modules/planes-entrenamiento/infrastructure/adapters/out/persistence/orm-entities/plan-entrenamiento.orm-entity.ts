@@ -24,32 +24,21 @@ export class PlanEntrenamientoOrmEntity {
   @Column('datetime', { name: 'fecha_fin' })
   fechaFin!: Date;
 
-  @Column('int', { name: 'micro_pausa_minutos' })
+  @Column('int', { name: 'micro_pausa_minutos' }) 
   microPausaMinutos!: number;
 
-  @Column('int', { name: 'micro_pausa_segundos' })
+  @Column('int', { name: 'micro_pausa_segundos' }) 
   microPausaSegundos!: number;
 
-  @Column('int', { name: 'macro_pausa_minutos' })
+  @Column('int', { name: 'macro_pausa_minutos' }) 
   macroPausaMinutos!: number;
 
-  @Column('int', { name: 'macro_pausa_segundos' })
+  @Column('int', { name: 'macro_pausa_segundos' }) 
   macroPausaSegundos!: number;
 
   @Column('varchar', { length: 20 })
   estado!: string;
 
-  @Column('simple-json', { name: 'calentamiento_ids' })
-  calentamientoIds!: number[];
-
-  @Column('simple-json', { name: 'estiramiento_ids' })
-  estiramientoIds!: number[];
-
-  @Column('simple-json', { name: 'cardio_ids' })
-  cardioIds!: number[];
-
-  @OneToMany(() => RutinaOrmEntity, (rutina) => rutina.plan, {
-    cascade: true,
-  })
+  @OneToMany(() => RutinaOrmEntity, (r) => r.plan, { cascade: true })
   rutinas!: RutinaOrmEntity[];
 }

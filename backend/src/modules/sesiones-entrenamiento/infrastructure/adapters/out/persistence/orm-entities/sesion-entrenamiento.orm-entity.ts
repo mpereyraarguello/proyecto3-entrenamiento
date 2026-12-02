@@ -1,48 +1,44 @@
-import { Column, Entity, OneToMany, PrimaryColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { EjercicioSesionOrmEntity } from './ejercicio-sesion.orm-entity';
 
 @Entity('sesiones_entrenamiento')
-export class SesionEntrenamientoOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id: string;
+export class SesionOrmEntity {
+  @PrimaryGeneratedColumn()
+  id!: number;
 
-  @Column('varchar', { length: 36 })
-  alumnoId: string;
+  @Column('int', { name: 'alumno_id' }) 
+  alumnoId!: number;
 
-  @Column('varchar', { length: 36 })
-  planId: string;
+  @Column('int', { name: 'plan_id' }) 
+  planId!: number;
 
-  @Column('varchar', { length: 36 })
-  rutinaId: string;
+  @Column('int', { name: 'rutina_id' }) 
+  rutinaId!: number;
 
-  @Column('int')
-  rutinaNumero: number;
+  @Column('int', { name: 'rutina_numero' }) 
+  rutinaNumero!: number;
 
-  @Column('int')
-  semana: number;
+  @Column('int') 
+  semana!: number;
 
-  @Column('varchar', { length: 20 })
-  estado: string;
+  @Column('varchar', { length: 20 }) 
+  estado!: string;
 
-  @Column('datetime')
-  fechaInicio: Date;
+  @Column('datetime', { name: 'fecha_inicio' }) 
+  fechaInicio!: Date;
+  
+  @Column('datetime', { name: 'fecha_fin', nullable: true }) 
+  fechaFin!: Date | null;
 
-  @Column('datetime', { nullable: true })
-  fechaFin: Date | null;
+  @Column('boolean', { name: 'bloque_calentamiento_completado', default: false }) 
+  bloqueCalentamientoCompletado!: boolean;
 
-  @Column('boolean', { default: false })
-  bloqueCalentamientoCompletado: boolean;
+  @Column('boolean', { name: 'bloque_cardio_completado', nullable: true }) 
+  bloqueCardioCompletado!: boolean | null;
 
-  @Column('boolean', { nullable: true, default: null })
-  bloqueCardioCompletado: boolean | null;
+  @Column('boolean', { name: 'bloque_estiramiento_completado', default: false }) 
+  bloqueEstiramientoCompletado!: boolean;
 
-  @Column('boolean', { default: false })
-  bloqueEstiramientoCompletado: boolean;
-
-  @OneToMany(() => EjercicioSesionOrmEntity, (ej) => ej.sesion, {
-    cascade: true,
-    eager: true,
-  })
-  ejercicios: EjercicioSesionOrmEntity[];
+  @OneToMany(() => EjercicioSesionOrmEntity, (e) => e.sesion, { cascade: true })
+  ejercicios!: EjercicioSesionOrmEntity[];
 }
-
