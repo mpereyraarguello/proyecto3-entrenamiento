@@ -58,6 +58,7 @@ import { ConsultarPesoPrevioEjercicioUseCase } from '../application/use-cases/co
   ],
   exports: [
     ObtenerRecordsPesoUseCase, // Se exporta para que seguimiento lo use
+    ConsultarPesoPrevioEjercicioUseCase
   ],
 })
 export class SesionesEntrenamientoModule {}

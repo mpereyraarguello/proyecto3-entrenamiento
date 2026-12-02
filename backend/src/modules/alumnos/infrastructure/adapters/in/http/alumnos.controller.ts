@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { CrearAlumnoUseCase } from '../../../../application/use-cases/crear-alumno/crear-alumno.use-case';
 import { CrearAlumnoCommand } from '../../../../application/use-cases/crear-alumno/crear-alumno.command';
 import { ModificarAlumnoUseCase } from '../../../../application/use-cases/modificar-alumno/modificar-alumno.use-case';
@@ -7,7 +7,7 @@ import { EliminarAlumnoUseCase } from '../../../../application/use-cases/elimina
 import { EliminarAlumnoCommand } from '../../../../application/use-cases/eliminar-alumno/eliminar-alumno.command';
 import { ObtenerAlumnoUseCase } from '../../../../application/use-cases/obtener-alumno/obtener-alumno.use-case';
 import { ObtenerAlumnoQuery } from '../../../../application/use-cases/obtener-alumno/obtener-alumno.query';
-import type { AlumnoFinder } from '../../../../application/finders/alumno.finder';
+import { ALUMNO_FINDER, type AlumnoFinder } from '../../../../application/finders/alumno.finder';
 import { CrearAlumnoDto } from './dtos/crear-alumno.dto';
 import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
@@ -19,6 +19,7 @@ export class AlumnosController {
     private readonly modificarUseCase: ModificarAlumnoUseCase,
     private readonly eliminarUseCase: EliminarAlumnoUseCase,
     private readonly obtenerUseCase: ObtenerAlumnoUseCase,
+    @Inject(ALUMNO_FINDER)
     private readonly alumnoFinder: AlumnoFinder, // Para listar (si no usás un use case para eso)
   ) {}
 

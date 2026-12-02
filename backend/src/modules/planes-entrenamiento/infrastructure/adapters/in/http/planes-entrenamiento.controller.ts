@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { CrearPlanEntrenamientoUseCase } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.use-case';
 import { InactivarPlanEntrenamientoUseCase } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.use-case';
 import { ObtenerPlanActivoUseCase } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.use-case';
-import type { PlanEntrenamientoFinder } from '../../../../application/finders/plan-entrenamiento.finder';
+import { PLAN_ENTRENAMIENTO_FINDER, type PlanEntrenamientoFinder } from '../../../../application/finders/plan-entrenamiento.finder';
 import { CrearPlanEntrenamientoCommand } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.command';
 import { InactivarPlanEntrenamientoCommand } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.command';
 import { ObtenerPlanActivoQuery } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.query';
@@ -13,6 +13,7 @@ export class PlanesController {
     private readonly crearUseCase: CrearPlanEntrenamientoUseCase,
     private readonly inactivarUseCase: InactivarPlanEntrenamientoUseCase,
     private readonly obtenerActivoUseCase: ObtenerPlanActivoUseCase,
+    @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
   ) {}
 

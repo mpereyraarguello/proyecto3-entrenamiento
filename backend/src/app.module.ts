@@ -12,7 +12,7 @@ import { ConfigModule } from '@nestjs/config';
 @Module({
   imports: [
     ConfigModule.forRoot({isGlobal:true}),
-    TypeOrmModule.forRootAsync(typeOrmConfig()),
+    TypeOrmModule.forRoot(typeOrmConfig()),
     EjercicioModule,
     AlumnosModule,
     SesionesEntrenamientoModule,

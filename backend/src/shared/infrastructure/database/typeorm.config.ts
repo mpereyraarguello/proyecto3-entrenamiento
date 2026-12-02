@@ -5,6 +5,9 @@ import { EjercicioOrmEntity } from '../../../modules/ejercicios/infrastructure/a
 import { PlanEntrenamientoOrmEntity } from '../../../modules/planes-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/plan-entrenamiento.orm-entity';
 import { RutinaOrmEntity } from '../../../modules/planes-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/rutina.orm-entity';
 import { ItemRutinaOrmEntity } from '../../../modules/planes-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/item-rutina.orm-entity';
+import { SesionOrmEntity } from '../../../modules/sesiones-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/sesion-entrenamiento.orm-entity';
+import { EjercicioSesionOrmEntity } from '../../../modules/sesiones-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/ejercicio-sesion.orm-entity';
+import { SerieEjercicioOrmEntity } from '../../../modules/sesiones-entrenamiento/infrastructure/adapters/out/persistence/orm-entities/serie-ejercicio.orm-entity';
 
 export const typeOrmConfig = (): TypeOrmModuleOptions => ({
   type: 'mysql',
@@ -28,6 +31,9 @@ export const typeOrmConfig = (): TypeOrmModuleOptions => ({
     PlanEntrenamientoOrmEntity,
     RutinaOrmEntity,
     ItemRutinaOrmEntity,
+    SesionOrmEntity,
+    EjercicioSesionOrmEntity,
+    SerieEjercicioOrmEntity,
   ],
   synchronize: process.env.NODE_ENV !== 'production', // ⚠️ solo dev
   logging: process.env.NODE_ENV === 'development',
