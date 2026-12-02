@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { EjercicioConsultaPort, EjercicioParaPlan } from '../../../../application/ports/ejercicio-consulta.port';
-import { ObtenerEjerciciosPorIdsUseCase } from '../../../../ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
-import { ObtenerEjerciciosPorIdsQuery } from '../../../../ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.query';
+import { ObtenerEjerciciosPorIdsQuery } from 'src/modules/ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.query';
+import { ObtenerEjerciciosPorIdsUseCase } from 'src/modules/ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
+
 
 @Injectable()
 export class EjercicioConsultaAdapter implements EjercicioConsultaPort {
@@ -15,10 +16,10 @@ export class EjercicioConsultaAdapter implements EjercicioConsultaPort {
     const responses = await this.obtenerEjerciciosUseCase.execute(new ObtenerEjerciciosPorIdsQuery(ids));
     
     return responses.map((e) => ({
-      id: e.id,
-      tipo: e.tipo,
+      id: Number(e.id),
+      tipo: e.tipoEjercicio,
       nombre: e.nombre,
-      activo: e.activo,
+      activo: e.deletedAt === null ? true : false,
     }));
   }
 }

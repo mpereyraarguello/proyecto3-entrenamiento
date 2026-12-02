@@ -43,8 +43,8 @@ import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/
   imports: [
     TypeOrmModule.forFeature([PlanEntrenamientoOrmEntity, RutinaOrmEntity, ItemRutinaOrmEntity]),
     AlumnosModule, // Para el ALUMNO_CONSULTA_PORT
-    EjercicioModule, // Para el EJERCICIO_CONSULTA_PORT
     forwardRef(() => SesionesEntrenamientoModule),
+    forwardRef(() => EjercicioModule), // Para el EJERCICIO_CONSULTA_PORT
   ],
   controllers: [PlanesController],
   providers: [

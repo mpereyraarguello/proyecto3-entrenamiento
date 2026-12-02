@@ -14,6 +14,8 @@ import { ValidarEjercicioNoEnRutinaActivaValidator } from '../application/valida
 import { VERIFICADOR_EJERCICIO_PORT } from '../application/ports/verificador-ejercicio-en-rutina-activa.port';
 import { VerificadorEjercicioEnRutinaActivaAdapter } from './adapters/out/modules/verificador-ejercicio-en-rutina-activa.adapter';
 import { PlanesEntrenamientoModule } from 'src/modules/planes-entrenamiento/infrastructure/planes-entrenamiento.module';
+import { ObtenerEjerciciosPorIdsUseCase } from '../application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
+import { VerificarEjercicioEnRutinaActivaUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/verificar-ejercicio-en-rutina-activa/verificar-ejercicio-en-rutina-activa.use-case';
 
 
 @Module({
@@ -33,7 +35,7 @@ import { PlanesEntrenamientoModule } from 'src/modules/planes-entrenamiento/infr
     EjercicioQueryService,
     ValidarEjercicioNoEnRutinaActivaValidator,
     EjercicioTypeOrmRepository,
-    { provide: VERIFICADOR_EJERCICIO_PORT, useClass:  ValidarEjercicioNoEnRutinaActivaValidator },
+    ObtenerEjerciciosPorIdsUseCase,
     {
       provide: EJERCICIO_REPOSITORY,
       useClass: EjercicioTypeOrmRepository,
@@ -50,7 +52,8 @@ import { PlanesEntrenamientoModule } from 'src/modules/planes-entrenamiento/infr
     EjercicioFinder,
     ModificarEjercicioUseCase,
     EliminarEjercicioUseCase,
-    EjercicioTypeOrmRepository
+    EjercicioTypeOrmRepository, 
+    ObtenerEjerciciosPorIdsUseCase
   ],
 })
 export class EjercicioModule {}
