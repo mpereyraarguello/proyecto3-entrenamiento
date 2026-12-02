@@ -1,3 +1,9 @@
+export const EstadoPlan = {
+  ACTIVO: 'ACTIVO',
+  INACTIVO: 'INACTIVO',
+} as const;
+export type EstadoPlan = typeof EstadoPlan[keyof typeof EstadoPlan];
+
 export interface ItemRutina {
   id: number;
   ejercicioId: number;
@@ -20,9 +26,9 @@ export interface Plan {
   nombre: string;
   numeroPlan: number;
   semanaActual: number;
-  estado: string;
-  //charlarlo con lauti porque tengo getPeriodo() en back pero no tengo directamente fechaInicio y fechaFin
-  //fechaInicio: string; // solo si lo agregás al backend
-  //fechaFin: string;    // idem
+  estado: string; // verificá qué valores devuelve el backend antes de usar EstadoPlan
+ //charlarlo con lauti porque en back tengo getPeriodo() para las fechas
+  //fechaInicio: string;
+  //fechaFin: string;
   rutinas: Rutina[];
 }

@@ -1,19 +1,15 @@
+import { ApiService } from '../api/ApiService';
+import type { Plan } from '../types/plan';
 
-import { ApiService } from "../api/ApiService";
-import type { Plan } from "../types/plan";
+const BASE = '/planes-entrenamiento';
 
-const BASE = "planes-entrenamiento";
-
-export const planService = {
-  // GET /planes-entrenamiento/alumno/:alumnoId/activo
+export const PlanService = {
   obtenerActivo: (alumnoId: number): Promise<Plan> =>
-    ApiService.get(`/${BASE}/alumno/${alumnoId}/activo`),
+    ApiService.get(`${BASE}/alumno/${alumnoId}/activo`),
 
-  // GET /planes-entrenamiento/alumno/:alumnoId
   obtenerHistorial: (alumnoId: number): Promise<Plan[]> =>
-    ApiService.get(`/${BASE}/alumno/${alumnoId}`),
+    ApiService.get(`${BASE}/alumno/${alumnoId}`),
 
-  // PATCH /planes-entrenamiento/:id/inactivar
   inactivar: (planId: number): Promise<void> =>
-    ApiService.patch(`/${BASE}/${planId}/inactivar`),
+    ApiService.patch(`${BASE}/${planId}/inactivar`),
 };
