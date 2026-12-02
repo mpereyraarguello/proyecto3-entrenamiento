@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module,  } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { EjercicioController } from './adapters/in/http/ejercicio.controller';
 import { CrearEjercicioUseCase } from '../application/use-cases/crear-ejercicio/crear-ejercicio.use-case';
@@ -12,13 +12,14 @@ import { ModificarEjercicioUseCase } from '../application/use-cases/modificar-ej
 import { EliminarEjercicioUseCase } from '../application/use-cases/eliminar-ejercicio/eliminar-ejercicio.use-case';
 import { ValidarEjercicioNoEnRutinaActivaValidator } from '../application/validators/validar-ejercicio-no-en-rutina-activa.validator';
 import { VERIFICADOR_EJERCICIO_PORT } from '../application/ports/verificador-ejercicio-en-rutina-activa.port';
-import { VerificarEjercicioEnRutinaActivaUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/verificar-ejercicio-en-rutina-activa/verificar-ejercicio-en-rutina-activa.query';
 import { VerificadorEjercicioEnRutinaActivaAdapter } from './adapters/out/modules/verificador-ejercicio-en-rutina-activa.adapter';
+import { PlanesEntrenamientoModule } from 'src/modules/planes-entrenamiento/infrastructure/planes-entrenamiento.module';
 
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([EjercicioOrmEntity]),
+    forwardRef(() => PlanesEntrenamientoModule), // Importa el adaptador para poder inyectarlo
   ],
   controllers: [
     EjercicioController,
@@ -32,6 +33,7 @@ import { VerificadorEjercicioEnRutinaActivaAdapter } from './adapters/out/module
     EjercicioQueryService,
     ValidarEjercicioNoEnRutinaActivaValidator,
     EjercicioTypeOrmRepository,
+    { provide: VERIFICADOR_EJERCICIO_PORT, useClass:  ValidarEjercicioNoEnRutinaActivaValidator },
     {
       provide: EJERCICIO_REPOSITORY,
       useClass: EjercicioTypeOrmRepository,
