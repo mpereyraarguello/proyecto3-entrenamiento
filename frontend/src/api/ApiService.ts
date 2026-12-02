@@ -1,5 +1,5 @@
 import axios from 'axios';
-
+/* !!!!! Ojo con la baseURL: tu default termina en / (http://localhost:3000/) y tus services usan /${baseEndpoint}. Axios lo normaliza, pero si en .env ponés algo distinto (por ejemplo con /api), verificalo. */
 const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/';
 
 // Creamos una instancia de Axios con la URL base
@@ -46,6 +46,16 @@ export const ApiService = {
       return data;
     } catch (error) {
       console.error(`PUT ${url} →`, error);
+      throw error;
+    }
+  },
+
+  patch: async (url: string, body?: any) => {
+    try {
+      const { data } = await api.patch(url, body);
+      return data;
+    } catch (error) {
+      console.error(`PATCH ${url} →`, error);
       throw error;
     }
   },
