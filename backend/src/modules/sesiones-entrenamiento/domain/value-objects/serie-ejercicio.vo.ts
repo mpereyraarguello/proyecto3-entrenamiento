@@ -24,4 +24,6 @@ export class SerieEjercicio extends ValueObject<SerieEjercicioProps> {
   getNumeroSerie(): number { return this.props.numeroSerie; }
   getPeso(): Peso { return this.props.peso; }
   getRepeticiones(): Repeticiones { return this.props.repeticiones; }
+  getPesoValor(): number { return this.props.peso.getValor(); }              
+  getRepeticionesValor(): number { return this.props.repeticiones.getValor(); }
 }
