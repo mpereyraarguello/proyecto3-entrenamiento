@@ -18,7 +18,7 @@ const PlanContext = createContext<PlanContextType | undefined>(undefined);
 export const PlanProvider = ({ children }: { children: ReactNode }) => {
   const [planActivo, setPlanActivo] = useState<Plan | null>(null);
   const [historial, setHistorial] = useState<Plan[]>([]);
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const cargarPlanActivo = async (alumnoId: number) => {
