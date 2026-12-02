@@ -63,4 +63,19 @@ export class EjercicioTypeOrmRepository implements IEjercicioRepository {
       total,
     };
   }
+
+  async buscarPorIds(ids: number[]): Promise<Ejercicio[]> {
+    if (ids.length === 0) return [];
+    const entities: EjercicioOrmEntity[] = [];
+    for (const id of ids) {
+      if (typeof id !== 'number' || isNaN(id)) {
+        throw new Error(`ID inválido: ${id}. Todos los IDs deben ser números.`);
+      }
+      const entity = await this.ormRepo.findOne({ where: { id } });
+      if (entity) {
+        entities.push(entity);
+      }
+    }
+    return entities.map(EjercicioMapper.toDomain);
+  }
 }

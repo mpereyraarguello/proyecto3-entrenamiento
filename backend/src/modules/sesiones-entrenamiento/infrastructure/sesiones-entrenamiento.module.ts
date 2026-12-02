@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { SesionesController } from './adapters/in/http/sesiones-entrenamiento.controller';
@@ -30,7 +30,7 @@ import { ConsultarPesoPrevioEjercicioUseCase } from '../application/use-cases/co
 @Module({
   imports: [
     TypeOrmModule.forFeature([SesionOrmEntity, EjercicioSesionOrmEntity, SerieEjercicioOrmEntity]),
-    PlanesEntrenamientoModule, // Para consumir el PLAN_CONSULTA_PORT
+    forwardRef(() => PlanesEntrenamientoModule), // Para consumir el PLAN_CONSULTA_PORT
   ],
   controllers: [SesionesController],
   providers: [

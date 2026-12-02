@@ -67,7 +67,7 @@ export class SesionPersistenceMapper {
       ejOrm.series = ej.getSeries().map((s, idx) => {
         const sOrm = new SerieEjercicioOrmEntity();
         sOrm.numeroSerie = s.getNumeroSerie();
-        sOrm.peso = s.getPesoValor().getValor();
+        sOrm.peso = s.getPesoValor();
         sOrm.repeticiones = s.getRepeticiones().getValor();
         sOrm.ejercicio = ejOrm;
         return sOrm;

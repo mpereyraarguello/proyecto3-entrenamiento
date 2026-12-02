@@ -16,4 +16,5 @@ export interface IEjercicioRepository {
   buscarPorNombre(nombre: string): Promise<Ejercicio | null>;
   listarTodos(): Promise<Ejercicio[]>;
   buscarEjercicios(criterios: CriteriosBusquedaEjercicio): Promise<{ data: Ejercicio[]; total: number }>;
+  buscarPorIds(ids: number[]): Promise<Ejercicio[]>;
 }
