@@ -1,11 +1,9 @@
 import { ValueObject } from '../../../../shared/domain/value-object.base';
-import { AlumnoInvalidoException } from '../exceptions/alumno-invalido.exception';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 interface EmailProps {
   valor: string;
 }
-
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export class Email extends ValueObject<EmailProps> {
   private constructor(props: EmailProps) {
@@ -13,25 +11,14 @@ export class Email extends ValueObject<EmailProps> {
   }
 
   static crear(valor: string): Email {
-    const correoLimpio = valor?.trim().toLowerCase();
+    const limpio = valor?.trim().toLowerCase();
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!correoLimpio) {
-      throw new AlumnoInvalidoException('El correo electrónico es obligatorio.');
+    if (!limpio || !regex.test(limpio)) {
+      throw new ValidacionDeNegocioException('El correo electrónico no es válido.');
     }
 
-    if (correoLimpio.length > 100) {
-      throw new AlumnoInvalidoException(
-        'El correo electrónico no puede superar los 100 caracteres.',
-      );
-    }
-
-    if (!REGEX_EMAIL.test(correoLimpio)) {
-      throw new AlumnoInvalidoException(
-        'El formato del correo electrónico no es válido.',
-      );
-    }
-
-    return new Email({ valor: correoLimpio });
+    return new Email({ valor: limpio });
   }
 
   getValor(): string {

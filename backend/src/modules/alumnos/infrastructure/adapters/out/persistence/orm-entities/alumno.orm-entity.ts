@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryColumn, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('alumnos')
 export class AlumnoOrmEntity {
@@ -31,10 +31,4 @@ export class AlumnoOrmEntity {
 
   @Column('datetime', { name: 'creado_en' })
   creadoEn!: Date;
-
-  @Column('datetime', { name: 'actualizado_en', nullable: true })
-  actualizadoEn!: Date | null;
-
-  @Column('datetime', { name: 'baja_en', nullable: true })
-  bajaEn!: Date | null;
 }

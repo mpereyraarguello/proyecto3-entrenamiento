@@ -1,51 +1,26 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_REPOSITORY,
-  type AlumnoRepository,
-} from '../../domain/repositories/alumno.repository';
-import { CorreoAlumnoDuplicadoException } from '../../domain/exceptions/correo-alumno-duplicado.exception';
-import { DniAlumnoDuplicadoException } from '../../domain/exceptions/dni-alumno-duplicado.exception';
+import { ALUMNO_FINDER, type AlumnoFinder } from '../finders/alumno.finder';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 @Injectable()
 export class AlumnoUnicoValidator {
   constructor(
-    @Inject(ALUMNO_REPOSITORY)
-    private readonly alumnoRepository: AlumnoRepository,
+    @Inject(ALUMNO_FINDER)
+    private readonly finder: AlumnoFinder,
   ) {}
 
-  async validarParaCrear(correo: string, dni: string): Promise<void> {
-    const correoNormalizado = correo.trim().toLowerCase();
-    const dniLimpio = dni.trim();
-
-    const existentePorCorreo =
-      await this.alumnoRepository.findByCorreo(correoNormalizado);
-    if (existentePorCorreo) {
-      throw new CorreoAlumnoDuplicadoException(correoNormalizado);
-    }
-
-    const existentePorDni = await this.alumnoRepository.findByDni(dniLimpio);
-    if (existentePorDni) {
-      throw new DniAlumnoDuplicadoException(dniLimpio);
+  async validarCorreoUnico(correo: string): Promise<void> {
+    const existente = await this.finder.buscarPorCorreo(correo);
+    if (existente) {
+      throw new ValidacionDeNegocioException(`El correo ${correo} ya está registrado.`);
     }
   }
 
-  async validarParaModificar(
-    idActual: number,
-    nuevoCorreo: string,
-    nuevoDni: string,
-  ): Promise<void> {
-    const correoNormalizado = nuevoCorreo.trim().toLowerCase();
-    const dniLimpio = nuevoDni.trim();
-
-    const existentePorCorreo =
-      await this.alumnoRepository.findByCorreo(correoNormalizado);
-    if (existentePorCorreo && existentePorCorreo.getId() !== idActual) {
-      throw new CorreoAlumnoDuplicadoException(correoNormalizado);
-    }
-
-    const existentePorDni = await this.alumnoRepository.findByDni(dniLimpio);
-    if (existentePorDni && existentePorDni.getId() !== idActual) {
-      throw new DniAlumnoDuplicadoException(dniLimpio);
+  async validarCorreoUnicoParaModificar(idActual: number, correo: string): Promise<void> {
+    const existente = await this.finder.buscarPorCorreo(correo);
+    // Si existe, pero es de OTRO alumno, lanzamos error.
+    if (existente && existente.id !== idActual) {
+      throw new ValidacionDeNegocioException(`El correo ${correo} ya está registrado por otro alumno.`);
     }
   }
 }

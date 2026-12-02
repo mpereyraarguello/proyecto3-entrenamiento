@@ -1,7 +1,6 @@
 export class IniciarSesionCommand {
   constructor(
-    public readonly alumnoId: string,
-    public readonly rutinaId: string,
+    public readonly alumnoId: number,
+    public readonly rutinaId: number,
   ) {}
 }
-

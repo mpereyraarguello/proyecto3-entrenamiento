@@ -17,6 +17,6 @@ export class ConsultarPlanesAlumnoUseCase {
     command: ConsultarPlanesAlumnoCommand,
   ): Promise<PlanResumenResponse[]> {
     const planes = await this.repository.findHistorialByAlumno(command.alumnoId);
-    return planes.map((plan) => PlanResumenResponse.desdeDominio(plan));
+    return planes.map((plan) => PlanResumenResponse.desdeDominio(plan, new Date()));
   }
 }

@@ -1,7 +1,3 @@
 export class FinalizarSesionCommand {
-  constructor(
-    public readonly sesionId: string,
-    public readonly alumnoId: string,
-  ) {}
+  constructor(public readonly sesionId: number) {}
 }
-
