@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Módulos externos
@@ -35,12 +35,16 @@ import { AlumnoSinPlanActivoValidator } from '../application/validators/alumno-s
 import { EjerciciosDeRutinaValidosValidator } from '../application/validators/ejercicios-de-rutina-validos.validator';
 import { PlanEntrenamientoFactory } from '../domain/factories/plan-entrenamiento.factory';
 import { PlanesController } from './adapters/in/http/planes-entrenamiento.controller';
+import { SesionConsultaAdapter } from './adapters/out/modules/sesion-consulta.adapter';
+import { SESION_CONSULTA_PORT } from '../application/ports/sesion-consulta.port';
+import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/infrastructure/sesiones-entrenamiento.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([PlanEntrenamientoOrmEntity, RutinaOrmEntity, ItemRutinaOrmEntity]),
     AlumnosModule, // Para el ALUMNO_CONSULTA_PORT
     EjercicioModule, // Para el EJERCICIO_CONSULTA_PORT
+    forwardRef(() => SesionesEntrenamientoModule),
   ],
   controllers: [PlanesController],
   providers: [
@@ -48,6 +52,7 @@ import { PlanesController } from './adapters/in/http/planes-entrenamiento.contro
     { provide: ALUMNO_CONSULTA_PORT, useClass: AlumnoConsultaAdapter },
     { provide: EJERCICIO_CONSULTA_PORT, useClass: EjercicioConsultaAdapter },
     { provide: RELOJ_PORT, useClass: RelojSystemAdapter },
+     { provide: SESION_CONSULTA_PORT, useClass: SesionConsultaAdapter },
 
     // 2. Persistencia Propia
     { provide: PLAN_ENTRENAMIENTO_REPOSITORY, useClass: PlanTypeOrmRepository },

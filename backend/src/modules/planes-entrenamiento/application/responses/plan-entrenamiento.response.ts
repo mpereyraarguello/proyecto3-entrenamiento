@@ -60,3 +60,6 @@ export class PlanResponse {
     );
   }
 }
+
+// Alias para mantener compatibilidad con los use cases de consulta
+export class PlanResumenResponse extends PlanResponse {}

@@ -5,6 +5,7 @@ export interface PlanEntrenamientoRepository {
   buscarPorId(id: number): Promise<PlanEntrenamiento | null>;
   buscarActivoPorAlumno(alumnoId: number): Promise<PlanEntrenamiento | null>;
   buscarHistorialPorAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>;
+  findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>; 
 }
 
 export const PLAN_ENTRENAMIENTO_REPOSITORY = Symbol('PLAN_ENTRENAMIENTO_REPOSITORY');
