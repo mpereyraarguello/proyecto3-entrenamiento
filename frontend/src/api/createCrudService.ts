@@ -19,6 +19,10 @@ export const createCrudService = <T>(baseEndpoint: string) => ({
   actualizar: (id: string | number, payload: Partial<T>): Promise<T> => 
     ApiService.put(`/${baseEndpoint}/${id}`, payload),
 
+  // PATCH /api/exercises/:id
+  patch: (id: string | number, payload: Partial<T>): Promise<T> => 
+    ApiService.patch(`/${baseEndpoint}/${id}`, payload),
+
   // DELETE /api/exercises/:id
   eliminar: (id: string | number, usuarioId?: number): Promise<void> => 
     ApiService.delete(`/${baseEndpoint}/${id}`, usuarioId),
