@@ -1,14 +1,12 @@
 import axios from 'axios';
 
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/';
-
-// Creamos una instancia de Axios con la URL base
 const api = axios.create({
-  baseURL: apiUrl,
+  baseURL: "http://localhost:3000", 
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
+
 
 // Interceptor: Antes de cada petición, inyecta el token si existe
 api.interceptors.request.use((config) => {
@@ -61,3 +59,5 @@ export const ApiService = {
     }
   },
 };
+
+export default ApiService;
