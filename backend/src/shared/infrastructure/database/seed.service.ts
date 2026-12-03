@@ -87,12 +87,18 @@ export class SeedService {
     ];
 
     for (const data of ejerciciosAInsertar) {
-      const existe = await this.ejercicioRepo.findOne({ where: { nombre: data.nombre } });
-      
-      if (!existe) {
-        const nuevo = this.ejercicioRepo.create(data as any);
-        await this.ejercicioRepo.save(nuevo);
-        this.logger.log(`✅ Ejercicio insertado: ${data.nombre}`);
+      try {
+        await this.ejercicioRepo
+          .createQueryBuilder()
+          .insert()
+          .into(EjercicioOrmEntity)
+          .values(data as any)
+          .orIgnore() 
+          .execute();
+          
+        this.logger.log(`✅ Ejercicio procesado: ${data.nombre}`);
+      } catch (error) {
+        this.logger.error(`❌ Error al insertar ${data.nombre}:`, error);
       }
     }
     this.logger.log('Revisión de ejercicios completada.');
@@ -115,12 +121,18 @@ export class SeedService {
     ];
 
     for (const data of alumnosAInsertar) {
-      const existe = await this.alumnoRepo.findOne({ where: { dni: data.dni } });
-      
-      if (!existe) {
-        const nuevo = this.alumnoRepo.create(data as any);
-        await this.alumnoRepo.save(nuevo);
-        this.logger.log(`✅ Alumno insertado: ${data.nombre} ${data.apellido}`);
+      try {
+        await this.alumnoRepo
+          .createQueryBuilder()
+          .insert()
+          .into(AlumnoOrmEntity)
+          .values(data as any)
+          .orIgnore()
+          .execute();
+          
+        this.logger.log(`✅ Alumno procesado: ${data.nombre} ${data.apellido}`);
+      } catch (error) {
+        this.logger.error(`❌ Error al insertar ${data.nombre}:`, error);
       }
     }
     this.logger.log('Revisión de alumnos completada.');
