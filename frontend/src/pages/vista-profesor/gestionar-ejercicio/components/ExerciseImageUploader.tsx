@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Button } from '../../../../components/Button/Button'; 
 import { Input } from '../../../../components/Input/Input';
-import { UploadIcon, ImageIcon, TrashIcon } from '../../../../components/Icons';
+import { UploadIcon, TrashIcon } from '../../../../components/Icons';
 
 interface ExerciseImageUploaderProps {
   imagenUrl: string
@@ -16,6 +16,11 @@ export const ExerciseImageUploader: React.FC<ExerciseImageUploaderProps> = ({ im
   const handleFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
       alert('Por favor selecciona un archivo de imagen válido.')
+      return
+    }
+
+    if (file.size > 500 * 1024) {
+      alert('La imagen es muy pesada. Por favor, subí una imagen de menos de 500KB (o pegá una URL).')
       return
     }
     const reader = new FileReader()
@@ -67,15 +72,6 @@ export const ExerciseImageUploader: React.FC<ExerciseImageUploaderProps> = ({ im
         </div>
 
         <div className="upload-actions">
-          <Button
-            variante="secundario"
-            className="btn-sample-image"
-            onClick={() => onChangeImagen('/exercise-example.png')}
-            icono={<ImageIcon size={16} />}
-          >
-            Usar de ejemplo
-          </Button>
-
           <Button
             variante="secundario"
             className="btn-upload-secondary"

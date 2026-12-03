@@ -1,4 +1,5 @@
-import { ApiService } from './apiService';
+import { ApiService } from "./ApiService";
+
 
 export const createCrudService = <T>(baseEndpoint: string) => ({
   
@@ -17,6 +18,10 @@ export const createCrudService = <T>(baseEndpoint: string) => ({
   // PUT /api/exercises/:id
   actualizar: (id: string | number, payload: Partial<T>): Promise<T> => 
     ApiService.put(`/${baseEndpoint}/${id}`, payload),
+
+  // PATCH /api/exercises/:id
+  patch: (id: string | number, payload: Partial<T>): Promise<T> => 
+    ApiService.patch(`/${baseEndpoint}/${id}`, payload),
 
   // DELETE /api/exercises/:id
   eliminar: (id: string | number, usuarioId?: number): Promise<void> => 

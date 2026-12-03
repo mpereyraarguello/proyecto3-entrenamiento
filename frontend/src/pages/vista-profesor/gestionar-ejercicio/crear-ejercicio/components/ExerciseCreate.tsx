@@ -51,7 +51,7 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
       createdAt: new Date().toISOString(),
       nombre: formValues.nombre.trim(),
       observacion: formValues.observacion.trim(),
-      imagenUrl: formValues.imagenUrl.trim() || '/exercise-example.png',
+      imagenUrl: formValues.imagenUrl.trim(),
       grupoMuscular: formValues.grupoMuscular,
       tipoEjercicio: formValues.tipoEjercicio,
     }

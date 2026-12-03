@@ -1,17 +1,15 @@
 import axios from 'axios';
 
-const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/';
-
-// Creamos una instancia de Axios con la URL base
 const api = axios.create({
-  baseURL: apiUrl,
+  baseURL: "http://localhost:3000", 
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
+
 // Interceptor: Antes de cada petición, inyecta el token si existe
-api.interceptors.request.use((config) => {
+api.interceptors.request.use((config:any) => {
   const token = localStorage.getItem('token'); // O como guardes tu token
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -50,6 +48,16 @@ export const ApiService = {
     }
   },
 
+  patch: async (url: string, body?: any) => {
+    try {
+      const { data } = await api.patch(url, body);
+      return data;
+    } catch (error) {
+      console.error(`PATCH ${url} →`, error);
+      throw error;
+    }
+  },
+
   delete: async (url: string, usuarioId?: number) => {
     try {
       // Si el backend requiere un usuarioId para auditar quién borró, se lo pasamos por query param
@@ -61,3 +69,5 @@ export const ApiService = {
     }
   },
 };
+
+export default ApiService;

@@ -1,5 +1,7 @@
-// EjercicioItem.tsx
+
+import  { Badge } from "../../../../../components/Badge/Badge";
 import type { Ejercicio } from "../../types/rutinas.types";
+
 
 interface EjercicioItemProps {
   ejercicio: Ejercicio;
@@ -14,21 +16,22 @@ export default function EjercicioItem({ ejercicio }: EjercicioItemProps) {
   return (
     <article className="detalle-rutina__ejercicio-item">
       <div className="detalle-rutina__ejercicio-main">
-        <h3 className="detalle-rutina__ejercicio-nombre">{ejercicio.nombre}</h3>
+        <h3 className="detalle-rutina__ejercicio-nombre">
+          {ejercicio.nombre}
+        </h3>
+
         {tieneDetalle && (
-          <span
-            className={`detalle-rutina__ejercicio-tag ${
-              ejercicio.pesoInicial
-                ? "detalle-rutina__ejercicio-tag--peso"
-                : ""
-            }`}
+          <Badge
+            variante="neutral"
+            tamano="normal"
           >
             {ejercicio.pesoInicial
               ? `Peso inicial: ${ejercicio.pesoInicial}`
               : ejercicio.seriesRepeticiones || ejercicio.duracion}
-          </span>
+          </Badge>
         )}
       </div>
+
       {ejercicio.observaciones && (
         <p className="detalle-rutina__ejercicio-observacion">
           <strong>Observaciones:</strong> {ejercicio.observaciones}
@@ -37,4 +40,3 @@ export default function EjercicioItem({ ejercicio }: EjercicioItemProps) {
     </article>
   );
 }
-
