@@ -55,4 +55,9 @@ export class PlanEntrenamiento extends AggregateRoot<number | null> {
   getRutinas(): ReadonlyArray<Rutina> { return this.props.rutinas; }
   getEstado(): EstadoPlan { return this.props.estado; }
   getObjetivoId(): number { return this.props.objetivoId; }
+  marcarVencidoSiCorresponde(fechaActual: Date): void {
+    if (this.props.periodo.getFin() < fechaActual) {
+      this.props.estado = EstadoPlan.INACTIVO;
+    }
+  }
 }

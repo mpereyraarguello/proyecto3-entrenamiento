@@ -38,6 +38,8 @@ import { PlanesController } from './adapters/in/http/planes-entrenamiento.contro
 import { SesionConsultaAdapter } from './adapters/out/modules/sesion-consulta.adapter';
 import { SESION_CONSULTA_PORT } from '../application/ports/sesion-consulta.port';
 import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/infrastructure/sesiones-entrenamiento.module';
+import { InactivarPlanesVencidosUseCase } from '../application/use-cases/inactivar-planes-vencidos/inactivar-planes-vencidos.use-case';
+import { InactivarPlanesCron } from './cron/inactivar-planes.cron';
 
 @Module({
   imports: [
@@ -68,6 +70,8 @@ import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/
     InactivarPlanEntrenamientoUseCase,
     ObtenerPlanActivoUseCase,
     VerificarEjercicioEnRutinaActivaUseCase,
+    InactivarPlanesVencidosUseCase,
+    InactivarPlanesCron, 
   ],
   exports: [
     ObtenerPlanActivoUseCase, // Para sesiones y seguimiento

@@ -37,4 +37,13 @@ export const typeOrmConfig = (): TypeOrmModuleOptions => ({
   ],
   synchronize: process.env.NODE_ENV !== 'production', // ⚠️ solo dev
   logging: process.env.NODE_ENV === 'development',
+  extra: {
+    //ESTO ES CLAVE PARA MANTENER LA CONEXIÓN VIVA CON TIDB CLOUD
+    connectionLimit: 10,
+    connectTimeout: 20000,
+    // Si la conexión está inactiva, TiDB la corta. 
+    // Esto le dice a mysql2 que no use conexiones que ya expiraron.
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10000, 
+  },
 });

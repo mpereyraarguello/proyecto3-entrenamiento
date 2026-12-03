@@ -26,9 +26,11 @@ export class PlanResponse {
     public readonly alumnoId: number,
     public readonly nombre: string,
     public readonly numeroPlan: number,
+    public readonly fechaInicio: string,
+    public readonly fechaFin: string,  
     public readonly semanaActual: number,
     public readonly estado: string,
-    public readonly rutinas: RutinaResponse[], // 👈 ESTA ES LA PROPIEDAD QUE FALTABA
+    public readonly rutinas: RutinaResponse[],
   ) {}
 
   static desdeDominio(
@@ -42,6 +44,8 @@ export class PlanResponse {
       plan.getAlumnoId(),
       plan.getNombre(),
       plan.getNumeroPlan(),
+      plan.getPeriodo().getInicio().toISOString(),
+      plan.getPeriodo().getFin().toISOString(), 
       plan.getPeriodo().semanaActual(fechaActual),
       plan.getEstado(),
       plan.getRutinas().map(r => new RutinaResponse(

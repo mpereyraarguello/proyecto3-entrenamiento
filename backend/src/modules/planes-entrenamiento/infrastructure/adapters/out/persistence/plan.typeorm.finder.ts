@@ -44,6 +44,8 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
       orm.alumnoId,
       orm.nombre,
       orm.numeroPlan,
+      orm.fechaInicio.toISOString(),
+      orm.fechaFin.toISOString(),  
       1, 
       orm.estado,
       (orm.rutinas || []).map(r => new RutinaResponse(
