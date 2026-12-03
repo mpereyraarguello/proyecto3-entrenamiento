@@ -18,10 +18,10 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
   
   const getTypeIcon = (typeId: TipoEjercicio) => {
     switch (typeId) {
-      case 'Core': return <ShieldZapIcon size={20} />
-      case 'Fuerza': return <DumbbellIcon size={20} />
-      case 'Cardio': return <HeartPulseIcon size={20} />
-      case 'Estiramiento': return <ActivityIcon size={20} />
+      case 'CORE': return <ShieldZapIcon size={20} />
+      case 'FUERZA': return <DumbbellIcon size={20} />
+      case 'CARDIO': return <HeartPulseIcon size={20} />
+      case 'ESTIRAMIENTO': return <ActivityIcon size={20} />
       default: return <DumbbellIcon size={20} />
     }
   }

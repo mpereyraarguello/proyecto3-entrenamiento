@@ -9,7 +9,7 @@ const api = axios.create({
 
 
 // Interceptor: Antes de cada petición, inyecta el token si existe
-api.interceptors.request.use((config) => {
+api.interceptors.request.use((config:any) => {
   const token = localStorage.getItem('token'); // O como guardes tu token
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -44,6 +44,16 @@ export const ApiService = {
       return data;
     } catch (error) {
       console.error(`PUT ${url} →`, error);
+      throw error;
+    }
+  },
+
+  patch: async (url: string, body?: any) => {
+    try {
+      const { data } = await api.patch(url, body);
+      return data;
+    } catch (error) {
+      console.error(`PATCH ${url} →`, error);
       throw error;
     }
   },

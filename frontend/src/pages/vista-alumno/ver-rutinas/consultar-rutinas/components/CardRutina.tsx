@@ -1,5 +1,7 @@
-// CardRutina.tsx
+import { Badge } from "../../../../../components/Badge/Badge";
+import { Button } from "../../../../../components/Button/Button";
 import type { RutinaResumen } from "../../types/rutinas.types";
+
 
 interface CardRutinaProps {
   rutina: RutinaResumen;
@@ -43,18 +45,26 @@ const IconoFlecha = () => (
   </svg>
 );
 
-export default function CardRutina({ rutina, onSeleccionar }: CardRutinaProps) {
+export default function CardRutina({
+  rutina,
+  onSeleccionar,
+}: CardRutinaProps) {
   return (
     <article
       className="ver-rutinas__card"
       onClick={() => onSeleccionar(rutina.id)}
     >
       <div className="ver-rutinas__card-header">
-        <h2 className="ver-rutinas__card-titulo">RUTINA N° {rutina.numero}</h2>
-        <span className="ver-rutinas__badge-ejercicios">
-          <IconoPesaMini />
-          {rutina.cantidadEjercicios} ejercicios
-        </span>
+        <h2 className="ver-rutinas__card-titulo">
+          RUTINA N° {rutina.numero}
+        </h2>
+
+        <Badge variante="neutral" tamano="normal">
+          <span className="ver-rutinas__badge-contenido">
+            <IconoPesaMini />
+            {rutina.cantidadEjercicios} ejercicios
+          </span>
+        </Badge>
       </div>
 
       <p className="ver-rutinas__card-descripcion">
@@ -63,19 +73,18 @@ export default function CardRutina({ rutina, onSeleccionar }: CardRutinaProps) {
       </p>
 
       <div className="ver-rutinas__card-footer">
-        <button
+        <Button
+          variante="primario"
           type="button"
-          className="ver-rutinas__boton ver-rutinas__boton--iniciar"
           onClick={(e) => {
             e.stopPropagation();
             onSeleccionar(rutina.id);
           }}
+          icono={<IconoFlecha />}
         >
-          Iniciar
-          <IconoFlecha />
-        </button>
+          Visualizar
+        </Button>
       </div>
     </article>
   );
 }
-

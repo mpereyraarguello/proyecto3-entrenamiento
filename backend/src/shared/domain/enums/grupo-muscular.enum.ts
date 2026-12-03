@@ -1,9 +1,9 @@
 export enum GrupoMuscular {
-  TREN_INFERIOR = 'Tren Inferior',
-  PECHO = 'Pecho',
-  ESPALDA = 'Espalda',
-  HOMBROS = 'Hombros',
-  BRAZOS = 'Brazos',
-  ABDOMEN = 'Abdomen',
-  SIN_GRUPO_MUSCULAR = 'Sin grupo muscular',
+  TREN_INFERIOR = 'TREN INFERIOR',
+  PECHO = 'PECHO',
+  ESPALDA = 'ESPALDA',
+  HOMBROS = 'HOMBROS',
+  BRAZOS = 'BRAZOS',
+  ABDOMEN = 'ABDOMEN',
+  SIN_GRUPO_MUSCULAR = 'SIN GRUPO MUSCULAR',
 }

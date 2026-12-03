@@ -6,18 +6,18 @@ interface ExerciseDTO {
   id: string;
   nombre: string;
   observacion: string;
-  imagenUrl: string;
+  imagenUrl: string | null;
   tipoEjercicio: TipoEjercicio;
   gruposMusculares: GrupoMuscular[];
 }
 
-const crud = createCrudService<ExerciseDTO>('/exercises');
+const crud = createCrudService<ExerciseDTO>('ejercicios');
 
 const mapToDomain = (dto: ExerciseDTO): Exercise => ({
   id: dto.id,
   nombre: dto.nombre,
   observacion: dto.observacion || '',
-  imagenUrl: dto.imagenUrl || '/exercise-example.png',
+  imagenUrl: dto.imagenUrl || '',
   grupoMuscular: dto.gruposMusculares && dto.gruposMusculares.length > 0 
     ? dto.gruposMusculares[0] 
     : GrupoMuscular.SIN_GRUPO_MUSCULAR,

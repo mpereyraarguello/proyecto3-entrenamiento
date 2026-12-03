@@ -152,3 +152,28 @@ export const ArrowLeftIcon: React.FC<IconProps> = ({ size = 20, color = 'current
     <polyline points="12 19 5 12 12 5" />
   </svg>
 )
+
+export const ArrowRightIcon: React.FC<IconProps> = ({ size = 20, color = 'currentColor', ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M5 12h14" />
+    <path d="M13 6l6 6-6 6" />
+  </svg>
+);
+
+export const HistoryIcon: React.FC<IconProps> = ({ size = 20, color = 'currentColor', ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+    <path d="M3.05 11a9 9 0 0 1 .5-2m0 0A9 9 0 0 1 12 3" />
+  </svg>
+);
+
+export const IconoPesa: React.FC<IconProps> = ({ size = 20, color = 'currentColor', ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M6.5 6.5v11" />
+    <path d="M17.5 6.5v11" />
+    <path d="M3.5 9v6" />
+    <path d="M20.5 9v6" />
+    <path d="M6.5 12h11" />
+  </svg>
+);

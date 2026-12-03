@@ -28,7 +28,7 @@ type TabId =
 const INITIAL_FORM_VALUES: ExerciseFormValues = {
   nombre: '',
   observacion: '',
-  imagenUrl: '/exercise-example.png',
+  imagenUrl: '',
   grupoMuscular: GrupoMuscular.TREN_INFERIOR,
   tipoEjercicio: TipoEjercicio.FUERZA,
 }

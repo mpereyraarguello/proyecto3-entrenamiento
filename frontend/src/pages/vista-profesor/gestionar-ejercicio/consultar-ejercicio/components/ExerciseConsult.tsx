@@ -30,11 +30,11 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
 
   const getTypeIcon = (typeId: string) => {
     switch (typeId) {
-      case 'fuerza': return <DumbbellIcon size={16} />
-      case 'cardio': return <HeartPulseIcon size={16} />
-      case 'calentamiento': return <FlameIcon size={16} />
-      case 'core': return <ShieldZapIcon size={16} />
-      case 'estiramiento': return <ActivityIcon size={16} />
+      case 'FUERZA': return <DumbbellIcon size={16} />
+      case 'CARDIO': return <HeartPulseIcon size={16} />
+      case 'CALENTAMIENTO': return <FlameIcon size={16} />
+      case 'CORE': return <ShieldZapIcon size={16} />
+      case 'ESTIRAMIENTO': return <ActivityIcon size={16} />
       default: return <DumbbellIcon size={16} />
     }
   }
@@ -152,9 +152,8 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
 
       {filteredExercises.length === 0 ? (
         <EmptyState
-          icono={<SearchXIcon size={48} color="var(--neon-green)" />}
           titulo="No se encontraron ejercicios"
-          descripcion="No encontramos ningún resultado que coincida con tus criterios actuales. Verifica la ortografía o prueba quitando algunos filtros."
+          descripcion="No se encontró ningún resultado que coincida con tus criterios actuales."
           accion={
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
               {hasActiveFilters && (

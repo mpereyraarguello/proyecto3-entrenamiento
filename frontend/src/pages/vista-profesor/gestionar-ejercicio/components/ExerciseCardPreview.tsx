@@ -22,7 +22,8 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
   const displayName = nombre.trim() ? nombre : 'Sentadilla con barra'
   const displayImage = imagenUrl.trim() ? imagenUrl : '/exercise-example.png'
 
-  // Formateamos el tipo para que "FUERZA" se vea como "Fuerza"
+  console.log('Imagen recibida en Preview:', imagenUrl.substring(0, 50)) 
+  
   const formatTipo = (tipo: string) => {
     if (!tipo) return ''
     return tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase()
@@ -77,6 +78,7 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
       <div className="preview-card-meta">
         <div className="meta-row">
           <span className="meta-label">Tipo de Ejercicio</span>
+          <span className="meta-value">{formatTipo(tipoEjercicio)}</span>
         </div>
         <div className="meta-row">
           <span className="meta-label">Grupo Muscular</span>
