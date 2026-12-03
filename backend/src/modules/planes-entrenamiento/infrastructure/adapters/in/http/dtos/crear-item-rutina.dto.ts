@@ -37,8 +37,13 @@ export class CrearItemRutinaDto {
   @IsString({ message: 'La observación debe ser texto.' })
   observacion?: string | null;
 
+   @IsOptional()
+  @IsInt()
+  @Min(1)
+  series?: number | null;
+
   @IsOptional()
-  @ValidateNested()
-  @Type(() => SeriesRepeticionesDto)
-  seriesRepeticiones?: SeriesRepeticionesDto | null;
+  @IsInt()
+  @Min(1)
+  repeticiones?: number | null;
 }

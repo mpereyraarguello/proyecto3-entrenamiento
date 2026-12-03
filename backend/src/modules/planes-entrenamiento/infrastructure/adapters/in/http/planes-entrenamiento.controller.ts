@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { CrearPlanEntrenamientoUseCase } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.use-case';
 import { InactivarPlanEntrenamientoUseCase } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.use-case';
 import { ObtenerPlanActivoUseCase } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.use-case';
@@ -6,6 +6,8 @@ import { PLAN_ENTRENAMIENTO_FINDER, type PlanEntrenamientoFinder } from '../../.
 import { CrearPlanEntrenamientoCommand } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.command';
 import { InactivarPlanEntrenamientoCommand } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.command';
 import { ObtenerPlanActivoQuery } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.query';
+import { CrearPlanEntrenamientoDto } from './dtos/crear-plan-entrenamiento.dto';
+import { PlanResponse } from '../../../../../planes-entrenamiento/application/responses/plan-entrenamiento.response';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -16,6 +18,34 @@ export class PlanesController {
     @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
   ) {}
+
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() dto: CrearPlanEntrenamientoDto): Promise<PlanResponse> {
+    const command = new CrearPlanEntrenamientoCommand(
+      dto.alumnoId,
+      dto.objetivoId,
+      dto.nombre,
+      new Date(dto.fechaInicio),
+      dto.microPausa,
+      dto.macroPausa,
+      dto.rutinas.map(r => ({
+        items: r.items.map(i => ({
+          ejercicioId: i.ejercicioId,
+          tipo: i.tipo,
+          pesoInicial: i.pesoInicialRecomendado ?? null,
+          observacion: i.observacion ?? null,
+          series: i.series ?? null,
+          repeticiones: i.repeticiones ?? null,
+        }))
+      })),
+      dto.calentamientoIds, 
+      dto.estiramientoIds,  
+      dto.cardioIds        
+    );
+
+    return this.crearUseCase.execute(command);
+  }
 
   @Get('alumno/:alumnoId/activo')
   async findActivo(@Param('alumnoId', ParseIntPipe) alumnoId: number) {

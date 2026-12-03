@@ -29,7 +29,7 @@ export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
     const guardado = await this.ormRepo.save(orm);
     const domain = PlanPersistenceMapper.toDomain(guardado);
     plan.asignarId(domain.getId()!);
-    return plan;
+    return domain;
   }
 
   async buscarPorId(id: number): Promise<PlanEntrenamiento | null> {
