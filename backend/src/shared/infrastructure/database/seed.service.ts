@@ -93,7 +93,10 @@ export class SeedService {
           .insert()
           .into(EjercicioOrmEntity)
           .values(data as any)
-          .orIgnore() 
+          .orUpdate(
+            ['tipo_ejercicio', 'grupos_musculares', 'observacion', 'imagen_url'],
+            ['nombre'] 
+          )
           .execute();
           
         this.logger.log(`✅ Ejercicio procesado: ${data.nombre}`);
@@ -127,7 +130,10 @@ export class SeedService {
           .insert()
           .into(AlumnoOrmEntity)
           .values(data as any)
-          .orIgnore()
+          .orUpdate(
+            ['nombre', 'apellido', 'telefono', 'correo', 'contrasenia', 'objetivos'], 
+            ['dni']
+          )
           .execute();
           
         this.logger.log(`✅ Alumno procesado: ${data.nombre} ${data.apellido}`);
