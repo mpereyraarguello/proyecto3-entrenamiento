@@ -57,7 +57,19 @@ export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
             <span className="inicio__badge">Activo</span>
           </div>
 
-          
+          <div className="inicio__fila">
+            <span className="inicio__etiqueta">Fecha de inicio</span>
+            <span className="inicio__valor">
+              {formatearFecha(planActivo.fechaInicio)}
+            </span>
+          </div>
+
+          <div className="inicio__fila">
+            <span className="inicio__etiqueta">Fecha de fin</span>
+            <span className="inicio__valor">
+              {formatearFecha(planActivo.fechaFin)}
+            </span>
+          </div> 
 
           <button
             type="button"

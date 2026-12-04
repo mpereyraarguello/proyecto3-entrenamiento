@@ -15,7 +15,7 @@ export default function VistaAlumno() {
         <Routes>
           <Route path="/" element={<InicioAlumno />} />
           <Route path="/planes/:id/rutinas" element={<ConsultarRutinas />} />
-          <Route path="/planes/:id/rutinas/:idRutina" element={<DetalleRutina />} />
+          <Route path="/planes/:id/rutinas/:rutinaId" element={<DetalleRutina />} />
           <Route path="/planes/:id/rutinas/:idRutina/sesion" element={<SesionEntrenamiento />} />
           <Route path="/historial" element={<HistorialSesiones />} />
           <Route path="/planes/:id/historial" element={<HistorialSesiones />} />
