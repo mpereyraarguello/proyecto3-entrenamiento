@@ -3,7 +3,6 @@ import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptio
 import {
   MINIMO_EJERCICIOS_CORE_POR_RUTINA,
   MINIMO_EJERCICIOS_FUERZA_POR_RUTINA,
-  MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA,
 } from '../constants/reglas-plan.constants';
 
 export interface ItemParaValidar {
@@ -14,7 +13,7 @@ export class ComposicionRutinaPolicy {
   static validar(items: ReadonlyArray<ItemParaValidar>): void {
     const core = items.filter((i) => i.tipo === TipoEjercicio.CORE).length;
     const fuerza = items.filter((i) => i.tipo === TipoEjercicio.FUERZA).length;
-    const cardio = items.filter((i) => i.tipo === TipoEjercicio.CARDIO).length;
+    //const cardio = items.filter((i) => i.tipo === TipoEjercicio.CARDIO).length;
 
     if (core < MINIMO_EJERCICIOS_CORE_POR_RUTINA) {
       throw new ValidacionDeNegocioException(`La rutina debe tener al menos ${MINIMO_EJERCICIOS_CORE_POR_RUTINA} ejercicios de core.`);
@@ -22,8 +21,8 @@ export class ComposicionRutinaPolicy {
     if (fuerza < MINIMO_EJERCICIOS_FUERZA_POR_RUTINA) {
       throw new ValidacionDeNegocioException(`La rutina debe tener al menos ${MINIMO_EJERCICIOS_FUERZA_POR_RUTINA} ejercicios de fuerza.`);
     }
-    if (cardio > MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA) {
-      throw new ValidacionDeNegocioException(`La rutina admite como máximo ${MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA} ejercicio de cardio.`);
-    }
+    //if (cardio > MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA) {
+    //  throw new ValidacionDeNegocioException(`La rutina admite como máximo ${MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA} ejercicio de cardio.`);
+    //}
   }
 }

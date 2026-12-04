@@ -108,19 +108,6 @@ export class Ejercicio extends AggregateRoot<number | null> {
   ): GrupoMuscular[] {
     const gruposLimpios = grupos ? grupos.filter((g) => g !== GrupoMuscular.SIN_GRUPO_MUSCULAR) : [];
 
-    if (
-      tipo === TipoEjercicio.CALENTAMIENTO ||
-      tipo === TipoEjercicio.CARDIO ||
-      tipo === TipoEjercicio.ESTIRAMIENTO
-    ) {
-      if (gruposLimpios.length > 0) {
-        throw new EjercicioInvalidoException(
-          `Los ejercicios de tipo "${tipo}" no deben tener grupos musculares asociados.`,
-        );
-      }
-      return [GrupoMuscular.SIN_GRUPO_MUSCULAR];
-    }
-
     if (tipo === TipoEjercicio.FUERZA || tipo === TipoEjercicio.CORE) {
       if (gruposLimpios.length === 0) {
         throw new EjercicioInvalidoException(
