@@ -47,6 +47,8 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
       orm.fechaInicio.toISOString(),
       orm.fechaFin.toISOString(),  
       1, 
+      { minutos: orm.microPausaMinutos, segundos: orm.microPausaSegundos },
+      { minutos: orm.macroPausaMinutos, segundos: orm.macroPausaSegundos },
       orm.estado,
       (orm.rutinas || []).map(r => new RutinaResponse(
         r.id,

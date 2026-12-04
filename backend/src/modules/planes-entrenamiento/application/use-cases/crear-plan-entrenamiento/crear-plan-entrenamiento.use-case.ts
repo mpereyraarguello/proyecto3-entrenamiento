@@ -45,6 +45,8 @@ export class CrearPlanEntrenamientoUseCase {
           tipo: i.tipo,
           pesoInicial: i.pesoInicial,
           observacion: i.observacion,
+          series: i.series,          
+          repeticiones: i.repeticiones,
         }))
       }))
     });

@@ -34,9 +34,8 @@ export class PlanPersistenceMapper {
           pesoInicial: i.pesoInicial,
           observacion: i.observacion,
           orden: i.orden,
-          seriesRepeticiones: (i.series && i.repeticiones) 
-          ? SeriesRepeticiones.crear(i.series, i.repeticiones) 
-          : null,
+          series: i.series ?? null, 
+          repeticiones: i.repeticiones ?? null,
         })),
       })),
     });
@@ -73,8 +72,8 @@ export class PlanPersistenceMapper {
         iOrm.observacion = i.getObservacion();
         iOrm.orden = i.getOrden();
         iOrm.rutina = rOrm;
-        iOrm.series = i.getSeriesRepeticiones()?.getSeries() ?? null;
-        iOrm.repeticiones = i.getSeriesRepeticiones()?.getRepeticiones() ?? null;
+        iOrm.series = i.getSeries() ?? null;
+        iOrm.repeticiones = i.getRepeticiones() ?? null;
         return iOrm;
       });
       return rOrm;

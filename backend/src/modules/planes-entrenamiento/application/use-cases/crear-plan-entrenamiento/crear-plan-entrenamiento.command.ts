@@ -6,6 +6,8 @@ export class CrearItemRutinaCommand {
     public readonly tipo: TipoEjercicio,
     public readonly pesoInicial: number | null,
     public readonly observacion: string | null,
+    public readonly series: number | null,
+    public readonly repeticiones: number | null,
   ) {}
 }
 

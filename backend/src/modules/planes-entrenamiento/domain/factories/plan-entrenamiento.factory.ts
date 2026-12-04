@@ -39,9 +39,8 @@ export class PlanEntrenamientoFactory {
             tipo: i.tipo, 
             pesoInicial: i.pesoInicial, 
             observacion: i.observacion,
-            seriesRepeticiones: (i.series && i.repeticiones) 
-              ? SeriesRepeticiones.crear(i.series, i.repeticiones) 
-              : null,
+            series: i.series ?? null,
+            repeticiones: i.repeticiones ?? null,
             orden: iIdx + 1 
           })
         )
