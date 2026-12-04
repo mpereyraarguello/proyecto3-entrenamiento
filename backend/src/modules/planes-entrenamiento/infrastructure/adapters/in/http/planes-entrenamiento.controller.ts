@@ -1,102 +1,64 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
-
-// Use Cases
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { CrearPlanEntrenamientoUseCase } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.use-case';
+import { InactivarPlanEntrenamientoUseCase } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.use-case';
+import { ObtenerPlanActivoUseCase } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.use-case';
+import { PLAN_ENTRENAMIENTO_FINDER, type PlanEntrenamientoFinder } from '../../../../application/finders/plan-entrenamiento.finder';
 import { CrearPlanEntrenamientoCommand } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.command';
-
-// DTOs
+import { InactivarPlanEntrenamientoCommand } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.command';
+import { ObtenerPlanActivoQuery } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.query';
 import { CrearPlanEntrenamientoDto } from './dtos/crear-plan-entrenamiento.dto';
-import { ObtenerPlanActivoQueryDto } from './dtos/obtener-plan-activo-query.dto';
-import { ListarPlanesQueryDto } from './dtos/listar-planes-query.dto';
-
-// Responses
-import { PlanEntrenamientoResponse } from '../../../../application/responses/plan-entrenamiento.response';
-
-// ⚠️ Importamos los Use Cases de lectura e inactivación que armaremos luego.
-// Por ahora los dejo comentados para que puedas compilar solo con Crear.
-// import { ObtenerPlanActivoAlumnoUseCase } from '../../../application/use-cases/obtener-plan-activo-alumno/obtener-plan-activo-alumno.use-case';
-// import { InactivarPlanEntrenamientoUseCase } from '../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.use-case';
+import { PlanResponse } from '../../../../../planes-entrenamiento/application/responses/plan-entrenamiento.response';
 
 @Controller('planes-entrenamiento')
-export class PlanesEntrenamientoController {
+export class PlanesController {
   constructor(
-    private readonly crearPlanUseCase: CrearPlanEntrenamientoUseCase,
-    // private readonly obtenerActivoUseCase: ObtenerPlanActivoAlumnoUseCase,
-    // private readonly inactivarUseCase: InactivarPlanEntrenamientoUseCase,
+    private readonly crearUseCase: CrearPlanEntrenamientoUseCase,
+    private readonly inactivarUseCase: InactivarPlanEntrenamientoUseCase,
+    private readonly obtenerActivoUseCase: ObtenerPlanActivoUseCase,
+    @Inject(PLAN_ENTRENAMIENTO_FINDER)
+    private readonly finder: PlanEntrenamientoFinder,
   ) {}
 
-  // ─────────────────────────────────────────────────────────
-  // POST /planes-entrenamiento
-  // ─────────────────────────────────────────────────────────
   @Post()
-  async create(
-    @Body() dto: CrearPlanEntrenamientoDto,
-  ): Promise<PlanEntrenamientoResponse> {
-    // El controller convierte DTO → Command
+  @HttpCode(HttpStatus.CREATED)
+  async create(@Body() dto: CrearPlanEntrenamientoDto): Promise<PlanResponse> {
     const command = new CrearPlanEntrenamientoCommand(
       dto.alumnoId,
       dto.objetivoId,
       dto.nombre,
-      new Date(dto.fechaInicio), // conversión de string a Date
+      new Date(dto.fechaInicio),
       dto.microPausa,
       dto.macroPausa,
-      dto.rutinas.map((r) => ({
-        items: r.items.map((i) => ({
+      dto.rutinas.map(r => ({
+        items: r.items.map(i => ({
           ejercicioId: i.ejercicioId,
           tipo: i.tipo,
-          pesoInicialRecomendado: i.pesoInicialRecomendado ?? null,
+          pesoInicial: i.pesoInicialRecomendado ?? null,
           observacion: i.observacion ?? null,
-        })),
+          series: i.series ?? null,
+          repeticiones: i.repeticiones ?? null,
+        }))
       })),
-      dto.calentamientoIds,
-      dto.estiramientoIds,
-      dto.cardioIds,
+      dto.calentamientoIds, 
+      dto.estiramientoIds,  
+      dto.cardioIds        
     );
 
-    return this.crearPlanUseCase.execute(command);
+    return this.crearUseCase.execute(command);
   }
 
-  // ─────────────────────────────────────────────────────────
-  // GET /planes-entrenamiento/activo?alumnoId=...
-  // ─────────────────────────────────────────────────────────
-  // @Get('activo')
-  // async findActivo(
-  //   @Query() query: ObtenerPlanActivoQueryDto,
-  // ): Promise<PlanEntrenamientoResponse | null> {
-  //   return this.obtenerActivoUseCase.execute({ alumnoId: query.alumnoId });
-  // }
+  @Get('alumno/:alumnoId/activo')
+  async findActivo(@Param('alumnoId', ParseIntPipe) alumnoId: number) {
+    return this.obtenerActivoUseCase.execute(new ObtenerPlanActivoQuery(alumnoId));
+  }
 
-  // ─────────────────────────────────────────────────────────
-  // GET /planes-entrenamiento?alumnoId=...
-  // ─────────────────────────────────────────────────────────
-  // @Get()
-  // async findAll(
-  //   @Query() query: ListarPlanesQueryDto,
-  // ): Promise<PlanEntrenamientoResponse[]> {
-  //   return this.listarPlanesUseCase.execute({ alumnoId: query.alumnoId });
-  // }
+  @Get('alumno/:alumnoId')
+  async findHistorial(@Param('alumnoId', ParseIntPipe) alumnoId: number) {
+    return this.finder.listarPorAlumno(alumnoId);
+  }
 
-  // ─────────────────────────────────────────────────────────
-  // GET /planes-entrenamiento/:id
-  // ─────────────────────────────────────────────────────────
-  // @Get(':id')
-  // async findOne(@Param('id') id: string): Promise<PlanEntrenamientoResponse> {
-  //   return this.obtenerPlanUseCase.execute({ id });
-  // }
-
-  // ─────────────────────────────────────────────────────────
-  // PATCH /planes-entrenamiento/:id/inactivar
-  // ─────────────────────────────────────────────────────────
-  // @Patch(':id/inactivar')
-  // async update(@Param('id') id: string): Promise<void> {
-  //   return this.inactivarUseCase.execute({ id });
-  // }
+  @Patch(':id/inactivar')
+  async inactivar(@Param('id', ParseIntPipe) id: number) {
+    return this.inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(id));
+  }
 }

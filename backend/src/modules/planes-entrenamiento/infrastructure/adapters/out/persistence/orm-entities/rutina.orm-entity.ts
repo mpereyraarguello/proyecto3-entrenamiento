@@ -1,26 +1,22 @@
-import { Column, Entity, ManyToOne, OneToMany, PrimaryColumn } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, JoinColumn } from 'typeorm';
 import { PlanEntrenamientoOrmEntity } from './plan-entrenamiento.orm-entity';
 import { ItemRutinaOrmEntity } from './item-rutina.orm-entity';
 
 @Entity('rutinas')
 export class RutinaOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id: string;
+  @PrimaryGeneratedColumn()
+  id!: number;
 
   @Column('int')
-  numero: number;
+  numero!: number;
 
-  @ManyToOne(() => PlanEntrenamientoOrmEntity, (plan) => plan.rutinas, {
-    onDelete: 'CASCADE',
-  })
-  plan: PlanEntrenamientoOrmEntity;
+  @ManyToOne(() => PlanEntrenamientoOrmEntity, (p) => p.rutinas, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'plan_id' })
+  plan!: PlanEntrenamientoOrmEntity;
 
-  @Column('varchar', { length: 36 })
-  planId: string;
+  @Column('int', { name: 'plan_id' })
+  planId!: number;
 
-  @OneToMany(() => ItemRutinaOrmEntity, (item) => item.rutina, {
-    cascade: true,
-    eager: true, // Cargamos los items automáticamente al traer la rutina
-  })
-  items: ItemRutinaOrmEntity[];
+  @OneToMany(() => ItemRutinaOrmEntity, (i) => i.rutina, { cascade: true })
+  items!: ItemRutinaOrmEntity[];
 }

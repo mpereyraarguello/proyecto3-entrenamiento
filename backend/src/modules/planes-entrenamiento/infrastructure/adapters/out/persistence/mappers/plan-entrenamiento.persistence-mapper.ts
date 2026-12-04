@@ -1,119 +1,83 @@
 import { PlanEntrenamiento } from '../../../../../domain/entities/plan-entrenamiento.entity';
-import { PlanEntrenamientoOrmEntity } from '../orm-entities/plan-entrenamiento.orm-entity';
-import { RutinaOrmEntity } from '../orm-entities/rutina.orm-entity';
-import { ItemRutinaOrmEntity } from '../orm-entities/item-rutina.orm-entity';
-
 import { Rutina } from '../../../../../domain/entities/rutina.entity';
 import { ItemRutina } from '../../../../../domain/entities/item-rutina.entity';
 import { NumeroPlan } from '../../../../../domain/value-objects/numero-plan.vo';
 import { NumeroRutina } from '../../../../../domain/value-objects/numero-rutina.vo';
 import { PeriodoPlan } from '../../../../../domain/value-objects/periodo-plan.vo';
 import { Pausa } from '../../../../../domain/value-objects/pausa.vo';
-import { SeriesRepeticiones } from '../../../../../domain/value-objects/series-repeticiones.vo';
-import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enums';
+import { EstadoPlan } from '../../../../../domain/enums/estado-plan.enum';
 import { TipoEjercicio } from '../../../../../../../shared/domain/enums/tipo-ejercicio.enum';
+import { PlanEntrenamientoOrmEntity } from '../orm-entities/plan-entrenamiento.orm-entity';
+import { RutinaOrmEntity } from '../orm-entities/rutina.orm-entity';
+import { ItemRutinaOrmEntity } from '../orm-entities/item-rutina.orm-entity';
+import { SeriesRepeticiones } from 'src/modules/planes-entrenamiento/domain/value-objects/series-repeticiones.vo';
 
-export class PlanEntrenamientoPersistenceMapper {
-  
-  // ── ORM → Dominio (Reconstitución) ────────────────────────
-  
+export class PlanPersistenceMapper {
   static toDomain(orm: PlanEntrenamientoOrmEntity): PlanEntrenamiento {
-    const rutinasDominio = orm.rutinas.map((r) => this.toRutinaDomain(r));
-
     return PlanEntrenamiento.reconstituir({
       id: orm.id,
       alumnoId: orm.alumnoId,
       objetivoId: orm.objetivoId,
       nombre: orm.nombre,
       numero: NumeroPlan.crear(orm.numeroPlan),
-      periodo: PeriodoPlan.crear(orm.fechaInicio, orm.fechaFin),
-      microPausa: Pausa.crear({
-        minutos: orm.microPausaMinutos,
-        segundos: orm.microPausaSegundos,
-      }),
-      macroPausa: Pausa.crear({
-        minutos: orm.macroPausaMinutos,
-        segundos: orm.macroPausaSegundos,
-      }),
-      rutinas: rutinasDominio,
-      calentamientoIds: orm.calentamientoIds || [],
-      estiramientoIds: orm.estiramientoIds || [],
-      cardioIds: orm.cardioIds || [],
+      periodo: PeriodoPlan.reconstituir(orm.fechaInicio, orm.fechaFin),
+      microPausa: Pausa.crear({ minutos: orm.microPausaMinutos, segundos: orm.microPausaSegundos }),
+      macroPausa: Pausa.crear({ minutos: orm.macroPausaMinutos, segundos: orm.macroPausaSegundos }),
       estado: orm.estado as EstadoPlan,
+      rutinas: orm.rutinas.map(r => Rutina.reconstituir({
+        id: r.id,
+        numero: NumeroRutina.crear(r.numero),
+        items: r.items.map(i => ItemRutina.reconstituir({
+          id: i.id,
+          ejercicioId: i.ejercicioId,
+          tipo: i.tipo as TipoEjercicio,
+          pesoInicial: i.pesoInicial,
+          observacion: i.observacion,
+          orden: i.orden,
+          seriesRepeticiones: (i.series && i.repeticiones) 
+          ? SeriesRepeticiones.crear(i.series, i.repeticiones) 
+          : null,
+        })),
+      })),
     });
   }
 
-  private static toRutinaDomain(orm: RutinaOrmEntity): Rutina {
-    const itemsDominio = orm.items.map((i) => this.toItemRutinaDomain(i));
-
-    return Rutina.reconstituir({
-      id: orm.id,
-      numero: NumeroRutina.crear(orm.numero),
-      items: itemsDominio,
-    });
-  }
-
-  private static toItemRutinaDomain(orm: ItemRutinaOrmEntity): ItemRutina {
-    const seriesRep = 
-      orm.series !== null && orm.repeticiones !== null
-        ? SeriesRepeticiones.crear(orm.series, orm.repeticiones)
-        : null;
-
-    return ItemRutina.reconstituir({
-      id: orm.id,
-      ejercicioId: orm.ejercicioId,
-      tipo: orm.tipo as TipoEjercicio,
-      pesoInicialRecomendado: orm.pesoInicialRecomendado,
-      observacion: orm.observacion,
-      seriesRepeticiones: seriesRep,
-      orden: orm.orden,
-    });
-  }
-
-  // ── Dominio → ORM (Persistencia) ──────────────────────────
-
-  static toOrm(dominio: PlanEntrenamiento): PlanEntrenamientoOrmEntity {
+  static toOrm(plan: PlanEntrenamiento): PlanEntrenamientoOrmEntity {
     const orm = new PlanEntrenamientoOrmEntity();
+    if (plan.getId() !== null) orm.id = plan.getId()!;
     
-    orm.id = dominio.getId();
-    orm.alumnoId = dominio.getAlumnoId();
-    orm.objetivoId = dominio.getObjetivoId();
-    orm.nombre = dominio.getNombre();
-    orm.numeroPlan = dominio.getNumeroPlan();
-    orm.fechaInicio = dominio.getPeriodo().getInicio();
-    orm.fechaFin = dominio.getPeriodo().getFin();
-    
-    orm.microPausaMinutos = dominio.getMicroPausa().getMinutos();
-    orm.microPausaSegundos = dominio.getMicroPausa().getSegundos();
-    orm.macroPausaMinutos = dominio.getMacroPausa().getMinutos();
-    orm.macroPausaSegundos = dominio.getMacroPausa().getSegundos();
-    
-    orm.estado = dominio.getEstado();
-    orm.calentamientoIds = [...dominio.getCalentamientoIds()];
-    orm.estiramientoIds = [...dominio.getEstiramientoIds()];
-    orm.cardioIds = [...dominio.getCardioIds()];
+    orm.alumnoId = plan.getAlumnoId();
+    orm.objetivoId = plan.getObjetivoId();
+    orm.nombre = plan.getNombre();
+    orm.numeroPlan = plan.getNumeroPlan();
+    orm.fechaInicio = plan.getPeriodo().getInicio();
+    orm.fechaFin = plan.getPeriodo().getFin();
+    orm.microPausaMinutos = plan.getMicroPausa().getMinutos();
+    orm.microPausaSegundos = plan.getMicroPausa().getSegundos();
+    orm.macroPausaMinutos = plan.getMacroPausa().getMinutos();
+    orm.macroPausaSegundos = plan.getMacroPausa().getSegundos();
+    orm.estado = plan.getEstado();
 
-    orm.rutinas = dominio.getRutinas().map((r) => {
-      const rutinaOrm = new RutinaOrmEntity();
-      rutinaOrm.id = r.getId();
-      rutinaOrm.numero = r.getNumero();
-      rutinaOrm.planId = orm.id;
+    orm.rutinas = plan.getRutinas().map(r => {
+      const rOrm = new RutinaOrmEntity();
+      if (r.getId() !== null) rOrm.id = r.getId()!;
+      rOrm.numero = r.getNumero();
+      rOrm.plan = orm;
       
-      rutinaOrm.items = r.getItems().map((i) => {
-        const itemOrm = new ItemRutinaOrmEntity();
-        itemOrm.id = i.getId();
-        itemOrm.ejercicioId = i.getEjercicioId();
-        itemOrm.tipo = i.getTipo();
-        itemOrm.pesoInicialRecomendado = i.getPesoInicialRecomendado();
-        itemOrm.observacion = i.getObservacion();
-        itemOrm.series = i.getSeriesRepeticiones()?.getSeries() ?? null;
-        itemOrm.repeticiones = i.getSeriesRepeticiones()?.getRepeticiones() ?? null;
-        itemOrm.orden = i.getOrden();
-        itemOrm.rutinaId = rutinaOrm.id;
-        return itemOrm;
+      rOrm.items = r.getItems().map(i => {
+        const iOrm = new ItemRutinaOrmEntity();
+        if (i.getId() !== null) iOrm.id = i.getId()!;
+        iOrm.ejercicioId = i.getEjercicioId();
+        iOrm.tipo = i.getTipo();
+        iOrm.pesoInicial = i.getPesoInicial();
+        iOrm.observacion = i.getObservacion();
+        iOrm.orden = i.getOrden();
+        iOrm.rutina = rOrm;
+        iOrm.series = i.getSeriesRepeticiones()?.getSeries() ?? null;
+        iOrm.repeticiones = i.getSeriesRepeticiones()?.getRepeticiones() ?? null;
+        return iOrm;
       });
-
-      return rutinaOrm;
+      return rOrm;
     });
 
     return orm;

@@ -1,14 +1,12 @@
 import { PlanEntrenamiento } from '../entities/plan-entrenamiento.entity';
 
 export interface PlanEntrenamientoRepository {
-  save(plan: PlanEntrenamiento): Promise<void>;
-  findById(id: string): Promise<PlanEntrenamiento | null>;
-  findActivoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null>;
-  findUltimoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null>;
-  findHistorialByAlumno(alumnoId: string): Promise<PlanEntrenamiento[]>;
-  verificarSiEjercicioEstaEnPlanActivo(ejercicioId: number): Promise<boolean>;
+  guardar(plan: PlanEntrenamiento): Promise<PlanEntrenamiento>;
+  buscarPorId(id: number): Promise<PlanEntrenamiento | null>;
+  buscarActivoPorAlumno(alumnoId: number): Promise<PlanEntrenamiento | null>;
+  buscarHistorialPorAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>;
+  findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>;
+  buscarPlanesActivosVencidos(fechaActual: Date): Promise<PlanEntrenamiento[]>; 
 }
 
-export const PLAN_ENTRENAMIENTO_REPOSITORY = Symbol(
-  'PLAN_ENTRENAMIENTO_REPOSITORY',
-);
+export const PLAN_ENTRENAMIENTO_REPOSITORY = Symbol('PLAN_ENTRENAMIENTO_REPOSITORY');

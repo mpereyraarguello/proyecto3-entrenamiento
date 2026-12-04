@@ -1,31 +1,23 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_REPOSITORY,
-  type AlumnoRepository,
-} from '../../../domain/repositories/alumno.repository';
-import { AlumnoNoEncontradoException } from '../../../domain/exceptions/alumno-no-encontrado.exception';
+import { ALUMNO_REPOSITORY, type AlumnoRepository } from '../../../domain/repositories/alumno.repository';
 import { EliminarAlumnoCommand } from './eliminar-alumno.command';
-import {
-  RELOJ_PORT,
-  type RelojPort,
-} from '../../../../../shared/application/ports/reloj.port';
+import { ValidacionDeNegocioException } from '../../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 @Injectable()
 export class EliminarAlumnoUseCase {
   constructor(
     @Inject(ALUMNO_REPOSITORY)
     private readonly repository: AlumnoRepository,
-    @Inject(RELOJ_PORT)
-    private readonly reloj: RelojPort,
   ) {}
 
   async execute(command: EliminarAlumnoCommand): Promise<void> {
-    const alumno = await this.repository.findById(command.id);
+    const alumno = await this.repository.buscarPorId(command.id);
     if (!alumno) {
-      throw new AlumnoNoEncontradoException(command.id);
+      throw new ValidacionDeNegocioException(`El alumno con id ${command.id} no existe.`);
     }
 
-    alumno.darDeBaja(this.reloj.ahora());
+    // Ahora usa el método de la entidad que creamos arriba
+    alumno.darDeBaja();
 
     await this.repository.save(alumno);
   }

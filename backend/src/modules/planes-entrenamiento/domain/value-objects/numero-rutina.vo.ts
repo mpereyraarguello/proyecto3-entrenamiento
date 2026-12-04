@@ -1,23 +1,23 @@
-import { ValidacionDeNegocioException } from 'src/shared/domain/exceptions/validacion-de-negocio.exception';
-import { NUMEROS_RUTINA_VALIDOS } from '../constants/reglas-plan.constants';
+import { ValueObject } from '../../../../shared/domain/value-object.base';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
-export class NumeroRutina {
-  private readonly valor: number;
+interface NumeroRutinaProps {
+  valor: number;
+}
 
-  private constructor(valor: number) {
-    this.valor = valor;
+export class NumeroRutina extends ValueObject<NumeroRutinaProps> {
+  private constructor(props: NumeroRutinaProps) {
+    super(props);
   }
 
   static crear(valor: number): NumeroRutina {
-    if (!(NUMEROS_RUTINA_VALIDOS as readonly number[]).includes(valor)) {
-      throw new ValidacionDeNegocioException (
-        `El número de rutina debe ser uno de: ${NUMEROS_RUTINA_VALIDOS.join(', ')}.`,
-      );
+    if (![1, 2, 3].includes(valor)) {
+      throw new ValidacionDeNegocioException('El número de rutina debe ser 1, 2 o 3.');
     }
-    return new NumeroRutina(valor);
+    return new NumeroRutina({ valor });
   }
 
   getValor(): number {
-    return this.valor;
+    return this.props.valor;
   }
 }

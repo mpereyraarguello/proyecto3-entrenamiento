@@ -1,9 +1,9 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('alumnos')
 export class AlumnoOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id!: string;
+  @PrimaryGeneratedColumn()
+  id!: number;
 
   @Column('varchar', { length: 50 })
   nombre!: string;
@@ -31,10 +31,4 @@ export class AlumnoOrmEntity {
 
   @Column('datetime', { name: 'creado_en' })
   creadoEn!: Date;
-
-  @Column('datetime', { name: 'actualizado_en', nullable: true })
-  actualizadoEn!: Date | null;
-
-  @Column('datetime', { name: 'baja_en', nullable: true })
-  bajaEn!: Date | null;
 }

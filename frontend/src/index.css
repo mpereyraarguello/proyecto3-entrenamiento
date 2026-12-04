@@ -1,6 +1,15 @@
 @import url('https://fonts.cdnfonts.com/css/coolvetica');
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
+/* Carga global de la fuente Coolvetica */
+@font-face {
+  font-family: 'Coolvetica';
+  src: url('./assets/fonts/coolvetica.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Paleta Oficial */
   --bg-primary: #121212;      /* Fondo general */
@@ -25,9 +34,22 @@
   --wine-red-hover: #a30000;
   --wine-red-glow: rgba(139, 0, 0, 0.35);
 
-  /* Tipografía Colvetica / Coolvetica */
+  /* Tipografía: todo en Coolvetica */
   --font-display: 'Coolvetica', 'Colvetica', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', 'Coolvetica', system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-display);
+
+  /* Alias para los componentes compartidos (src/components) */
+  --color-fondo: var(--bg-primary);
+  --color-gris-oscuro: var(--bg-surface);
+  --color-verde-neon: var(--neon-green);
+  --color-blanco: var(--text-primary);
+  --color-gris-verdoso: var(--text-muted);
+  --color-rojo-bordo: var(--wine-red);
+
+  --color-boton-primario: var(--neon-green);
+  --color-boton-secundario: var(--text-muted);
+
+  --fuente-base: var(--font-body);
 
   color-scheme: dark;
 }
@@ -36,6 +58,20 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Reset de márgenes del navegador: quita el borde/margen blanco de toda la pantalla */
+html, body, #root {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  background-color: #121212 !important;
+  box-sizing: border-box !important;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box !important;
 }
 
 body {
@@ -749,19 +785,6 @@ h1, h2, h3, h4, .font-colvetica {
   align-items: center;
   gap: 0.4rem;
   transition: all 0.2s ease;
-/* Reset de márgenes del navegador para eliminar el borde blanco */
-/* Quita el borde/margen blanco de toda la pantalla */
-html, body, #root {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100% !important;
-  min-height: 100vh !important;
-  background-color: #121212 !important;
-  box-sizing: border-box !important;
-}
-
-*, *::before, *::after {
-  box-sizing: border-box !important;
 }
 
 .btn-clear-filters:hover {
@@ -1598,11 +1621,5 @@ html, body, #root {
   transform: none !important;
   box-shadow: none !important;
 }
-/* Carga global de la fuente Coolvetica */
-@font-face {
-  font-family: 'Coolvetica';
-  src: url('./assets/fonts/coolvetica.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}}
+
+

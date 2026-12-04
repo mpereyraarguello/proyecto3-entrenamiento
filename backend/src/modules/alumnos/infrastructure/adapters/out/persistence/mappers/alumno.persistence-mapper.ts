@@ -16,14 +16,17 @@ export class AlumnoPersistenceMapper {
       objetivos: (orm.objetivos || []) as ObjetivoAlumno[],
       activo: orm.activo,
       creadoEn: orm.creadoEn,
-      actualizadoEn: orm.actualizadoEn ?? null,
-      bajaEn: orm.bajaEn ?? null,
     });
   }
 
   static toOrm(dominio: Alumno): AlumnoOrmEntity {
     const orm = new AlumnoOrmEntity();
-    orm.id = dominio.getId();
+    
+    // Si el id no es null, lo asignamos (para updates)
+    if (dominio.getId() !== null) {
+      orm.id = dominio.getId()!;
+    }
+    
     orm.nombre = dominio.getNombre();
     orm.apellido = dominio.getApellido();
     orm.dni = dominio.getDni();
@@ -32,9 +35,8 @@ export class AlumnoPersistenceMapper {
     orm.contrasenia = dominio.getContrasenia();
     orm.objetivos = [...dominio.getObjetivos()];
     orm.activo = dominio.estaActivo();
-    orm.creadoEn = dominio.getCreadoEn();
-    orm.actualizadoEn = dominio.getActualizadoEn();
-    orm.bajaEn = dominio.getBajaEn();
+    orm.creadoEn = dominio.getCreadoEn(); // Necesitás agregar este getter en la entidad Alumno si no lo tenés
+    
     return orm;
   }
 }

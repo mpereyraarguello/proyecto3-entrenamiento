@@ -2,9 +2,9 @@ import { TipoEjercicio } from '../../../../../shared/domain/enums/tipo-ejercicio
 
 export class CrearItemRutinaCommand {
   constructor(
-    public readonly ejercicioId: string,
+    public readonly ejercicioId: number,
     public readonly tipo: TipoEjercicio,
-    public readonly pesoInicialRecomendado: number | null,
+    public readonly pesoInicial: number | null,
     public readonly observacion: string | null,
   ) {}
 }
@@ -15,15 +15,15 @@ export class CrearRutinaCommand {
 
 export class CrearPlanEntrenamientoCommand {
   constructor(
-    public readonly alumnoId: string,
-    public readonly objetivoId: string,
+    public readonly alumnoId: number,
+    public readonly objetivoId: number,
     public readonly nombre: string,
     public readonly fechaInicio: Date,
     public readonly microPausa: { minutos: number; segundos: number },
     public readonly macroPausa: { minutos: number; segundos: number },
     public readonly rutinas: CrearRutinaCommand[],
-    public readonly calentamientoIds: string[],
-    public readonly estiramientoIds: string[],
-    public readonly cardioIds: string[],
+    public readonly calentamientoIds: number[],
+    public readonly estiramientoIds: number[],
+    public readonly cardioIds: number[],  
   ) {}
 }

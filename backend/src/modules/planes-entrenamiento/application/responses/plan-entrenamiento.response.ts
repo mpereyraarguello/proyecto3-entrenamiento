@@ -1,50 +1,69 @@
 import { PlanEntrenamiento } from '../../domain/entities/plan-entrenamiento.entity';
 
-export class PlanEntrenamientoResponse {
+export class ItemRutinaResponse {
   constructor(
-    public readonly id: string,
-    public readonly alumnoId: string,
-    public readonly numeroPlan: number,
+    public readonly id: number,
+    public readonly ejercicioId: number,
+    public readonly nombreEjercicio: string,
+    public readonly tipo: string,
+    public readonly series: number | null,
+    public readonly repeticiones: number | null,
+    public readonly pesoAnterior: number | null,
+  ) {}
+}
+
+export class RutinaResponse {
+  constructor(
+    public readonly id: number,
+    public readonly numero: number,
+    public readonly items: ItemRutinaResponse[],
+  ) {}
+}
+
+export class PlanResponse {
+  constructor(
+    public readonly id: number,
+    public readonly alumnoId: number,
     public readonly nombre: string,
-    public readonly objetivoId: string,
+    public readonly numeroPlan: number,
     public readonly fechaInicio: string,
-    public readonly fechaFin: string,
-    public readonly estado: string,
+    public readonly fechaFin: string,  
     public readonly semanaActual: number,
-    public readonly microPausa: string,
-    public readonly macroPausa: string,
-    public readonly cantidadRutinas: number,
+    public readonly estado: string,
+    public readonly rutinas: RutinaResponse[],
   ) {}
 
-  /**
-   * Construye la response a partir del agregado. Todos los valores
-   * calculados (fechas en ISO, semana actual, pausas formateadas)
-   * ya viajan resueltos al frontend.
-   */
   static desdeDominio(
-    plan: PlanEntrenamiento,
-    fechaActual: Date,
-  ): PlanEntrenamientoResponse {
-    return new PlanEntrenamientoResponse(
-      plan.getId(),
+    plan: PlanEntrenamiento, 
+    fechaActual: Date, 
+    nombresMap: Map<number, string>,
+    pesosMap: Map<number, number | null>
+  ): PlanResponse {
+    return new PlanResponse(
+      plan.getId()!,
       plan.getAlumnoId(),
-      plan.getNumeroPlan(),
       plan.getNombre(),
-      plan.getObjetivoId(),
+      plan.getNumeroPlan(),
       plan.getPeriodo().getInicio().toISOString(),
-      plan.getPeriodo().getFin().toISOString(),
+      plan.getPeriodo().getFin().toISOString(), 
+      plan.getPeriodo().semanaActual(fechaActual),
       plan.getEstado(),
-      plan.semanaActual(fechaActual),
-      PlanEntrenamientoResponse.formatearPausa(plan.getMicroPausa()),
-      PlanEntrenamientoResponse.formatearPausa(plan.getMacroPausa()),
-      plan.getRutinas().length,
+      plan.getRutinas().map(r => new RutinaResponse(
+        r.getId()!,
+        r.getNumero(),
+        r.getItems().map(i => new ItemRutinaResponse(
+          i.getId()!,
+          i.getEjercicioId(),
+          nombresMap.get(i.getEjercicioId()) ?? 'Ejercicio Desconocido',
+          i.getTipo(),
+          i.getSeriesRepeticiones()?.getSeries() ?? 3,
+          i.getSeriesRepeticiones()?.getRepeticiones() ?? 10,
+          pesosMap.get(i.getEjercicioId()) ?? null,
+        ))
+      )),
     );
   }
-
-  private static formatearPausa(pausa: {
-    getMinutos(): number;
-    getSegundos(): number;
-  }): string {
-    return `${pausa.getMinutos()}' ${pausa.getSegundos()}"`;
-  }
 }
+
+// Alias para mantener compatibilidad con los use cases de consulta
+export class PlanResumenResponse extends PlanResponse {}

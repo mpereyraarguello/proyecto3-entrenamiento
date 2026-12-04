@@ -9,7 +9,7 @@
  */
 export abstract class DomainEvent {
   protected constructor(
-    public readonly aggregateId: string,
+    public readonly aggregateId: number,
     public readonly ocurridoEn: Date,
   ) {}
 
