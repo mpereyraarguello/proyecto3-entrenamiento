@@ -1,104 +1,160 @@
-import React, { useState } from 'react'
-import { FormularioModificarAlumno } from './components/FormularioModificarAlumno'
-import { alumnoApi } from './services/alumnoApi'
-import { ALUMNO_MOCK } from '../components-comunes/types'
-import type { Alumno } from '../components-comunes/types'
-import { CheckIcon } from '../components-comunes/Icons'
+import React, { useEffect, useRef, useState } from 'react';
+import { ConfirmDialog } from '../../../../components/ConfirmDialog/ConfirmDialog';
+import { EmptyState } from '../../../../components/EmptyState/EmptyState';
+import { ErrorMessage } from '../../../../components/ErrorMessage/ErrorMessage';
+import { LoadingSpinner } from '../../../../components/LoadingSpinner/LoadingSpinner';
+import { Select } from '../../../../components/Select/Select';
+import { useAlumnos } from '../../../../context/useAlumnos';
+import { NotificacionToast } from '../components-comunes/NotificacionToast';
+import type { Alumno, AlumnoFormValues } from '../components-comunes/types';
+import { FormularioModificarAlumno } from './components/FormularioModificarAlumno';
+import { PanelConfirmacionGuardado } from './components/PanelConfirmacionGuardado';
+import '../components-comunes/gestionar-alumno.css';
 
 export const ModificarAlumnoPage: React.FC = () => {
-  const [alumno, setAlumno] = useState<Alumno>(ALUMNO_MOCK)
-  const [toast, setToast] = useState<string | null>(null)
-  const [guardado, setGuardado] = useState(false)
+  const { alumnos, cargando, error, recargar, actualizarAlumno } = useAlumnos();
+  const [alumnoSeleccionadoId, setAlumnoSeleccionadoId] = useState<string>('');
+  const [resetKey, setResetKey] = useState(0);
+  const [guardando, setGuardando] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
+  const [ultimoGuardado, setUltimoGuardado] = useState<Alumno | null>(null);
+  const [mostrarDialogoDescartar, setMostrarDialogoDescartar] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const timerToastRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const mostrarToast = (msg: string) => {
-    setToast(msg)
-    setTimeout(() => setToast(null), 3500)
+  useEffect(() => {
+    return () => {
+      if (timerToastRef.current) {
+        clearTimeout(timerToastRef.current);
+      }
+    };
+  }, []);
+
+  const mostrarToast = (mensaje: string) => {
+    if (timerToastRef.current) {
+      clearTimeout(timerToastRef.current);
+    }
+    setToast(mensaje);
+    timerToastRef.current = setTimeout(() => setToast(null), 3500);
+  };
+
+  if (cargando) {
+    return (
+      <div className="gestionar-alumno-estado">
+        <LoadingSpinner mensaje="Cargando alumnos..." />
+      </div>
+    );
   }
 
-  const handleGuardar = async (alumnoActualizado: Alumno) => {
-    const actualizado = await alumnoApi.actualizar(alumnoActualizado)
-    setAlumno(actualizado)
-    setGuardado(true)
-    mostrarToast(`¡Datos de "${actualizado.nombre} ${actualizado.apellido}" actualizados correctamente!`)
+  if (error) {
+    return (
+      <div className="gestionar-alumno-estado">
+        <ErrorMessage
+          titulo="No se pudieron cargar los alumnos"
+          mensaje={error}
+          onReintentar={() => void recargar()}
+        />
+      </div>
+    );
   }
 
-  const handleCancelar = () => {
-    setAlumno(ALUMNO_MOCK)
-    setGuardado(false)
+  if (alumnos.length === 0) {
+    return (
+      <div className="gestionar-alumno-estado">
+        <EmptyState
+          titulo="Todavía no hay alumnos"
+          descripcion="Registrá un alumno antes de modificar sus datos."
+        />
+      </div>
+    );
   }
+
+  const alumnoSeleccionado =
+    alumnos.find((alumno) => alumno.id === alumnoSeleccionadoId) ?? alumnos[0];
+
+  const handleGuardar = async (datos: AlumnoFormValues) => {
+    try {
+      setGuardando(true);
+      setErrorEnvio(null);
+      const actualizado = await actualizarAlumno(alumnoSeleccionado.id, datos);
+      setUltimoGuardado(actualizado);
+      mostrarToast(
+        `Datos de "${actualizado.nombre} ${actualizado.apellido}" actualizados correctamente.`,
+      );
+    } catch (err) {
+      const mensaje =
+        err instanceof Error
+          ? err.message
+          : 'No se pudo actualizar el alumno. Intentá nuevamente.';
+      setErrorEnvio(mensaje);
+      throw err;
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const handleCancelar = (hayCambios: boolean) => {
+    setErrorEnvio(null);
+    if (hayCambios) {
+      setMostrarDialogoDescartar(true);
+      return;
+    }
+    setUltimoGuardado(null);
+  };
+
+  const handleConfirmarDescartar = () => {
+    setResetKey((prev) => prev + 1);
+    setUltimoGuardado(null);
+    setErrorEnvio(null);
+    setMostrarDialogoDescartar(false);
+  };
 
   return (
-    <main style={{ maxWidth: '720px', margin: '2rem auto', padding: '0 1.5rem', width: '100%' }}>
+    <main className="gestionar-alumno-pagina">
+      {alumnos.length > 1 && (
+        <section className="gestionar-alumno-selector-card">
+          <Select
+            label="Seleccionar alumno a modificar"
+            value={alumnoSeleccionado.id}
+            opciones={alumnos.map((alumno) => ({
+              valor: alumno.id,
+              etiqueta: `${alumno.apellido}, ${alumno.nombre} (DNI: ${alumno.dni})`,
+            }))}
+            onChange={(e) => {
+              if (!e.target.value) return;
+              setAlumnoSeleccionadoId(e.target.value);
+              setUltimoGuardado(null);
+              setErrorEnvio(null);
+              setResetKey((prev) => prev + 1);
+            }}
+          />
+        </section>
+      )}
+
       <FormularioModificarAlumno
-        alumno={alumno}
+        key={`${alumnoSeleccionado.id}-${resetKey}`}
+        alumno={alumnoSeleccionado}
         onGuardar={handleGuardar}
         onCancelar={handleCancelar}
+        guardando={guardando}
+        errorEnvio={errorEnvio}
       />
 
-      {/* Panel de confirmación post-guardado */}
-      {guardado && (
-        <div
-          style={{
-            marginTop: '1.5rem',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid rgba(0,255,0,0.3)',
-            borderRadius: '16px',
-            padding: '1.25rem 1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem',
-          }}
-        >
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              flexShrink: 0,
-              backgroundColor: 'rgba(0,255,0,0.15)',
-              border: '1px solid var(--neon-green)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--neon-green)',
-            }}
-          >
-            <CheckIcon size={20} color="var(--neon-green)" />
-          </div>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--neon-green)' }}>
-              Cambios guardados
-            </div>
-            <div style={{ fontSize: '0.83rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
-              {alumno.apellido}, {alumno.nombre} · DNI: {alumno.dni} · {alumno.correo}
-            </div>
-          </div>
-        </div>
-      )}
+      {ultimoGuardado && <PanelConfirmacionGuardado alumno={ultimoGuardado} />}
 
-      {/* Toast */}
-      {toast && (
-        <div className="toast-notification">
-          <div
-            style={{
-              width: '24px',
-              height: '24px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--neon-green)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#000',
-              flexShrink: 0,
-            }}
-          >
-            <CheckIcon size={16} color="#000" />
-          </div>
-          <span style={{ fontSize: '0.92rem', fontWeight: 600 }}>{toast}</span>
-        </div>
-      )}
+      <ConfirmDialog
+        abierto={mostrarDialogoDescartar}
+        titulo="¿Descartar los cambios?"
+        mensaje="Perderás las modificaciones que todavía no guardaste."
+        textoConfirmar="Descartar"
+        variante="eliminar"
+        onConfirmar={handleConfirmarDescartar}
+        onCancelar={() => setMostrarDialogoDescartar(false)}
+      />
+
+      <NotificacionToast mensaje={toast} />
     </main>
-  )
-}
+  );
+};
 
-export default ModificarAlumnoPage
+export default ModificarAlumnoPage;

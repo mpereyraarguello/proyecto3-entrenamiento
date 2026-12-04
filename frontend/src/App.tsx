@@ -5,23 +5,26 @@ import "./App.css";
 import VistaPrueba from "./VistaPrueba";
 import { ExerciseProvider } from "./context/ExerciseContext";
 import { PlanProvider } from "./context/PlanContext";
+import { AlumnoProvider } from "./context/AlumnoContext";
 import InicioSesion from "./pages/vista-general/pages/InicioSesion/InicioSesion";
 
 export default function App() {
   return (
     <ExerciseProvider>
       <PlanProvider>
-        <Routes>
-          {/* Vista del profesor (maneja sus propias pestañas internamente) */}
-          <Route path="/profesor/*" element={<VistaProfesor />} />
+        <AlumnoProvider>
+          <Routes>
+            {/* Vista del profesor (maneja sus propias pestañas internamente) */}
+            <Route path="/profesor/*" element={<VistaProfesor />} />
 
-          {/* Vista del alumno (maneja sus propias rutas internamente) */}
-          <Route path="/*" element={<VistaAlumno />} />
+            {/* Vista del alumno (maneja sus propias rutas internamente) */}
+            <Route path="/*" element={<VistaAlumno />} />
 
-          <Route path="/prueba" element={<VistaPrueba />} />
+            <Route path="/prueba" element={<VistaPrueba />} />
 
-          <Route path="/login" element={<InicioSesion />} />
-        </Routes>
+            <Route path="/login" element={<InicioSesion />} />
+          </Routes>
+        </AlumnoProvider>
       </PlanProvider>
     </ExerciseProvider>
   );
