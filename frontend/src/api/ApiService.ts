@@ -52,8 +52,7 @@ export const ApiService = {
     try {
       const { data } = await api.patch(url, body);
       return data;
-    } catch (error) {
-      console.error(`PATCH ${url} →`, error);
+    } catch (error:any) {
       throw error;
     }
   },
