@@ -9,6 +9,7 @@ export type ObjetivoAlumno =
   | 'Mantenimiento físico'
   | 'Rendimiento deportivo'
   | 'Tonificación'
+  | 'Hipertrofía'
 
 export const OBJETIVOS_ALUMNO: ObjetivoAlumno[] = [
   'Pérdida de peso',
@@ -46,3 +47,14 @@ export const ALUMNO_MOCK: Alumno = {
   creadoEn: '2024-03-15T10:30:00.000Z',
 }
 
+
+
+// Espejo de AlumnoResponse del backend
+export interface AlumnoResumen {
+  id: number;
+  nombre: string;
+  apellido: string;
+  correo: string;
+  activo: boolean;
+  objetivos: ObjetivoAlumno[];
+}
