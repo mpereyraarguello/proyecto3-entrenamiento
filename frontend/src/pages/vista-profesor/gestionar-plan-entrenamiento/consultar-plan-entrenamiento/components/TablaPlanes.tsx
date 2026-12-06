@@ -3,7 +3,7 @@ import type { PlanListado } from '../types/plan-entrenamiento.types';
 
 interface Props {
   planes: PlanListado[];
-  onVerDetalle: (id: string) => void;
+  onVerDetalle: (id: number) => void;
 }
 
 export const TablaPlanes = ({ planes, onVerDetalle }: Props) => {

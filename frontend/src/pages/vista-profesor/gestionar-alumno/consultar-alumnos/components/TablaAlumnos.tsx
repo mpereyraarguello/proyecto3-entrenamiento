@@ -4,9 +4,10 @@ import { Button } from '../../../../../components/Button/Button';
 
 interface Props {
   alumnos: AlumnoListado[];
+  onVerDetalle?: (id: number) => void; // 👈 Nueva prop opcional para manejar el detalle
 }
 
-export const TablaAlumnos = ({ alumnos }: Props) => {
+export const TablaAlumnos = ({ alumnos, onVerDetalle }: Props) => {
   if (alumnos.length === 0) {
     return <p style={{ color: '#A0A0A0', marginTop: '1rem', textAlign: 'center' }}>No se encontraron alumnos registrados.</p>;
   }
@@ -42,7 +43,7 @@ export const TablaAlumnos = ({ alumnos }: Props) => {
               <td style={{ padding: '16px', textAlign: 'right' }}></td>
               <td style={{ padding: '16px', textAlign: 'right' }}>
                 {/* 👇 Usamos Button para las acciones */}
-                <Button variante="primario" onClick={() => window.location.href = `/profesor/alumnos/${alumno.id}`}>
+                <Button variante="primario" onClick={() => onVerDetalle?.(Number(alumno.id))}>
                   Ver Perfil
                 </Button>
               </td>

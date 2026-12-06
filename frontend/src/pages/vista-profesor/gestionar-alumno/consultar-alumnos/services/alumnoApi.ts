@@ -11,5 +11,11 @@ export const alumnoApi = {
     const res = await fetch(`${API_URL}/alumnos?${params.toString()}`);
     if (!res.ok) throw new Error('Error al cargar alumnos');
     return res.json();
+  },
+
+  obtenerPorId: async (id: number): Promise<AlumnoListado> => {
+    const res = await fetch(`${API_URL}/alumnos/${id}`);
+    if (!res.ok) throw new Error('Error al obtener el alumno');
+    return res.json();
   }
 };

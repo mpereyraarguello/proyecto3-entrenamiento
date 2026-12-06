@@ -17,7 +17,7 @@ export const planEntrenamientoApi = {
   },
 
   // GET /planes-entrenamiento/:id
-  obtenerPorId: async (id: string): Promise<PlanDetalle> => {
+  obtenerPorId: async (id: number): Promise<PlanDetalle> => {
     const response = await fetch(`${API_URL}/planes-entrenamiento/${id}`);
     if (!response.ok) throw new Error('Error al obtener el detalle del plan');
     return response.json();

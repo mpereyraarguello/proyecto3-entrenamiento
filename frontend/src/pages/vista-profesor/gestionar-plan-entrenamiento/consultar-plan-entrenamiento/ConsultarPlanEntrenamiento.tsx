@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { planEntrenamientoApi } from './services/planEntrenamientoApi';
 import type { PlanListado, PlanDetalle } from './types/plan-entrenamiento.types';
 import { TablaPlanes } from './components/TablaPlanes';
-import { DetallePlan } from './components/DetallePlan';
+import { DetallePlanModal } from './components/DetallePlanModal';
 
 //componentes genericos
 import { Select } from '../../../../components/Select/Select';
@@ -36,7 +36,7 @@ export const ConsultarPlanEntrenamiento = () => {
     cargarPlanes();
   }, [filtroEstado]);
 
-  const handleVerDetalle = async (id: string) => {
+  const handleVerDetalle = async (id: number) => {
     setCargandoDetalle(true);
     try {
       const detalle = await planEntrenamientoApi.obtenerPorId(id);
@@ -97,9 +97,9 @@ export const ConsultarPlanEntrenamiento = () => {
 
       {/* Modal */}
       {planSeleccionado && (
-        <DetallePlan 
+        <DetallePlanModal 
           plan={planSeleccionado} 
-          onClose={() => setPlanSeleccionado(null)} 
+          onCerrar={() => setPlanSeleccionado(null)} 
         />
       )}
     </div>
