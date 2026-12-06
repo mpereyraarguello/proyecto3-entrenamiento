@@ -1,6 +1,3 @@
-// sesionApi.ts
-// Servicio para interactuar con los endpoints de sesiones de entrenamiento en el backend
-
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string) || "http://localhost:3000";
 
@@ -11,7 +8,7 @@ export interface SerieDto {
 }
 
 export interface RegistroEjercicioAvanceDto {
-  ejercicioId: string;
+  ejercicioId: number;
   series: SerieDto[];
 }
 
@@ -22,10 +19,10 @@ export interface BloquesDto {
 }
 
 export interface SesionBackendResponse {
-  id: string;
-  alumnoId: string;
-  planId: string;
-  rutinaId: string;
+  id: number;
+  alumnoId: number;
+  planId: number;
+  rutinaId: number;
   rutinaNumero: number;
   semana: number;
   estado: string;
@@ -35,8 +32,8 @@ export interface SesionBackendResponse {
   bloqueCardioCompletado: boolean | null;
   bloqueEstiramientoCompletado: boolean;
   ejercicios: Array<{
-    id: string;
-    ejercicioId: string;
+    id: number;
+    ejercicioId: number;
     nombre: string;
     tipo: string;
     orden: number;
@@ -55,7 +52,7 @@ export interface SesionBackendResponse {
 }
 
 export interface PesoPrevioBackendResponse {
-  ejercicioId: string;
+  ejercicioId: number;
   peso: number | null;
   repeticiones: number | null;
 }
@@ -65,8 +62,8 @@ export interface PesoPrevioBackendResponse {
  * POST /sesiones-entrenamiento/iniciar
  */
 export async function iniciarSesion(
-  alumnoId: string,
-  rutinaId: string
+  alumnoId: number,
+  rutinaId: number
 ): Promise<SesionBackendResponse> {
   const response = await fetch(`${API_BASE_URL}/sesiones-entrenamiento/iniciar`, {
     method: "POST",
@@ -89,7 +86,7 @@ export async function iniciarSesion(
  * GET /sesiones-entrenamiento/en-curso/:alumnoId
  */
 export async function obtenerSesionEnCurso(
-  alumnoId: string
+  alumnoId: number
 ): Promise<SesionBackendResponse | null> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/en-curso/${alumnoId}`
@@ -117,8 +114,8 @@ export async function obtenerSesionEnCurso(
  * GET /sesiones-entrenamiento/peso-previo/:alumnoId/:ejercicioId
  */
 export async function obtenerPesoPrevio(
-  alumnoId: string,
-  ejercicioId: string | number
+  alumnoId: number,
+  ejercicioId: number
 ): Promise<PesoPrevioBackendResponse | null> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/peso-previo/${alumnoId}/${ejercicioId}`
@@ -136,8 +133,8 @@ export async function obtenerPesoPrevio(
  * PATCH /sesiones-entrenamiento/:id/bloques
  */
 export async function marcarBloqueSesion(
-  sesionId: string,
-  alumnoId: string,
+  sesionId: number,
+  alumnoId: number,
   bloque: "CALENTAMIENTO" | "CARDIO" | "ESTIRAMIENTO",
   completado: boolean
 ): Promise<SesionBackendResponse> {
@@ -165,8 +162,8 @@ export async function marcarBloqueSesion(
  * PUT /sesiones-entrenamiento/:id/avance
  */
 export async function registrarAvanceSesion(
-  sesionId: string,
-  alumnoId: string,
+  sesionId: number,
+  alumnoId: number,
   registros: RegistroEjercicioAvanceDto[],
   bloques?: BloquesDto
 ): Promise<SesionBackendResponse> {
@@ -195,8 +192,8 @@ export async function registrarAvanceSesion(
  * POST /sesiones-entrenamiento/:id/finalizar
  */
 export async function finalizarSesion(
-  sesionId: string,
-  alumnoId: string
+  sesionId: number,
+  alumnoId: number
 ): Promise<SesionBackendResponse> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/${sesionId}/finalizar`,

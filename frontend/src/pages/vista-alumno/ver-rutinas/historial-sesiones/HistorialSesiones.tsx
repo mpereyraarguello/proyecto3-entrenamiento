@@ -1,11 +1,12 @@
-// HistorialSesiones.tsx
-// Pantalla de historial de sesiones de entrenamiento del alumno
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
-import MensajeEstado from "../components-comunes/MensajeEstado";
+import { LoadingSpinner } from "../../../../components/LoadingSpinner/LoadingSpinner";
+import { ErrorMessage } from "../../../../components/ErrorMessage/ErrorMessage";
+import { EmptyState } from "../../../../components/EmptyState/EmptyState";
+import { Button } from "../../../../components/Button/Button";
+import { Select, type OpcionSelect } from "../../../../components/Select/Select";
 import type { SesionHistorial } from "./types/historial.types";
 import {
   obtenerHistorialPlan,
@@ -32,31 +33,12 @@ const IconoHistorial = () => (
   </svg>
 );
 
-const IconoPesaSmall = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6.5 6.5v11" />
-    <path d="M17.5 6.5v11" />
-    <path d="M3.5 9v6" />
-    <path d="M20.5 9v6" />
-    <path d="M6.5 12h11" />
-  </svg>
-);
-
-const ALUMNO_ID = "alu-1";
+const ALUMNO_ID = 1;
 
 export default function HistorialSesiones() {
   const navigate = useNavigate();
-  const { id: planId } = useParams<{ id?: string }>();
+  const { id } = useParams<{ id?: string }>();
+  const planId = id ? Number(id) : undefined;
 
   const [sesiones, setSesiones] = useState<SesionHistorial[]>([]);
   const [totalSesiones, setTotalSesiones] = useState<number>(0);
@@ -64,6 +46,7 @@ export default function HistorialSesiones() {
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
   const [planes, setPlanes] = useState<PlanConHistorial[]>([]);
+  const [intento, setIntento] = useState(0);
 
   useEffect(() => {
     const cargarHistorial = async () => {
@@ -90,7 +73,7 @@ export default function HistorialSesiones() {
     cargarHistorial()
       .catch(() => setError(true))
       .finally(() => setCargando(false));
-  }, [planId]);
+  }, [planId, intento]);
 
   const handleVolver = () => {
     if (planId) {
@@ -99,6 +82,15 @@ export default function HistorialSesiones() {
       navigate("/");
     }
   };
+
+  const opcionesPlanes: OpcionSelect[] = planes.map((plan) => ({
+    valor: plan.planId,
+    etiqueta: plan.etiqueta,
+  }));
+
+  if (planId && !planes.some((plan) => plan.planId === planId)) {
+    opcionesPlanes.unshift({ valor: planId, etiqueta: "Plan actual (sin sesiones)" });
+  }
 
   return (
     <main className="historial">
@@ -112,41 +104,28 @@ export default function HistorialSesiones() {
           badge={`${sesiones.length} sesiones registradas`}
         />
 
-        {cargando && (
-          <MensajeEstado
-            tipo="cargando"
-            mensaje="Cargando historial de sesiones..."
-          />
-        )}
+        {cargando && <LoadingSpinner mensaje="Cargando historial de sesiones..." />}
 
         {error && !cargando && (
-          <MensajeEstado
-            tipo="error"
-            mensaje="No se pudo cargar el historial de sesiones."
-            onAccion={handleVolver}
-            textoAccion="Volver"
+          <ErrorMessage
+            titulo="No se pudo cargar el historial"
+            mensaje="Revisá tu conexión e intentá de nuevo."
+            onReintentar={() => setIntento((n) => n + 1)}
           />
         )}
 
         {!cargando && !error && (
           <div className="historial__contenido">
             {planes.length > 0 && (
-              <label className="historial__selector-plan">
-                <span>Plan de entrenamiento</span>
-                <select
-                  value={planId ?? planes[0].planId}
-                  onChange={(e) => navigate(`/planes/${e.target.value}/historial`)}
-                >
-                  {planId && !planes.some((plan) => plan.planId === planId) && (
-                    <option value={planId}>Plan actual (sin sesiones)</option>
-                  )}
-                  {planes.map((plan) => (
-                    <option key={plan.planId} value={plan.planId}>
-                      {plan.etiqueta}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                label="Plan de entrenamiento"
+                placeholder="Seleccioná un plan"
+                opciones={opcionesPlanes}
+                value={planId ?? planes[0].planId}
+                onChange={(e) => {
+                  if (e.target.value) navigate(`/planes/${e.target.value}/historial`);
+                }}
+              />
             )}
 
             {/* Resumen numérico */}
@@ -163,20 +142,19 @@ export default function HistorialSesiones() {
 
             {/* Listado de sesiones */}
             {sesiones.length === 0 ? (
-              <div className="historial__vacio">
-                <IconoPesaSmall />
-                <h3 className="historial__vacio-titulo">Aún no hay sesiones</h3>
-                <p className="historial__vacio-texto">
-                  Iniciá tu primera sesión de entrenamiento para comenzar a registrar tus pesos y repeticiones.
-                </p>
-                <button
-                  type="button"
-                  className="historial__boton-iniciar"
-                  onClick={() => navigate(`/planes/${planId || 22}/rutinas`)}
-                >
-                  Ir a rutinas
-                </button>
-              </div>
+              <EmptyState
+                titulo="Aún no hay sesiones"
+                descripcion="Iniciá tu primera sesión de entrenamiento para comenzar a registrar tus pesos y repeticiones."
+                accion={
+                  <Button
+                    onClick={() =>
+                      navigate(planId ? `/planes/${planId}/rutinas` : "/")
+                    }
+                  >
+                    Ir a rutinas
+                  </Button>
+                }
+              />
             ) : (
               <div className="historial__lista">
                 {sesiones.map((sesion, index) => (

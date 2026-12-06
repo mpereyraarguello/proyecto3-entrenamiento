@@ -1,29 +1,68 @@
-// historialApi.ts
-// Servicio para consultar el historial de sesiones de entrenamiento desde el backend (HU 6A)
-
 import type { EjercicioHistorial, SesionHistorial } from "../types/historial.types";
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string) || "http://localhost:3000";
 
 export interface PlanConHistorial {
-  planId: string;
+  planId: number;
   totalSesiones: number;
   primeraSesion: string;
   etiqueta: string;
 }
 
 export interface HistorialPlanBackendResponse {
-  planId: string;
+  planId: number;
   totalSesiones: number;
   totalEjerciciosCompletados: number;
   sesiones: SesionHistorial[];
 }
 
+// Lo que manda el backend por cada sesión del historial, antes de adaptarlo a la pantalla
+interface BloqueHistorialBackend {
+  nombre?: string;
+  completado: boolean;
+}
+
+interface SerieHistorialBackend {
+  numeroSerie: number;
+  peso: number;
+  repeticiones: number;
+}
+
+interface EjercicioHistorialBackend {
+  ejercicioId: number;
+  nombre: string;
+  tipo?: string;
+  peso?: string;
+  repeticiones?: string;
+  series?: SerieHistorialBackend[];
+  completado: boolean;
+}
+
+interface SesionHistorialBackend {
+  id: number | string;
+  fechaInicio: string;
+  fechaFormateada?: string;
+  planId: number;
+  rutinaId: number;
+  rutinaNumero?: number;
+  rutinaNombre?: string;
+  duracionEstimada?: string;
+  duracionMinutos?: number;
+  totalEjercicios?: number;
+  totalEjerciciosCompletados?: number;
+  bloques?: {
+    calentamiento?: BloqueHistorialBackend;
+    cardio?: BloqueHistorialBackend;
+    estiramiento?: BloqueHistorialBackend;
+  };
+  ejercicios?: EjercicioHistorialBackend[];
+}
+
 /**
  * Mapear un item de sesión devuelto por el backend a la estructura visual de SesionHistorial
  */
-function mapearSesionBackend(item: any): SesionHistorial {
+function mapearSesionBackend(item: SesionHistorialBackend): SesionHistorial {
   const ejerciciosCompletados: EjercicioHistorial[] = [];
 
   // 1. Calentamiento (obligatorio)
@@ -41,7 +80,7 @@ function mapearSesionBackend(item: any): SesionHistorial {
 
   // 2. Ejercicios registrados (Core y Fuerza)
   if (Array.isArray(item.ejercicios)) {
-    item.ejercicios.forEach((ej: any) => {
+    item.ejercicios.forEach((ej) => {
       ejerciciosCompletados.push({
         ejercicioId: ej.ejercicioId,
         nombre: ej.nombre,
@@ -53,7 +92,7 @@ function mapearSesionBackend(item: any): SesionHistorial {
           Array.isArray(ej.series) && ej.series.length > 0
             ? ej.series
                 .map(
-                  (serie: any) =>
+                  (serie) =>
                     `S${serie.numeroSerie}: ${serie.peso} kg × ${serie.repeticiones}`
                 )
                 .join(" · ")
@@ -89,7 +128,7 @@ function mapearSesionBackend(item: any): SesionHistorial {
   }
 
   return {
-    id: item.id,
+    id: String(item.id),
     fecha: item.fechaFormateada || new Date(item.fechaInicio).toLocaleString("es-AR"),
     planId: Number(item.planId) || 1,
     planNumero: Number(item.planId) || 0,
@@ -108,7 +147,7 @@ function mapearSesionBackend(item: any): SesionHistorial {
  * GET /sesiones-entrenamiento/historial/:alumnoId
  */
 export async function obtenerPlanesConHistorial(
-  alumnoId = "alu-1"
+  alumnoId: number
 ): Promise<PlanConHistorial[]> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/historial/${alumnoId}`
@@ -126,8 +165,8 @@ export async function obtenerPlanesConHistorial(
  * GET /sesiones-entrenamiento/historial/:alumnoId/:planId
  */
 export async function obtenerHistorialPlan(
-  alumnoId = "alu-1",
-  planId = "plan-1"
+  alumnoId: number,
+  planId: number
 ): Promise<HistorialPlanBackendResponse> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/historial/${alumnoId}/${planId}`

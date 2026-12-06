@@ -1,0 +1,65 @@
+// Botones del final de la sesión: finalizar, guardar avance y cancelar, con los mensajes de estado
+import { Button } from "../../../../../components/Button/Button";
+import { CheckIcon } from "../../../../../components/Icons";
+
+export type EstadoGuardado = "inactivo" | "guardando" | "guardado" | "error";
+
+const TEXTO_GUARDADO: Record<EstadoGuardado, string> = {
+  inactivo: "",
+  guardando: "Guardando avance...",
+  guardado: "Avance guardado",
+  error: "No se pudo guardar el último cambio. Intentá de nuevo.",
+};
+
+interface AccionesSesionProps {
+  pendientes: string[];
+  finalizando: boolean;
+  estadoGuardado: EstadoGuardado;
+  onFinalizar: () => void;
+  onGuardar: () => void;
+  onCancelar: () => void;
+}
+
+export default function AccionesSesion({
+  pendientes,
+  finalizando,
+  estadoGuardado,
+  onFinalizar,
+  onGuardar,
+  onCancelar,
+}: AccionesSesionProps) {
+  const puedeFinalizar = pendientes.length === 0;
+  const textoGuardado = TEXTO_GUARDADO[estadoGuardado];
+
+  return (
+    <div className="sesion__acciones">
+      {!puedeFinalizar && (
+        <p className="sesion__mensaje-requisito">
+          Para finalizar falta completar: {pendientes.join(", ")}. Cardio y Estiramiento son opcionales.
+        </p>
+      )}
+
+      <Button
+        variante="confirmar"
+        disabled={!puedeFinalizar}
+        cargando={finalizando}
+        icono={<CheckIcon size={18} aria-hidden="true" />}
+        onClick={onFinalizar}
+      >
+        {finalizando ? "Finalizando..." : "Finalizar"}
+      </Button>
+      <Button variante="secundario" onClick={onGuardar}>
+        Guardar avance
+      </Button>
+      <Button variante="cancelar" onClick={onCancelar}>
+        Cancelar
+      </Button>
+
+      {textoGuardado && (
+        <p className="sesion__estado-guardado" role="status">
+          {textoGuardado}
+        </p>
+      )}
+    </div>
+  );
+}

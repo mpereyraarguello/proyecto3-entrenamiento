@@ -177,6 +177,17 @@
   color: var(--text-muted, #a0a0a0);
 }
 
+/* ===== Acciones ===== */
+.detalle-rutina__acciones {
+  margin-top: 24px;
+}
+
+.detalle-rutina__boton-iniciar {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 1rem;
+}
+
 /* ===== Responsive ===== */
 @media (max-width: 480px) {
   .detalle-rutina__progresiones-grid {
