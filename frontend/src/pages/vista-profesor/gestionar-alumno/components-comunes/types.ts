@@ -46,3 +46,12 @@ export const ALUMNO_MOCK: Alumno = {
   creadoEn: '2024-03-15T10:30:00.000Z',
 }
 
+export interface AlumnoListado {
+  id: string;
+  nombre: string;
+  apellido: string;
+  dni: string;
+  telefono: string;
+  correo: string;
+  // estado?: string; // Si tu compañero no lo incluyó en la respuesta, lo omitimos por ahora
+}

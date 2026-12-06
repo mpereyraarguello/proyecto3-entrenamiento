@@ -1,3 +1,6 @@
 export class ListarAlumnosCommand {
-  constructor(public readonly termino?: string) {}
+  constructor(
+    public readonly termino?: string,
+    public readonly estado?: string,
+  ) {}
 }

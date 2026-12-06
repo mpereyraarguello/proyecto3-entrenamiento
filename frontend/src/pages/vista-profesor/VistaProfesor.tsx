@@ -13,6 +13,8 @@ import { INITIAL_EXERCISES } from '../../data/initialExercises'
 import { CrearAlumnoPage } from './gestionar-alumno/crear-alumno/CrearAlumnoPage'
 import { ModificarAlumnoPage } from './gestionar-alumno/modificar-alumno/ModificarAlumnoPage'
 import { UserPlusIcon, UserEditIcon } from './gestionar-alumno/components-comunes/Icons'
+import { ConsultarPlanEntrenamiento } from './gestionar-plan-entrenamiento/consultar-plan-entrenamiento/ConsultarPlanEntrenamiento'
+import { ConsultarAlumnos } from './gestionar-alumno/consultar-alumnos/ConsultarAlumnos'
 
 type TabId =
   | 'dashboard'
@@ -20,8 +22,10 @@ type TabId =
   | 'registro'
   | 'edicion'
   | 'crear-plan'
+  | 'consultar-plan'
   | 'crear-alumno'
   | 'modificar-alumno'
+  | 'consultar-alumnos'
 
 export default function VistaProfesor() {
   const [activeTab, setActiveTab] = useState<TabId>('dashboard')
@@ -146,6 +150,15 @@ export default function VistaProfesor() {
 
             <button
               type="button"
+              className={`nav-tab-btn ${activeTab === 'consultar-plan' ? 'active' : ''}`}
+              onClick={() => setActiveTab('consultar-plan')}
+            >
+              <SearchIcon size={18} /> {}
+              Consultar Planes
+            </button>
+
+            <button
+              type="button"
               className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`}
               onClick={() => setActiveTab('consulta')}
             >
@@ -160,6 +173,16 @@ export default function VistaProfesor() {
             >
               <PlusIcon size={18} />
               Registrar Ejercicio
+            </button>
+
+            <button
+              type="button"
+              className={`nav-tab-btn ${activeTab === 'consultar-alumnos' ? 'active' : ''}`}
+              onClick={() => setActiveTab('consultar-alumnos')}
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              <UserPlusIcon size={18} /> {/* Usá un icono acorde */}
+              Consultar Alumnos
             </button>
 
             <button
@@ -204,6 +227,7 @@ export default function VistaProfesor() {
       )}
       {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
 
+      {activeTab === 'consultar-plan' && <ConsultarPlanEntrenamiento />}
       {/* VISTA 1: CONSULTA Y BÚSQUEDA DE EJERCICIOS */}
       {activeTab === 'consulta' && (
         <ExerciseSearch
@@ -290,6 +314,7 @@ export default function VistaProfesor() {
       {/* VISTA: Modificar Alumno */}
       {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
 
+      {activeTab === 'consultar-alumnos' && <ConsultarAlumnos />}
       {/* Toast */}
       {toastMessage && (
         <div className="toast-notification">

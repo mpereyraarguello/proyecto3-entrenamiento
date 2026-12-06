@@ -14,7 +14,7 @@ export class ListarAlumnosUseCase {
   ) {}
 
   async execute(command: ListarAlumnosCommand): Promise<AlumnoResponse[]> {
-    const alumnos = await this.repository.findAll(command.termino);
+    const alumnos = await this.repository.findAll(command.termino, command.estado);
     return alumnos.map((alumno) => AlumnoResponse.desdeDominio(alumno));
   }
 }

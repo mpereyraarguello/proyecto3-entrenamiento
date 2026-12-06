@@ -5,7 +5,7 @@ export interface AlumnoRepository {
   findById(id: string): Promise<Alumno | null>;
   findByCorreo(correo: string): Promise<Alumno | null>;
   findByDni(dni: string): Promise<Alumno | null>;
-  findAll(termino?: string): Promise<Alumno[]>;
+  findAll(termino?: string, estado?: string): Promise<Alumno[]>;
   existePorId(id: string): Promise<boolean>;
 }
 

@@ -48,7 +48,7 @@ export class AlumnosController {
   async findAll(
     @Query() query: ListarAlumnosQueryDto,
   ): Promise<AlumnoResponse[]> {
-    const command = new ListarAlumnosCommand(query.termino);
+    const command = new ListarAlumnosCommand(query.termino, query.estado);
     return this.listarAlumnosUseCase.execute(command);
   }
 

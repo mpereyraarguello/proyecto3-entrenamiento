@@ -30,3 +30,24 @@ export class AlumnoResponse {
     );
   }
 }
+export class AlumnoListItemResponse {
+  constructor(
+    public readonly id: string,
+    public readonly nombreCompleto: string,
+    public readonly dni: string,
+    public readonly telefono: string,
+    public readonly correo: string,
+    //public readonly estado: string,
+  ) {}
+
+  static desdeDominio(alumno: Alumno): AlumnoListItemResponse {
+    return new AlumnoListItemResponse(
+      alumno.getId(),
+      `${alumno.getNombre()} ${alumno.getApellido()}`, // 👈 El backend concatena
+      alumno.getDni(),
+      alumno.getTelefono(),
+      alumno.getCorreo().getValor(),
+      //alumno.getEstado(), // Asumiendo que el alumno tiene un estado (ACTIVO/INACTIVO)
+    );
+  }
+}

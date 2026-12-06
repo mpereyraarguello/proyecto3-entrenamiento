@@ -9,12 +9,12 @@ export const ConsultarPlanEntrenamiento = () => {
   const [planes, setPlanes] = useState<PlanListado[]>([]);
   const [cargando, setCargando] = useState(true);
   const [filtroEstado, setFiltroEstado] = useState<string>('');
-
-  // Estado para el modal de detalle
+  
+  //Estado para el modal de detalle del plan
   const [planSeleccionado, setPlanSeleccionado] = useState<PlanDetalle | null>(null);
-  const [cargandoDetalle, setCargandoDetalle] = useState(false);
+  const [, setCargandoDetalle] = useState(false);
 
-  // Cargar la lista
+    // Cargar la lista
     // Cargar la lista
   const cargarPlanes = async () => {
     setCargando(true);
@@ -72,50 +72,93 @@ export const ConsultarPlanEntrenamiento = () => {
       setCargandoDetalle(false);
     }
   };
+  /*const cargarPlanes = async () => {
+    setCargando(true);
+    try {
+      const data = await planEntrenamientoApi.obtenerTodos({ estado: filtroEstado || undefined });
+      setPlanes(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setCargando(false);
+    }
+  };
 
-    return (
-    // Usamos un max-w-7xl para que en pantallas grandes no se estire de más, y mx-auto para centrarlo
-    <div className="max-w-7xl mx-auto px-6 py-8 bg-[#121212] min-h-screen text-white">
+  useEffect(() => {
+    cargarPlanes();
+  }, [filtroEstado]);
+
+  const handleVerDetalle = async (id: string) => {
+    setCargandoDetalle(true);
+    try {
+      const detalle = await planEntrenamientoApi.obtenerPorId(id);
+      setPlanSeleccionado(detalle);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setCargandoDetalle(false);
+    }
+  };*/
+
+  return (
+    // Contenedor general de la página
+    <div style={{ padding: '2rem', backgroundColor: '#121212', minHeight: '100vh', color: 'white', display: 'flex', justifyContent: 'center' }}>
       
-      {/* Título de la pantalla */}
-      <div className="mb-8 border-b border-gray-700 pb-4">
-        <h1 className="text-3xl font-colvetica font-bold text-white uppercase tracking-wider">
-          Consultar <span className="text-[#00FF00]">Planes</span>
-        </h1>
-        <p className="text-gray-400 mt-2">Revisa el historial y los planes activos de tus alumnos.</p>
-      </div>
-
-      {/* Filtros */}
-      <div className="flex gap-4 mb-2">
-        <select 
-          value={filtroEstado}
-          onChange={(e) => setFiltroEstado(e.target.value)}
-          className="bg-[#1E1E1E] border border-gray-600 text-white px-4 py-2 rounded-lg focus:outline-none focus:border-[#00FF00] text-sm"
-        >
-          <option value="">Todos los estados</option>
-          <option value="ACTIVO">Solo Activos</option>
-          <option value="INACTIVO">Solo Inactivos</option>
-        </select>
-      </div>
-
-      {/* Tabla */}
-      {cargando ? (
-        <div className="mt-8 text-[#00FF00] animate-pulse">Cargando planes...</div>
-      ) : (
-        <TablaPlanes planes={planes} onVerDetalle={handleVerDetalle} />
-      )}
-
-      {/* Modal de Detalle (esto ya lo tenías) */}
-      {cargandoDetalle && (
-        <div className="mt-4 text-[#00FF00] animate-pulse" role="status">
-          Cargando detalle...
+      {/* 👇 TARJETA CONTENEDORA (Igual a la de Ejercicios) 👇 */}
+      <div style={{ 
+        width: '100%', 
+        maxWidth: '1200px', 
+        backgroundColor: '#1E1E1E', 
+        borderRadius: '16px', 
+        padding: '2.5rem',
+        border: '1px solid #333'
+      }}>
+        
+        {/* Título y Subtítulo */}
+        <div style={{ marginBottom: '2rem' }}>
+          <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#FFFFFF', margin: 0 }}>
+            Consultar Planes de Entrenamiento
+          </h1>
+          <p style={{ color: '#A0A0A0', marginTop: '0.5rem', fontSize: '1rem' }}>
+            Revisa el historial y los planes activos de tus alumnos.
+          </p>
         </div>
-      )}
 
+        {/* Filtros */}
+        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '1px solid #333', paddingBottom: '1.5rem' }}>
+          <select 
+            value={filtroEstado}
+            onChange={(e) => setFiltroEstado(e.target.value)}
+            style={{
+              backgroundColor: '#121212',
+              color: '#FFFFFF',
+              border: '1px solid #444',
+              padding: '10px 16px',
+              borderRadius: '8px',
+              outline: 'none',
+              cursor: 'pointer',
+              fontSize: '0.9rem'
+            }}
+          >
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">Solo Activos</option>
+            <option value="INACTIVO">Solo Inactivos</option>
+          </select>
+        </div>
+
+        {/* Tabla */}
+        {cargando ? (
+          <p style={{ color: '#00FF00', textAlign: 'center', margin: '2rem 0' }}>Cargando planes...</p>
+        ) : (
+          <TablaPlanes planes={planes} onVerDetalle={handleVerDetalle} />
+        )}
+      </div>
+
+      {/* Modal */}
       {planSeleccionado && (
-        <DetallePlan
-          plan={planSeleccionado}
-          onClose={() => setPlanSeleccionado(null)}
+        <DetallePlan 
+          plan={planSeleccionado} 
+          onClose={() => setPlanSeleccionado(null)} 
         />
       )}
     </div>
