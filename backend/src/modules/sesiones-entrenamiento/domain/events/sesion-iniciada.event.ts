@@ -2,17 +2,11 @@ import { DomainEvent } from '../../../../shared/domain/domain-event.base';
 
 export class SesionIniciadaEvent extends DomainEvent {
   constructor(
-    public readonly sesionId: string,
-    public readonly alumnoId: string,
-    public readonly rutinaId: string,
-    public readonly planId: string,
-    public readonly fechaInicio: Date,
-  ) {
-    super(sesionId, fechaInicio);
-  }
+    public readonly sesionId: number,
+    public readonly alumnoId: number,
+    public readonly planId: number,
+    ocurridoEn: Date,
+  ) { super(sesionId, ocurridoEn); }
 
-  getNombreEvento(): string {
-    return 'SesionIniciada';
-  }
+  getNombreEvento(): string { return 'SesionIniciada'; }
 }
-

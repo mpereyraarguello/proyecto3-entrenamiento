@@ -1,25 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_REPOSITORY,
-  type AlumnoRepository,
-} from '../../../domain/repositories/alumno.repository';
-import { AlumnoNoEncontradoException } from '../../../domain/exceptions/alumno-no-encontrado.exception';
+import { ALUMNO_FINDER, type AlumnoFinder } from '../../finders/alumno.finder';
 import { AlumnoResponse } from '../../responses/alumno.response';
-import { ObtenerAlumnoCommand } from './obtener-alumno.command';
+import { ObtenerAlumnoQuery } from './obtener-alumno.query';
 
 @Injectable()
 export class ObtenerAlumnoUseCase {
   constructor(
-    @Inject(ALUMNO_REPOSITORY)
-    private readonly repository: AlumnoRepository,
+    @Inject(ALUMNO_FINDER)
+    private readonly finder: AlumnoFinder,
   ) {}
 
-  async execute(command: ObtenerAlumnoCommand): Promise<AlumnoResponse> {
-    const alumno = await this.repository.findById(command.id);
-    if (!alumno) {
-      throw new AlumnoNoEncontradoException(command.id);
-    }
-
-    return AlumnoResponse.desdeDominio(alumno);
+  async execute(query: ObtenerAlumnoQuery): Promise<AlumnoResponse | null> {
+    return this.finder.buscarPorId(query.id);
   }
 }

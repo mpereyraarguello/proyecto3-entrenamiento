@@ -1,12 +1,11 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsInt, Min } from 'class-validator';
 
 export class IniciarSesionDto {
-  @IsNotEmpty({ message: 'El alumnoId es obligatorio.' })
-  @IsString({ message: 'El alumnoId debe ser una cadena de texto.' })
-  alumnoId: string;
+  @IsInt() 
+  @Min(1) 
+  alumnoId!: number;
 
-  @IsNotEmpty({ message: 'El rutinaId es obligatorio.' })
-  @IsString({ message: 'El rutinaId debe ser una cadena de texto.' })
-  rutinaId: string;
+  @IsInt() 
+  @Min(1) 
+  rutinaId!: number;
 }
-

@@ -3,36 +3,29 @@ import { ObjetivoAlumno } from '../../domain/enums/objetivo-alumno.enum';
 
 export class AlumnoResponse {
   constructor(
-    public readonly id: string,
+    public readonly id: number,
     public readonly nombre: string,
     public readonly apellido: string,
-    public readonly dni: string,
-    public readonly telefono: string,
     public readonly correo: string,
-    public readonly objetivos: ReadonlyArray<ObjetivoAlumno>,
     public readonly activo: boolean,
-    public readonly creadoEn: string,
-    public readonly actualizadoEn: string | null,
+    public readonly objetivos: ObjetivoAlumno[],
   ) {}
 
   static desdeDominio(alumno: Alumno): AlumnoResponse {
     return new AlumnoResponse(
-      alumno.getId(),
+      alumno.getId()!, // Sabemos que no es null porque ya se guardó
       alumno.getNombre(),
       alumno.getApellido(),
-      alumno.getDni(),
-      alumno.getTelefono(),
       alumno.getCorreo().getValor(),
-      alumno.getObjetivos(),
       alumno.estaActivo(),
-      alumno.getCreadoEn().toISOString(),
-      alumno.getActualizadoEn() ? alumno.getActualizadoEn()!.toISOString() : null,
+      [...alumno.getObjetivos()],
     );
   }
 }
+
 export class AlumnoListItemResponse {
   constructor(
-    public readonly id: string,
+    public readonly id: number,
     public readonly nombreCompleto: string,
     public readonly dni: string,
     public readonly telefono: string,
@@ -42,7 +35,7 @@ export class AlumnoListItemResponse {
 
   static desdeDominio(alumno: Alumno): AlumnoListItemResponse {
     return new AlumnoListItemResponse(
-      alumno.getId(),
+      alumno.getId()!,
       `${alumno.getNombre()} ${alumno.getApellido()}`, // 👈 El backend concatena
       alumno.getDni(),
       alumno.getTelefono(),
@@ -51,3 +44,4 @@ export class AlumnoListItemResponse {
     );
   }
 }
+

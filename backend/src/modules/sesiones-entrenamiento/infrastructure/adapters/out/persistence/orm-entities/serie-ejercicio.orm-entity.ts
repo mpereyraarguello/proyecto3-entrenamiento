@@ -1,28 +1,23 @@
-import { Column, Entity, ManyToOne, PrimaryColumn } from 'typeorm';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, JoinColumn } from 'typeorm';
 import { EjercicioSesionOrmEntity } from './ejercicio-sesion.orm-entity';
 
-@Entity('series_ejercicio_sesion')
+@Entity('series_ejercicio')
 export class SerieEjercicioOrmEntity {
-  // El id se compone como `<uuid del ejercicio de sesión>_s<número de serie>`
-  @PrimaryColumn('varchar', { length: 50 })
-  id: string;
+  @PrimaryGeneratedColumn() 
+  id!: number;
 
-  @ManyToOne(() => EjercicioSesionOrmEntity, (ej) => ej.series, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
-  })
-  ejercicioSesion: EjercicioSesionOrmEntity;
+  @Column('int', { name: 'numero_serie' }) 
+  numeroSerie!: number;
 
-  @Column('varchar', { length: 36 })
-  ejercicioSesionId: string;
+  @Column('decimal', { precision: 10, scale: 2 }) 
+  peso!: number;
 
-  @Column('int')
-  numeroSerie: number;
+  @Column('int') 
+  repeticiones!: number;
 
-  @Column('decimal', { precision: 10, scale: 2 })
-  peso: number;
+  @ManyToOne(() => EjercicioSesionOrmEntity, (e) => e.series, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'ejercicio_sesion_id' })
+  ejercicio!: EjercicioSesionOrmEntity;
 
-  @Column('int')
-  repeticiones: number;
+  @Column('int', { name: 'ejercicio_sesion_id' }) ejercicioSesionId!: number;
 }
-

@@ -2,10 +2,11 @@ import { DomainEvent } from '../../../../shared/domain/domain-event.base';
 
 export class PlanCreadoEvent extends DomainEvent {
   constructor(
-    public readonly planId: string,
-    public readonly alumnoId: string,
-    public readonly ocurridoEn: Date,
+    public readonly planId: number,
+    public readonly alumnoId: number,
+    ocurridoEn: Date,
   ) {
+    // Como el ID ahora es number y la clase base DomainEvent espera un number:
     super(planId, ocurridoEn);
   }
 

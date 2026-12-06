@@ -1,72 +1,54 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-
+import { LessThan, Repository } from 'typeorm';
 import { PlanEntrenamientoRepository } from '../../../../domain/repositories/plan-entrenamiento.repository';
 import { PlanEntrenamiento } from '../../../../domain/entities/plan-entrenamiento.entity';
 import { PlanEntrenamientoOrmEntity } from './orm-entities/plan-entrenamiento.orm-entity';
-import { PlanEntrenamientoPersistenceMapper } from './mappers/plan-entrenamiento.persistence-mapper';
-import { EstadoPlan } from '../../../../domain/enums/estado-plan.enums';
+import { PlanPersistenceMapper } from './mappers/plan-entrenamiento.persistence-mapper';
 
 @Injectable()
-export class PlanEntrenamientoTypeOrmRepository implements PlanEntrenamientoRepository{
+export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
   constructor(
     @InjectRepository(PlanEntrenamientoOrmEntity)
-    private readonly repo: Repository<PlanEntrenamientoOrmEntity>,
+    private readonly ormRepo: Repository<PlanEntrenamientoOrmEntity>,
   ) {}
 
-  async verificarSiEjercicioEstaEnPlanActivo(ejercicioId: number): Promise<boolean> {
-    // Buscamos si el ejercicio está en algún ítem de una rutina de un plan ACTIVO
-    const count = await this.repo.manager
-      .createQueryBuilder(PlanEntrenamientoOrmEntity, 'plan')
-      .innerJoin('plan.rutinas', 'rutina')
-      .innerJoin('rutina.items', 'item')
-      .where('plan.estado = :estado', { estado: EstadoPlan.ACTIVO })
-      .andWhere('item.ejercicioId = :ejercicioId', { ejercicioId })
-      .getCount();
-
-    return count > 0; // Si hay al menos 1, devuelve true
-  }
-
-  async save(plan: PlanEntrenamiento): Promise<void> {
-    const orm = PlanEntrenamientoPersistenceMapper.toOrm(plan);
-    
-    // Usamos save porque maneja tanto INSERT como UPDATE.
-    // Al tener cascade: true en las rutinas e ítems, TypeORM guarda todo el agregado.
-    await this.repo.save(orm);
-  }
-
-  async findById(id: string): Promise<PlanEntrenamiento | null> {
-    const orm = await this.repo.findOne({
-      where: { id },
-      relations: {'rutinas':true },
+  async buscarPlanesActivosVencidos(fechaActual: Date): Promise<PlanEntrenamiento[]> {
+    const orms = await this.ormRepo.find({
+      where: { 
+        estado: 'ACTIVO',
+        fechaFin: LessThan(fechaActual) // 👈 Importar LessThan de typeorm
+      },
+      relations: { rutinas: { items: true } } 
     });
-    return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
+    return orms.map(PlanPersistenceMapper.toDomain);
   }
 
-  async findActivoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null> {
-    const orm = await this.repo.findOne({
-      where: { alumnoId, estado: EstadoPlan.ACTIVO },
-      relations: {'rutinas':true },
-    });
-    return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
+  async guardar(plan: PlanEntrenamiento): Promise<PlanEntrenamiento> {
+    const orm = PlanPersistenceMapper.toOrm(plan);
+    const guardado = await this.ormRepo.save(orm);
+    const domain = PlanPersistenceMapper.toDomain(guardado);
+    plan.asignarId(domain.getId()!);
+    return domain;
   }
 
-  async findUltimoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null> {
-    const orm = await this.repo.findOne({
-      where: { alumnoId },
-      order: { numeroPlan: 'DESC' },
-      relations: {'rutinas':true },
-    });
-    return orm ? PlanEntrenamientoPersistenceMapper.toDomain(orm) : null;
+  async buscarPorId(id: number): Promise<PlanEntrenamiento | null> {
+    const orm = await this.ormRepo.findOne({ where: { id }, relations:{ rutinas: { items: true } } });
+    return orm ? PlanPersistenceMapper.toDomain(orm) : null;
   }
 
-  async findHistorialByAlumno(alumnoId: string): Promise<PlanEntrenamiento[]> {
-    const orms = await this.repo.find({
-      where: { alumnoId },
-      order: { numeroPlan: 'DESC' },
-      relations: {'rutinas':true },
-    });
-    return orms.map(PlanEntrenamientoPersistenceMapper.toDomain);
+  async buscarActivoPorAlumno(alumnoId: number): Promise<PlanEntrenamiento | null> {
+    const orm = await this.ormRepo.findOne({ where: { alumnoId, estado: 'ACTIVO' }, relations: { rutinas: { items: true } } });
+    return orm ? PlanPersistenceMapper.toDomain(orm) : null;
+  }
+
+  async buscarHistorialPorAlumno(alumnoId: number): Promise<PlanEntrenamiento[]> {
+    const orms = await this.ormRepo.find({ where: { alumnoId }, relations: { rutinas: { items: true } } });
+    return orms.map(PlanPersistenceMapper.toDomain);
+  }
+
+  async findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]> {
+    const orms = await this.ormRepo.find({ where: { alumnoId }, relations: { rutinas: { items: true } } });
+    return orms.map(PlanPersistenceMapper.toDomain);
   }
 }

@@ -1,15 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  SESION_ENTRENAMIENTO_REPOSITORY,
-  type SesionEntrenamientoRepository,
-} from '../../domain/repositories/sesion-entrenamiento.repository';
-import {
-  PLAN_CONSULTA_PORT,
-  type PlanConsultaPort,
-  type PlanActivoConRutinaInfo,
-} from '../ports/plan-consulta.port';
+import { SESION_ENTRENAMIENTO_REPOSITORY, type SesionEntrenamientoRepository } from '../../domain/repositories/sesion-entrenamiento.repository';
+import { PLAN_CONSULTA_PORT, type PlanConsultaPort } from '../ports/plan-consulta.port';
 import { AlumnoYaTieneSesionEnCursoException } from '../../domain/exceptions/alumno-ya-tiene-sesion-en-curso.exception';
 import { PlanNoActivoParaSesionException } from '../../domain/exceptions/plan-no-activo-para-sesion.exception';
+import { RutinaNoPerteneceAlPlanException } from '../../domain/exceptions/rutina-no-pertenece-al-plan.exception';
 
 @Injectable()
 export class ValidarPuedeIniciarSesionValidator {
@@ -17,25 +11,26 @@ export class ValidarPuedeIniciarSesionValidator {
     @Inject(SESION_ENTRENAMIENTO_REPOSITORY)
     private readonly sesionRepository: SesionEntrenamientoRepository,
     @Inject(PLAN_CONSULTA_PORT)
-    private readonly planConsultaPort: PlanConsultaPort,
+    private readonly planConsulta: PlanConsultaPort,
   ) {}
 
-  async validar(alumnoId: string, rutinaId: string): Promise<PlanActivoConRutinaInfo> {
-    // 1. Un alumno tiene como máximo UNA sola sesión en curso a la vez
-    const sesionEnCurso = await this.sesionRepository.findEnCursoByAlumnoId(alumnoId);
-    if (sesionEnCurso) {
+  async validar(alumnoId: number, rutinaId: number): Promise<void> {
+    // 1. Validar que el alumno no tenga ya una sesión en curso
+    const sesionActiva = await this.sesionRepository.buscarEnCursoPorAlumno(alumnoId);
+    if (sesionActiva) {
       throw new AlumnoYaTieneSesionEnCursoException(alumnoId);
     }
 
-    // 2. El alumno debe tener un plan activo y no vencido (CP-3A-18)
-    const planInfo = await this.planConsultaPort.obtenerPlanActivoConRutina(alumnoId, rutinaId);
-    if (!planInfo || !planInfo.estaActivo || planInfo.estaVencido) {
-      throw new PlanNoActivoParaSesionException(
-        'El alumno no dispone de un plan de entrenamiento activo y vigente para iniciar una sesión.',
-      );
+    // 2. Validar que el alumno tenga un plan activo
+    const plan = await this.planConsulta.obtenerPlanActivo(alumnoId);
+    if (!plan) {
+      throw new PlanNoActivoParaSesionException(alumnoId);
     }
 
-    return planInfo;
+    // 3. Validar que la rutina seleccionada pertenezca al plan activo
+    const rutinaExiste = plan.rutinas.some(r => r.id === rutinaId);
+    if (!rutinaExiste) {
+      throw new RutinaNoPerteneceAlPlanException(rutinaId);
+    }
   }
 }
-

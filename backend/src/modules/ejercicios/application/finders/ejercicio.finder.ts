@@ -18,4 +18,9 @@ export class EjercicioFinder {
     }
     return entity;
   }
+
+  async buscarPorIds(ids: number[]): Promise<Ejercicio[]> {
+    const entities = await this.repository.buscarPorIds(ids); 
+    return entities;
+  }
 }

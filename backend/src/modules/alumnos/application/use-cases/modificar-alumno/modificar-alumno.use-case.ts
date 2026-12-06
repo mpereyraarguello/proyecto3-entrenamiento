@@ -1,17 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_REPOSITORY,
-  type AlumnoRepository,
-} from '../../../domain/repositories/alumno.repository';
-import { Email } from '../../../domain/value-objects/email.vo';
-import { AlumnoNoEncontradoException } from '../../../domain/exceptions/alumno-no-encontrado.exception';
+import { ALUMNO_REPOSITORY, type AlumnoRepository } from '../../../domain/repositories/alumno.repository';
 import { AlumnoUnicoValidator } from '../../validators/alumno-unico.validator';
-import { AlumnoResponse } from '../../responses/alumno.response';
 import { ModificarAlumnoCommand } from './modificar-alumno.command';
-import {
-  RELOJ_PORT,
-  type RelojPort,
-} from '../../../../../shared/application/ports/reloj.port';
+import { AlumnoResponse } from '../../responses/alumno.response';
+import { Email } from '../../../domain/value-objects/email.vo';
+import { ValidacionDeNegocioException } from '../../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 @Injectable()
 export class ModificarAlumnoUseCase {
@@ -19,28 +12,22 @@ export class ModificarAlumnoUseCase {
     @Inject(ALUMNO_REPOSITORY)
     private readonly repository: AlumnoRepository,
     private readonly validator: AlumnoUnicoValidator,
-    @Inject(RELOJ_PORT)
-    private readonly reloj: RelojPort,
   ) {}
 
   async execute(command: ModificarAlumnoCommand): Promise<AlumnoResponse> {
-    // 1) Obtener el agregado existente
-    const alumno = await this.repository.findById(command.id);
+    // 1. Traer la entidad (necesitamos el agregado para modificarlo)
+    const alumno = await this.repository.buscarPorId(command.id);
     if (!alumno) {
-      throw new AlumnoNoEncontradoException(command.id);
+      throw new ValidacionDeNegocioException(`El alumno con id ${command.id} no existe.`);
     }
 
-    // 2) Construir y validar el Value Object Email
+    // 2. Validar formato del correo
     const correoVo = Email.crear(command.correo);
 
-    // 3) Validar unicidad de correo y DNI contra otros alumnos
-    await this.validator.validarParaModificar(
-      command.id,
-      correoVo.getValor(),
-      command.dni,
-    );
+    // 3. Validar que el correo sea único (excluyendo el ID actual)
+    await this.validator.validarCorreoUnicoParaModificar(command.id, correoVo.getValor());
 
-    // 4) Aplicar modificación en la entidad de dominio
+    // 4. Modificar el agregado
     alumno.modificar({
       nombre: command.nombre,
       apellido: command.apellido,
@@ -49,13 +36,11 @@ export class ModificarAlumnoUseCase {
       correo: correoVo,
       contrasenia: command.contrasenia,
       objetivos: command.objetivos,
-      fechaActual: this.reloj.ahora(),
     });
 
-    // 5) Persistir cambios
-    await this.repository.save(alumno);
+    // 5. Guardar
+    const guardado = await this.repository.save(alumno);
 
-    // 6) Retornar response resuelta
-    return AlumnoResponse.desdeDominio(alumno);
+    return AlumnoResponse.desdeDominio(guardado);
   }
 }

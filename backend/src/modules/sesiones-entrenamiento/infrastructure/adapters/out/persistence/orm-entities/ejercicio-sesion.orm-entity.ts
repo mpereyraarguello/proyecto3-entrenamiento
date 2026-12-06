@@ -1,54 +1,40 @@
-import { Column, Entity, ManyToOne, OneToMany, PrimaryColumn } from 'typeorm';
-import { SesionEntrenamientoOrmEntity } from './sesion-entrenamiento.orm-entity';
+import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, JoinColumn } from 'typeorm';
+import { SesionOrmEntity } from './sesion-entrenamiento.orm-entity';
 import { SerieEjercicioOrmEntity } from './serie-ejercicio.orm-entity';
 
 @Entity('ejercicios_sesion')
 export class EjercicioSesionOrmEntity {
-  @PrimaryColumn('varchar', { length: 36 })
-  id: string;
+  @PrimaryGeneratedColumn() 
+  id!: number;
 
-  @ManyToOne(() => SesionEntrenamientoOrmEntity, (sesion) => sesion.ejercicios, {
-    onDelete: 'CASCADE',
-  })
-  sesion: SesionEntrenamientoOrmEntity;
+  @Column('int', { name: 'ejercicio_id' }) 
+  ejercicioId!: number;
 
-  @Column('varchar', { length: 36 })
-  sesionId: string;
+  @Column('varchar', { length: 150 }) 
+  nombre!: string;
 
-  @Column('varchar', { length: 36 })
-  ejercicioId: string;
+  @Column('varchar', { length: 50 }) 
+  tipo!: string;
 
-  @Column('varchar', { length: 150 })
-  nombre: string;
+  @Column('int') 
+  orden!: number;
 
-  @Column('varchar', { length: 50 })
-  tipo: string;
+  @Column('int', { name: 'series_planificadas' }) 
+  seriesPlanificadas!: number;
 
-  @Column('int')
-  orden: number;
+  @Column('decimal', { precision: 10, scale: 2, nullable: true, name: 'peso_anterior' }) 
+  pesoAnterior!: number | null;
 
-  @Column('int')
-  seriesPlanificadas: number;
+  @Column('boolean', { default: false }) 
+  completado!: boolean;
 
-  @Column('int')
-  repeticionesPlanificadas: number;
+  @ManyToOne(() => SesionOrmEntity, (s) => s.ejercicios, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'sesion_id' })
+  sesion!: SesionOrmEntity;
 
-  @Column('int')
-  rirPlanificado: number;
+  @Column('int', { name: 'sesion_id' }) 
+  sesionId!: number;
 
-  @Column('decimal', { precision: 10, scale: 2, nullable: true })
-  pesoAnterior: number | null;
-
-  @Column('int', { nullable: true })
-  repeticionesAnteriores: number | null;
-
-  @Column('boolean', { default: false })
-  completado: boolean;
-
-  @OneToMany(() => SerieEjercicioOrmEntity, (s) => s.ejercicioSesion, {
-    cascade: true,
-    eager: true,
-  })
-  series: SerieEjercicioOrmEntity[];
+  @OneToMany(() => SerieEjercicioOrmEntity, (s) => s.ejercicio, { cascade: true })
+  series!: SerieEjercicioOrmEntity[];
 }
-

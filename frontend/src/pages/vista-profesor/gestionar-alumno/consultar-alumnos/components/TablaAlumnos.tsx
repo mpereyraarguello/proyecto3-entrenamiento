@@ -1,4 +1,6 @@
 import type { AlumnoListado } from '../../components-comunes/types';
+import { Button } from '../../../../../components/Button/Button';
+
 
 interface Props {
   alumnos: AlumnoListado[];
@@ -31,23 +33,18 @@ export const TablaAlumnos = ({ alumnos }: Props) => {
                     <div>{alumno.correo}</div>
                     <div style={{ fontSize: '0.8rem' }}>{alumno.telefono}</div>
                 </td>
-              {/* <td style={{ padding: '16px' }}>
-                <span style={{
-                  padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 'bold',
-                  backgroundColor: alumno.estado === 'ACTIVO' ? 'rgba(0, 255, 0, 0.1)' : 'rgba(255, 255, 255, 0.05)',
-                  color: alumno.estado === 'ACTIVO' ? '#00FF00' : '#888',
-                  border: alumno.estado === 'ACTIVO' ? '1px solid #00FF00' : '1px solid #444'
-                }}>
+                {/*<td style={{ padding: '16px' }}>
+                {/*
+                <Button variante={alumno.estado === 'ACTIVO' ? 'primario' : 'secundario'} style={{ padding: '4px 12px', fontSize: '0.8rem' }}>
                   {alumno.estado}
-                </span>
-              </td>*/}
+                </Button>
+                </td>*/}
+              <td style={{ padding: '16px', textAlign: 'right' }}></td>
               <td style={{ padding: '16px', textAlign: 'right' }}>
-                <button style={{
-                    backgroundColor: 'transparent', border: '1px solid #00FF00', color: '#00FF00',
-                    padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', fontSize: '0.85rem'
-                  }}>
+                {/* 👇 Usamos Button para las acciones */}
+                <Button variante="primario" onClick={() => window.location.href = `/profesor/alumnos/${alumno.id}`}>
                   Ver Perfil
-                </button>
+                </Button>
               </td>
             </tr>
           ))}

@@ -1,21 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  ALUMNO_REPOSITORY,
-  type AlumnoRepository,
-} from '../../../domain/repositories/alumno.repository';
+import { ALUMNO_REPOSITORY, type AlumnoRepository } from '../../../domain/repositories/alumno.repository';
 import { Alumno } from '../../../domain/entities/alumno.entity';
 import { Email } from '../../../domain/value-objects/email.vo';
 import { AlumnoUnicoValidator } from '../../validators/alumno-unico.validator';
-import { AlumnoResponse } from '../../responses/alumno.response';
 import { CrearAlumnoCommand } from './crear-alumno.command';
-import {
-  GENERADOR_ID,
-  type GeneradorId,
-} from '../../../../../shared/application/ports/generador-id.port';
-import {
-  RELOJ_PORT,
-  type RelojPort,
-} from '../../../../../shared/application/ports/reloj.port';
+import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
+import { AlumnoResponse } from '../../responses/alumno.response';
 
 @Injectable()
 export class CrearAlumnoUseCase {
@@ -23,22 +13,18 @@ export class CrearAlumnoUseCase {
     @Inject(ALUMNO_REPOSITORY)
     private readonly repository: AlumnoRepository,
     private readonly validator: AlumnoUnicoValidator,
-    @Inject(GENERADOR_ID)
-    private readonly generadorId: GeneradorId,
     @Inject(RELOJ_PORT)
     private readonly reloj: RelojPort,
   ) {}
 
   async execute(command: CrearAlumnoCommand): Promise<AlumnoResponse> {
-    // 1) Validar formato del Value Object Email antes de consultar unicidad
     const correoVo = Email.crear(command.correo);
 
-    // 2) Validaciones que requieren consultar datos externos (correo y DNI únicos)
-    await this.validator.validarParaCrear(correoVo.getValor(), command.dni);
+    // 1. Validar regla de negocio (correo único)
+    await this.validator.validarCorreoUnico(correoVo.getValor());
 
-    // 3) Construir el agregado de dominio (simple -> Alumno.crear)
+    // 2. Crear agregado (id: null)
     const alumno = Alumno.crear({
-      id: this.generadorId.generar(),
       nombre: command.nombre,
       apellido: command.apellido,
       dni: command.dni,
@@ -49,10 +35,13 @@ export class CrearAlumnoUseCase {
       fechaActual: this.reloj.ahora(),
     });
 
-    // 4) Persistir el agregado
-    await this.repository.save(alumno);
+    // 3. Persistir (el repo le asigna el ID numérico)
+    const alumnoGuardado = await this.repository.save(alumno);
 
-    // 5) Devolver la response resuelta para el frontend
-    return AlumnoResponse.desdeDominio(alumno);
+    // 4. Emitir evento (según nueva convención, después de guardar)
+    alumnoGuardado.registrarCreacion();
+
+    // 5. Retornar response
+    return AlumnoResponse.desdeDominio(alumnoGuardado);
   }
 }

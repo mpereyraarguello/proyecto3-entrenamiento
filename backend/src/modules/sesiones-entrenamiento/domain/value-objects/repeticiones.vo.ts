@@ -1,33 +1,18 @@
 import { ValueObject } from '../../../../shared/domain/value-object.base';
-import { RepeticionesInvalidasException } from '../exceptions/repeticiones-invalidas.exception';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
-interface RepeticionesProps {
-  valor: number;
-}
+interface RepeticionesProps { valor: number; }
 
 export class Repeticiones extends ValueObject<RepeticionesProps> {
-  private constructor(props: RepeticionesProps) {
-    super(props);
-  }
+  private constructor(props: RepeticionesProps) { super(props); }
 
   static crear(valor: number | string): Repeticiones {
-    let num: number;
-    if (typeof valor === 'string') {
-      const limpio = valor.trim();
-      num = /^\d+$/.test(limpio) ? Number(limpio) : Number.NaN;
-    } else {
-      num = valor;
-    }
-
+    let num = typeof valor === 'string' ? Number(valor.trim()) : valor;
     if (!Number.isInteger(num) || num < 0) {
-      throw new RepeticionesInvalidasException('Las repeticiones deben ser un número entero mayor o igual a cero.');
+      throw new ValidacionDeNegocioException('Las repeticiones deben ser un entero >= 0.');
     }
-
     return new Repeticiones({ valor: num });
   }
 
-  getValor(): number {
-    return this.props.valor;
-  }
+  getValor(): number { return this.props.valor; }
 }
-

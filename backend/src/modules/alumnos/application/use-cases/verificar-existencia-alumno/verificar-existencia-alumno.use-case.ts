@@ -11,7 +11,7 @@ export class VerificarExistenciaAlumnoUseCase {
     private readonly repository: AlumnoRepository,
   ) {}
 
-  async execute(alumnoId: string): Promise<boolean> {
+  async execute(alumnoId: number): Promise<boolean> {
     return this.repository.existePorId(alumnoId);
   }
 }

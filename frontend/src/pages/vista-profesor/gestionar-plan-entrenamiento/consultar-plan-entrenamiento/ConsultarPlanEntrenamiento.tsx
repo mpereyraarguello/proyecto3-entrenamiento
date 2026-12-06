@@ -5,74 +5,22 @@ import type { PlanListado, PlanDetalle } from './types/plan-entrenamiento.types'
 import { TablaPlanes } from './components/TablaPlanes';
 import { DetallePlan } from './components/DetallePlan';
 
+//componentes genericos
+import { Select } from '../../../../components/Select/Select';
+import { LoadingSpinner } from '../../../../components/LoadingSpinner/LoadingSpinner';
+import { ErrorMessage } from '../../../../components/ErrorMessage/ErrorMessage';
+
 export const ConsultarPlanEntrenamiento = () => {
   const [planes, setPlanes] = useState<PlanListado[]>([]);
   const [cargando, setCargando] = useState(true);
   const [filtroEstado, setFiltroEstado] = useState<string>('');
-  
-  //Estado para el modal de detalle del plan
+
+  // Estado para el modal de detalle del plan
   const [planSeleccionado, setPlanSeleccionado] = useState<PlanDetalle | null>(null);
   const [, setCargandoDetalle] = useState(false);
 
-    // Cargar la lista
-    // Cargar la lista
+  // Cargar la lista
   const cargarPlanes = async () => {
-    setCargando(true);
-    try {
-      // 👇 DATOS FALSOS PARA PROBAR LA TABLA 👇
-      const dataMokeada: PlanListado[] = [
-        {
-          id: '1',
-          alumnoId: 'a1',
-          alumnoNombre: 'Mateo Zandrino',
-          nombrePlan: 'Hipertrofia Nivel 1',
-          fechaInicio: new Date().toISOString(),
-          fechaFin: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(),
-          estado: 'ACTIVO',
-          cantidadRutinas: 3,
-        },
-        {
-          id: '2',
-          alumnoId: 'a2',
-          alumnoNombre: 'Milagros Pereyra',
-          nombrePlan: 'Fuerza y Movilidad',
-          fechaInicio: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
-          fechaFin: new Date(Date.now() - 32 * 24 * 60 * 60 * 1000).toISOString(),
-          estado: 'INACTIVO',
-          cantidadRutinas: 3,
-        }
-      ];
-      
-      setPlanes(dataMokeada);
-      
-      // Cuando conectes el backend, borrá lo de arriba y dejá esto:
-      // const data = await planEntrenamientoApi.obtenerTodos({ estado: filtroEstado || undefined });
-      // setPlanes(data);
-      
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  useEffect(() => {
-    cargarPlanes();
-  }, [filtroEstado]);
-
-  // Cargar el detalle
-  const handleVerDetalle = async (id: string) => {
-    setCargandoDetalle(true);
-    try {
-      const detalle = await planEntrenamientoApi.obtenerPorId(id);
-      setPlanSeleccionado(detalle);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setCargandoDetalle(false);
-    }
-  };
-  /*const cargarPlanes = async () => {
     setCargando(true);
     try {
       const data = await planEntrenamientoApi.obtenerTodos({ estado: filtroEstado || undefined });
@@ -98,7 +46,7 @@ export const ConsultarPlanEntrenamiento = () => {
     } finally {
       setCargandoDetalle(false);
     }
-  };*/
+  };
 
   return (
     // Contenedor general de la página
@@ -126,29 +74,22 @@ export const ConsultarPlanEntrenamiento = () => {
 
         {/* Filtros */}
         <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '1px solid #333', paddingBottom: '1.5rem' }}>
-          <select 
-            value={filtroEstado}
-            onChange={(e) => setFiltroEstado(e.target.value)}
-            style={{
-              backgroundColor: '#121212',
-              color: '#FFFFFF',
-              border: '1px solid #444',
-              padding: '10px 16px',
-              borderRadius: '8px',
-              outline: 'none',
-              cursor: 'pointer',
-              fontSize: '0.9rem'
-            }}
-          >
-            <option value="">Todos los estados</option>
-            <option value="ACTIVO">Solo Activos</option>
-            <option value="INACTIVO">Solo Inactivos</option>
-          </select>
+          <div style={{ width: '250px' }}>
+            <Select 
+              value={filtroEstado}
+              onChange={(e) => setFiltroEstado(e.target.value)} label={''} opciones={[]}            >
+              <option value="">Todos los estados</option>
+              <option value="ACTIVO">Solo Activos</option>
+              <option value="INACTIVO">Solo Inactivos</option>
+            </Select>
+          </div>
         </div>
 
         {/* Tabla */}
         {cargando ? (
-          <p style={{ color: '#00FF00', textAlign: 'center', margin: '2rem 0' }}>Cargando planes...</p>
+          <LoadingSpinner />
+        ) : planes.length === 0 ? (
+          <ErrorMessage titulo="No se encontraron planes de entrenamiento." />
         ) : (
           <TablaPlanes planes={planes} onVerDetalle={handleVerDetalle} />
         )}

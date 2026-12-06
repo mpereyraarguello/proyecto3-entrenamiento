@@ -1,48 +1,24 @@
-import { PausaInvalidaException } from '../exceptions/pausa-invalida.exception';
+import { ValueObject } from '../../../../shared/domain/value-object.base';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
 
 export interface PausaProps {
   minutos: number;
   segundos: number;
 }
 
-export class Pausa {
-  private readonly minutos: number;
-  private readonly segundos: number;
-
-  private constructor(props: PausaProps) {
-    this.minutos = props.minutos;
-    this.segundos = props.segundos;
-  }
+export class Pausa extends ValueObject<PausaProps> {
+  private constructor(props: PausaProps) { super(props); }
 
   static crear(props: PausaProps): Pausa {
     if (!Number.isInteger(props.minutos) || props.minutos < 0) {
-      throw new PausaInvalidaException(
-        'Los minutos de la pausa deben ser un entero mayor o igual a 0.',
-      );
+      throw new ValidacionDeNegocioException('Los minutos de la pausa deben ser un entero >= 0.');
     }
-    if (
-      !Number.isInteger(props.segundos) ||
-      props.segundos < 0 ||
-      props.segundos > 59
-    ) {
-      throw new PausaInvalidaException(
-        'Los segundos de la pausa deben ser un entero entre 0 y 59.',
-      );
+    if (!Number.isInteger(props.segundos) || props.segundos < 0 || props.segundos > 59) {
+      throw new ValidacionDeNegocioException('Los segundos de la pausa deben ser un entero entre 0 y 59.');
     }
     return new Pausa(props);
   }
 
-  getMinutos(): number {
-    return this.minutos;
-  }
-
-  getSegundos(): number {
-    return this.segundos;
-  }
-
-  equals(otra: Pausa): boolean {
-    return (
-      this.minutos === otra.minutos && this.segundos === otra.segundos
-    );
-  }
+  getMinutos(): number { return this.props.minutos; }
+  getSegundos(): number { return this.props.segundos; }
 }

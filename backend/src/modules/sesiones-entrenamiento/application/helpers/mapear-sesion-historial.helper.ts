@@ -1,5 +1,5 @@
 import { SesionEntrenamiento } from '../../domain/entities/sesion-entrenamiento.entity';
-import { ItemHistorialSesionResponse } from '../responses/historial-sesiones-plan.response';
+import { EjercicioHistorialItemResponse, ItemHistorialSesionResponse } from '../responses/historial-sesiones-plan.response';
 import { formatearFechaHoraSesion } from './formatear-fecha-sesion.helper';
 
 /** Arma la vista de historial de una sesión finalizada (CA.6A.2, CA.6A.3). */
@@ -9,33 +9,33 @@ export function mapearSesionAHistorial(sesion: SesionEntrenamiento): ItemHistori
   const duracionMinutos = Math.max(1, Math.round(Math.max(0, fin.getTime() - inicio.getTime()) / 60000));
   const cardioCompletado = sesion.isBloqueCardioCompletado();
 
-  const ejercicios = sesion.getEjercicios().map((ejercicio) => {
-    const series = ejercicio.getSeries();
-    const ultimaSerie = series.length > 0 ? series[series.length - 1] : null;
-
-    return {
-      id: ejercicio.id,
-      ejercicioId: ejercicio.getEjercicioId(),
-      nombre: ejercicio.getNombre(),
-      tipo: ejercicio.getTipo(),
-      orden: ejercicio.getOrden(),
-      completado: ejercicio.estaCompletado(),
-      peso: ultimaSerie ? ultimaSerie.getPeso().formateado() : '-',
-      repeticiones: ultimaSerie ? String(ultimaSerie.getRepeticionesValor()) : '-',
-      series: series.map((serie) => ({
-        numeroSerie: serie.getNumeroSerie(),
-        peso: serie.getPesoValor(),
-        repeticiones: serie.getRepeticionesValor(),
-      })),
-    };
-  });
+const ejercicios: EjercicioHistorialItemResponse[] = sesion.getEjercicios().map((ejercicio) => {
+  const series = ejercicio.getSeries();
+  const ultimaSerie = series.length > 0 ? series[series.length - 1] : null;
 
   return {
-    id: sesion.getId(),
-    planId: sesion.getPlanId(),
-    rutinaId: sesion.getRutinaId(),
+    id: ejercicio.id != null ? String(ejercicio.id) : '',
+    ejercicioId: String(ejercicio.getEjercicioId()),
+    nombre: ejercicio.getNombre(),
+    tipo: ejercicio.getTipo(),
+    orden: ejercicio.getOrden(),
+    completado: ejercicio.estaCompletado(),
+    peso: ultimaSerie ? String(ultimaSerie.getPesoValor()) : '-',                  // number → string
+    repeticiones: ultimaSerie ? String(ultimaSerie.getRepeticionesValor()) : '-',  // number → string
+    series: series.map((serie) => ({
+      numeroSerie: serie.getNumeroSerie(),
+      peso: serie.getPesoValor(),              
+      repeticiones: serie.getRepeticionesValor(), 
+    })),
+  };
+});
+
+  return {
+    id: String(sesion.getId()),
+    planId: String(sesion.getPlanId()),
+    rutinaId: String(sesion.getRutinaId()),
     rutinaNumero: sesion.getRutinaNumero(),
-    rutinaNombre: `Rutina ${sesion.getRutinaNumero()}`,
+    rutinaNombre: `Rutina ${String(sesion.getRutinaNumero())}`,
     semana: sesion.getSemana(),
     fechaInicio: inicio.toISOString(),
     fechaFin: fin.toISOString(),

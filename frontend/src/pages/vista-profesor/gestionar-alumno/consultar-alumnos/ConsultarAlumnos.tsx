@@ -3,6 +3,13 @@ import { alumnoApi } from './services/alumnoApi';
 import type { AlumnoListado } from '../components-comunes/types';
 import { TablaAlumnos } from './components/TablaAlumnos';
 
+//Componentes genericos
+import { Input } from '../../../../components/Input/Input';
+import { Select } from '../../../../components/Select/Select';
+import { Button } from '../../../../components/Button/Button';
+import { LoadingSpinner } from '../../../../components/LoadingSpinner/LoadingSpinner';
+import { ErrorMessage } from '../../../../components/ErrorMessage/ErrorMessage';
+
 export const ConsultarAlumnos = () => {
   const [alumnos, setAlumnos] = useState<AlumnoListado[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -54,46 +61,38 @@ export const ConsultarAlumnos = () => {
         </div>
 
         {/* Formulario de Búsqueda */}
-        <form onSubmit={handleBuscar} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '1px solid #333', paddingBottom: '1.5rem' }}>
-          <input 
-            type="text" 
-            placeholder="Buscar por nombre, apellido o DNI..."
-            value={termino}
-            onChange={(e) => setTermino(e.target.value)}
-            style={{
-              backgroundColor: '#121212', color: '#FFFFFF', border: '1px solid #444',
-              padding: '10px 16px', borderRadius: '8px', outline: 'none', flex: 1, maxWidth: '400px'
-            }}
-          />
-          <select 
-            value={filtroEstado}
-            onChange={(e) => setFiltroEstado(e.target.value)}
-            style={{
-              backgroundColor: '#121212', color: '#FFFFFF', border: '1px solid #444',
-              padding: '10px 16px', borderRadius: '8px', outline: 'none'
-            }}
-          >
-            <option value="">Todos los estados</option>
-            <option value="ACTIVO">Solo Activos</option>
-            <option value="INACTIVO">Solo Inactivos</option>
-          </select>
-          <button 
-            type="submit"
-            style={{
-              backgroundColor: '#00FF00', color: '#000', border: 'none',
-              padding: '10px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold'
-            }}
-          >
+        <form onSubmit={handleBuscar} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '1px solid #333', paddingBottom: '1.5rem', alignItems: 'center' }}>
+          
+          <div style={{ flex: 1, maxWidth: '400px' }}>
+            <Input 
+              placeholder="Buscar por nombre, apellido o DNI..."
+              value={termino}
+              onChange={(e) => setTermino(e.target.value)} label={''}            />
+          </div>
+
+          <div style={{ width: '200px' }}>
+            <Select 
+              value={filtroEstado}
+              onChange={(e) => setFiltroEstado(e.target.value)} label={''} opciones={[]}            >
+              <option value="">Todos los estados</option>
+              <option value="ACTIVO">Solo Activos</option>
+              <option value="INACTIVO">Solo Inactivos</option>
+            </Select>
+          </div>
+
+          <Button type="submit" variante="primario">
             Buscar
-          </button>
+          </Button>
         </form>
 
         {/* Tabla */}
         {cargando ? (
-          <p style={{ color: '#00FF00', textAlign: 'center', margin: '2rem 0' }}>Cargando alumnos...</p>
+          <LoadingSpinner />
+        ) : alumnos.length === 0 ? (
+          <ErrorMessage titulo="No se encontraron alumnos." />
         ) : (
           <TablaAlumnos alumnos={alumnos} />
-        )}
+        ) }
       </div>
     </div>
   );
