@@ -1,6 +1,5 @@
 import { Entity } from '../../../../shared/domain/entity.base';
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
-import { SeriesRepeticiones } from '../value-objects/series-repeticiones.vo';
 
 export interface ItemRutinaProps {
   id: number | null;
@@ -8,7 +7,8 @@ export interface ItemRutinaProps {
   tipo: TipoEjercicio;
   pesoInicial: number | null;
   observacion: string | null;
-  seriesRepeticiones: SeriesRepeticiones | null;
+  series: number | null;
+  repeticiones: number | null;
   orden: number;
 }
 
@@ -20,7 +20,8 @@ export class ItemRutina extends Entity<number | null> {
     tipo: TipoEjercicio; 
     pesoInicial?: number | null; 
     observacion?: string | null; 
-    seriesRepeticiones?: SeriesRepeticiones | null; 
+    series?: number | null;
+    repeticiones?: number | null; 
     orden: number; 
   }): ItemRutina {
     return new ItemRutina({
@@ -29,18 +30,23 @@ export class ItemRutina extends Entity<number | null> {
       tipo: params.tipo,
       pesoInicial: params.pesoInicial ?? null,
       observacion: params.observacion ?? null,
-      seriesRepeticiones: params.seriesRepeticiones ?? null,
+      series: params.series ?? null,
+      repeticiones: params.repeticiones ?? null,
       orden: params.orden,
     });
   }
 
-  static reconstituir(props: ItemRutinaProps): ItemRutina { return new ItemRutina(props); }
+  static reconstituir(props: ItemRutinaProps): ItemRutina { 
+    return new ItemRutina({ ...props }); 
+  }
 
   getId(): number | null { return this.props.id; }
   getEjercicioId(): number { return this.props.ejercicioId; }
   getTipo(): TipoEjercicio { return this.props.tipo; }
   getPesoInicial(): number | null { return this.props.pesoInicial; }
   getObservacion(): string | null { return this.props.observacion; }
-  getSeriesRepeticiones(): SeriesRepeticiones | null { return this.props.seriesRepeticiones; } // 👈 AGREGADO
+  getSeries(): number | null { return this.props.series; }
+  getRepeticiones(): number | null { return this.props.repeticiones; }
   getOrden(): number { return this.props.orden; }
+  
 }

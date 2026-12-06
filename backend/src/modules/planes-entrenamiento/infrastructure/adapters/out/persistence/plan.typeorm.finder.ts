@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PlanEntrenamientoFinder } from '../../../../application/finders/plan-entrenamiento.finder';
-import { ItemRutinaResponse, PlanResponse, RutinaResponse } from '../../../../application/responses/plan-entrenamiento.response';
+import { ItemRutinaResponse, PlanResponse, ProgresionSemanalResponse, RutinaResponse } from '../../../../application/responses/plan-entrenamiento.response';
 import { PlanEntrenamientoOrmEntity } from './orm-entities/plan-entrenamiento.orm-entity';
+import { ProgresionSemanal } from 'src/modules/planes-entrenamiento/domain/value-objects/progresion-semanal.vo';
 
 @Injectable()
 export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
@@ -37,8 +38,7 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
     return count > 0;
   }
 
-   private mapearResponse(orm: PlanEntrenamientoOrmEntity): PlanResponse {
-    // Mapeo simple: solo lo que está en la tabla de planes.
+    private mapearResponse(orm: PlanEntrenamientoOrmEntity): PlanResponse {
     return new PlanResponse(
       orm.id,
       orm.alumnoId,
@@ -46,21 +46,36 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
       orm.numeroPlan,
       orm.fechaInicio.toISOString(),
       orm.fechaFin.toISOString(),  
-      1, 
+      1, // semanaActual (en el Finder no tenemos el reloj, pero el caso de uso real lo calcula)
+      { minutos: orm.microPausaMinutos, segundos: orm.microPausaSegundos },
+      { minutos: orm.macroPausaMinutos, segundos: orm.macroPausaSegundos },
       orm.estado,
+      // RUTINAS
       (orm.rutinas || []).map(r => new RutinaResponse(
         r.id,
         r.numero,
         (r.items || []).map(i => new ItemRutinaResponse(
           i.id,
           i.ejercicioId,
-          'Ejercicio', // El Finder no consulta el nombre
+          'Ejercicio', // El Finder no consulta el nombre real
           i.tipo,
-          i.series ?? 3,
-          i.repeticiones ?? 10,
-          null // El Finder no consulta el peso anterior
+          i.pesoInicial ?? null,
+          null, // El Finder no consulta el peso anterior
+          i.observacion ?? null
         ))
-      ))
+      )),
+      // PROGRESIÓN SEMANAL 
+      ProgresionSemanal.obtener().map((p) => 
+        new ProgresionSemanalResponse(
+          p.semana,
+          p.seriesRepeticiones.getSeries(),
+          p.seriesRepeticiones.getRepeticiones(),
+          p.rir
+        )
+      ),
+      orm.calentamiento ?? '',
+      orm.estiramiento ?? '',
+      orm.cardio ?? ''  
     );
   }
 }

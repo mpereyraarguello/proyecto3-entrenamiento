@@ -35,13 +35,11 @@ export class PlanesController {
           tipo: i.tipo,
           pesoInicial: i.pesoInicialRecomendado ?? null,
           observacion: i.observacion ?? null,
-          series: i.series ?? null,
-          repeticiones: i.repeticiones ?? null,
         }))
       })),
-      dto.calentamientoIds, 
-      dto.estiramientoIds,  
-      dto.cardioIds        
+      dto.calentamiento, 
+      dto.estiramiento,  
+      dto.cardio        
     );
 
     return this.crearUseCase.execute(command);

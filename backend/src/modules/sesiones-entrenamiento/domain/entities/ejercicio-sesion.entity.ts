@@ -11,6 +11,7 @@ export interface EjercicioSesionProps {
   seriesPlanificadas: number;
   pesoAnterior: number | null;
   series: SerieEjercicio[];
+  repeticionesPlanificadas: number;
   completado: boolean;
 }
 
@@ -42,4 +43,5 @@ export class EjercicioSesion extends Entity<number | null> {
   getTipo(): TipoEjercicio { return this.props.tipo; }
   getOrden(): number { return this.props.orden; }
   getPesoAnterior(): number | null { return this.props.pesoAnterior; }
+  getRepeticionesPlanificadas(): number { return this.props.repeticionesPlanificadas; }
 }

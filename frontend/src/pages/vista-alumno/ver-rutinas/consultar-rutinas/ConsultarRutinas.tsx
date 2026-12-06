@@ -10,7 +10,7 @@ import SinPlanActivo from "./components/SinPlanActivo";
 import "./ConsultarRutinas.css";
 import { usePlanes } from "../../../../context/PlanContext";
 
-const ALUMNO_ID = 1; // temporal, después sale de la sesión
+const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
 const IconoRutinas = () => (
   <svg

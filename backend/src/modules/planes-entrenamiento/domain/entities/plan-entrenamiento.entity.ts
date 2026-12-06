@@ -19,6 +19,9 @@ export interface PlanEntrenamientoProps {
   macroPausa: Pausa;
   rutinas: Rutina[];
   estado: EstadoPlan;
+  calentamiento: string;  
+  estiramiento: string;    
+  cardio: string;  
 }
 
 export class PlanEntrenamiento extends AggregateRoot<number | null> {
@@ -60,4 +63,7 @@ export class PlanEntrenamiento extends AggregateRoot<number | null> {
       this.props.estado = EstadoPlan.INACTIVO;
     }
   }
+  getCalentamiento(): string { return this.props.calentamiento; }
+  getEstiramiento(): string { return this.props.estiramiento; }
+  getCardio(): string { return this.props.cardio; }
 }

@@ -22,8 +22,8 @@ export class CrearPlanEntrenamientoCommand {
     public readonly microPausa: { minutos: number; segundos: number },
     public readonly macroPausa: { minutos: number; segundos: number },
     public readonly rutinas: CrearRutinaCommand[],
-    public readonly calentamientoIds: number[],
-    public readonly estiramientoIds: number[],
-    public readonly cardioIds: number[],  
+    public readonly calentamiento: string,
+    public readonly estiramiento: string,
+    public readonly cardio: string,
   ) {}
 }
