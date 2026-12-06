@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { usePlanes } from "../../../../context/PlanContext";
 import { IconoPesa } from "../../../../components/Icons";
+import { Button } from "../../../../components/Button/Button";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
 import MensajeEstado from "../components-comunes/MensajeEstado";
@@ -47,6 +48,9 @@ export default function DetalleRutina() {
 
   const volver = () => navigate(`/planes/${id}/rutinas`);
 
+  const iniciarEntrenamiento = () =>
+    navigate(`/planes/${id}/rutinas/${rutinaId}/sesion`);
+
   if (cargando)
     return <MensajeEstado tipo="cargando" mensaje="Cargando rutina..." />;
   if (error)
@@ -90,6 +94,18 @@ export default function DetalleRutina() {
         <SeccionEjercicios titulo="Fuerza" ejercicios={fuerza} />
         <SeccionCardio cardio={CARDIO} />
         <SeccionEstiramiento descripcion={ESTIRAMIENTO} />
+
+        <div className="detalle-rutina__acciones">
+          <Button
+            variante="primario"
+            onClick={iniciarEntrenamiento}
+            icono={<IconoPesa size={20} />}
+            className="detalle-rutina__boton-iniciar"
+          >
+            Iniciar entrenamiento
+          </Button>
+        </div>
+
       </div>
     </main>
   );
