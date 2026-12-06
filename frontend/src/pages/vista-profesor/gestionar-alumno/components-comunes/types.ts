@@ -24,3 +24,16 @@ export interface AlumnoResumen {
   activo: boolean;
   objetivos: ObjetivoAlumno[];
 }
+
+export type EstadoRegistro = 'ACTIVO' | 'INACTIVO';
+
+// Fila del listado de "Consultar alumnos". Ajustalo a lo que devuelve alumnoApi.
+export interface AlumnoListado {
+  id: string | number;
+  nombre: string;
+  apellido: string;
+  dni?: string;
+  correo: string;
+  telefono?: string;
+  estado: EstadoRegistro;
+}
