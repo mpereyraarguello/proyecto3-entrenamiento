@@ -1,6 +1,5 @@
 import { Entity } from '../../../../shared/domain/entity.base';
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
-import { SeriesRepeticiones } from '../value-objects/series-repeticiones.vo';
 
 export interface ItemRutinaProps {
   id: number | null;
@@ -21,8 +20,8 @@ export class ItemRutina extends Entity<number | null> {
     tipo: TipoEjercicio; 
     pesoInicial?: number | null; 
     observacion?: string | null; 
-    series: number | null;
-    repeticiones: number | null; 
+    series?: number | null;
+    repeticiones?: number | null; 
     orden: number; 
   }): ItemRutina {
     return new ItemRutina({
@@ -37,7 +36,9 @@ export class ItemRutina extends Entity<number | null> {
     });
   }
 
-  static reconstituir(props: ItemRutinaProps): ItemRutina { return new ItemRutina(props); }
+  static reconstituir(props: ItemRutinaProps): ItemRutina { 
+    return new ItemRutina({ ...props }); 
+  }
 
   getId(): number | null { return this.props.id; }
   getEjercicioId(): number { return this.props.ejercicioId; }
@@ -47,4 +48,5 @@ export class ItemRutina extends Entity<number | null> {
   getSeries(): number | null { return this.props.series; }
   getRepeticiones(): number | null { return this.props.repeticiones; }
   getOrden(): number { return this.props.orden; }
+  
 }

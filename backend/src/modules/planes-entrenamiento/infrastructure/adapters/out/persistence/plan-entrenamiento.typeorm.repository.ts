@@ -17,7 +17,7 @@ export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
     const orms = await this.ormRepo.find({
       where: { 
         estado: 'ACTIVO',
-        fechaFin: LessThan(fechaActual) // 👈 Importar LessThan de typeorm
+        fechaFin: LessThan(fechaActual) // Importar LessThan de typeorm
       },
       relations: { rutinas: { items: true } } 
     });

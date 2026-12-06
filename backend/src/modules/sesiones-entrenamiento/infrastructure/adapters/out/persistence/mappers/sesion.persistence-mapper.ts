@@ -29,14 +29,19 @@ export class SesionPersistenceMapper {
         tipo: e.tipo as TipoEjercicio,
         orden: e.orden,
         seriesPlanificadas: e.seriesPlanificadas,
+        repeticionesPlanificadas: e.repeticionesPlanificadas, // 👈 AGREGADO
         pesoAnterior: e.pesoAnterior,
         completado: e.completado,
-        series: e.series.map(s => SerieEjercicio.crear({ numeroSerie: s.numeroSerie, peso: s.peso, repeticiones: s.repeticiones })),
+        series: e.series.map(s => SerieEjercicio.crear({ 
+          numeroSerie: s.numeroSerie, 
+          peso: s.peso, 
+          repeticiones: s.repeticiones 
+        })),
       })),
     });
   }
 
-    static toOrm(domain: SesionEntrenamiento): SesionOrmEntity {
+  static toOrm(domain: SesionEntrenamiento): SesionOrmEntity {
     const orm = new SesionOrmEntity();
     if (domain.getId() !== null) orm.id = domain.getId()!;
     
@@ -60,14 +65,15 @@ export class SesionPersistenceMapper {
       ejOrm.tipo = ej.getTipo();
       ejOrm.orden = ej.getOrden();
       ejOrm.seriesPlanificadas = ej.getSeriesPlanificadas();
+      ejOrm.repeticionesPlanificadas = ej.getRepeticionesPlanificadas(); // 👈 AGREGADO
       ejOrm.pesoAnterior = ej.getPesoAnterior();
       ejOrm.completado = ej.estaCompletado();
       ejOrm.sesion = orm;
 
-      ejOrm.series = ej.getSeries().map((s, idx) => {
+      ejOrm.series = ej.getSeries().map((s) => {
         const sOrm = new SerieEjercicioOrmEntity();
         sOrm.numeroSerie = s.getNumeroSerie();
-        sOrm.peso = s.getPesoValor();
+        sOrm.peso = s.getPeso().getValor();
         sOrm.repeticiones = s.getRepeticiones().getValor();
         sOrm.ejercicio = ejOrm;
         return sOrm;

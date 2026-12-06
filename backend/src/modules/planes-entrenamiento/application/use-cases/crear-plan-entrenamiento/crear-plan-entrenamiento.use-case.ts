@@ -39,16 +39,17 @@ export class CrearPlanEntrenamientoUseCase {
       numeroPlan,
       microPausa: Pausa.crear(command.microPausa),
       macroPausa: Pausa.crear(command.macroPausa),
-      rutinas: command.rutinas.map(r => ({
+      rutinas: command.rutinas.map(r => ({ 
         items: r.items.map(i => ({
           ejercicioId: i.ejercicioId,
           tipo: i.tipo,
           pesoInicial: i.pesoInicial,
           observacion: i.observacion,
-          series: i.series,          
-          repeticiones: i.repeticiones,
         }))
-      }))
+      })),
+      calentamiento: command.calentamiento,
+      estiramiento: command.estiramiento,
+      cardio: command.cardio,
     });
 
     // 4. Guardar el plan en el repositorio

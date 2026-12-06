@@ -13,7 +13,7 @@ import SeccionCardio from "./components/SeccionCardio";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
 import "./DetalleRutina.css";
 
-const ALUMNO_ID = 1; // temporal, después sale de la sesión
+const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
 // ⚠️ Temporal: el backend todavía no manda esto
 const CALENTAMIENTO = `MOV. TÓRAX CUADRUP. 2X10

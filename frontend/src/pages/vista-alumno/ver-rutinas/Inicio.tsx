@@ -14,7 +14,7 @@ interface InicioProps {
 const formatearFecha = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("es-AR", { timeZone: "UTC" }) : "-";
 
-const ALUMNO_ID = 1; // temporal, después sale de la sesión
+const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
 export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
   const navigate = useNavigate();

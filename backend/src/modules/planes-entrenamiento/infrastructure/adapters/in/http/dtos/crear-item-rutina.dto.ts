@@ -1,4 +1,3 @@
-import { Type } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -6,19 +5,8 @@ import {
   IsOptional,
   IsString,
   Min,
-  ValidateNested,
 } from 'class-validator';
 import { TipoEjercicio } from '../../../../../../../shared/domain/enums/tipo-ejercicio.enum';
-
-export class SeriesRepeticionesDto {
-  @IsInt({ message: 'Las series deben ser un número entero.' })
-  @Min(1, { message: 'Las series deben ser al menos 1.' })
-  series!: number;
-
-  @IsInt({ message: 'Las repeticiones deben ser un número entero.' })
-  @Min(1, { message: 'Las repeticiones deben ser al menos 1.' })
-  repeticiones!: number;
-}
 
 export class CrearItemRutinaDto {
   @IsInt({ message: 'El ejercicioId debe ser un número entero.' })
@@ -37,13 +25,5 @@ export class CrearItemRutinaDto {
   @IsString({ message: 'La observación debe ser texto.' })
   observacion?: string | null;
 
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  series?: number | null;
-
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  repeticiones?: number | null;
+  // 👇 SE ELIMINARON SERIES, REPETICIONES Y SeriesRepeticionesDto
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { CrearAlumnoUseCase } from '../../../../application/use-cases/crear-alumno/crear-alumno.use-case';
 import { CrearAlumnoCommand } from '../../../../application/use-cases/crear-alumno/crear-alumno.command';
 import { ModificarAlumnoUseCase } from '../../../../application/use-cases/modificar-alumno/modificar-alumno.use-case';
@@ -11,9 +11,11 @@ import { ALUMNO_FINDER, type AlumnoFinder } from '../../../../application/finder
 import { CrearAlumnoDto } from './dtos/crear-alumno.dto';
 import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
+import { BuscarAlumnosQuery } from 'src/modules/alumnos/application/use-cases/buscar-alumnos/buscar-alumnos.query';
 
 @Controller('alumnos')
 export class AlumnosController {
+  buscarAlumnosUseCase: any;
   constructor(
     private readonly crearUseCase: CrearAlumnoUseCase,
     private readonly modificarUseCase: ModificarAlumnoUseCase,
@@ -35,6 +37,11 @@ export class AlumnosController {
   @Get()
   async findAll(): Promise<AlumnoResponse[]> {
     return this.alumnoFinder.listarTodos(); // Usamos el Finder directo para listar
+  }
+
+  @Get('buscar')
+  async search(@Query('termino') termino: string): Promise<AlumnoResponse[]> {
+    return this.buscarAlumnosUseCase.execute(new BuscarAlumnosQuery(termino));
   }
 
   @Get(':id')

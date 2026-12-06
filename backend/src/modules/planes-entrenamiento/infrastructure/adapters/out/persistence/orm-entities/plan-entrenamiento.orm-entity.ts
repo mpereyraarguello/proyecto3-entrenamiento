@@ -41,4 +41,13 @@ export class PlanEntrenamientoOrmEntity {
 
   @OneToMany(() => RutinaOrmEntity, (r) => r.plan, { cascade: true })
   rutinas!: RutinaOrmEntity[];
+
+  @Column('varchar', { length: 255, nullable: true })
+  calentamiento!: string | null;
+
+  @Column('varchar', { length: 255, nullable: true })
+  estiramiento!: string | null;
+
+  @Column('varchar', { length: 255, nullable: true })
+  cardio!: string | null;
 }

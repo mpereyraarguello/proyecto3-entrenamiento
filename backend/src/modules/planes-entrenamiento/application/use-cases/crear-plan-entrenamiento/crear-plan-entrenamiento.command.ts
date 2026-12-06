@@ -6,8 +6,6 @@ export class CrearItemRutinaCommand {
     public readonly tipo: TipoEjercicio,
     public readonly pesoInicial: number | null,
     public readonly observacion: string | null,
-    public readonly series: number | null,
-    public readonly repeticiones: number | null,
   ) {}
 }
 
@@ -24,8 +22,8 @@ export class CrearPlanEntrenamientoCommand {
     public readonly microPausa: { minutos: number; segundos: number },
     public readonly macroPausa: { minutos: number; segundos: number },
     public readonly rutinas: CrearRutinaCommand[],
-    public readonly calentamientoIds: number[],
-    public readonly estiramientoIds: number[],
-    public readonly cardioIds: number[],  
+    public readonly calentamiento: string,
+    public readonly estiramiento: string,
+    public readonly cardio: string,
   ) {}
 }

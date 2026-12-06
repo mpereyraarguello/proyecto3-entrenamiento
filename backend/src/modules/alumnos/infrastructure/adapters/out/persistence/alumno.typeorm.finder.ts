@@ -38,4 +38,14 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
       (orm.objetivos || []) as ObjetivoAlumno[],
     );
   }
+
+  async buscarPorNombre(termino: string): Promise<AlumnoResponse[]> {
+    const orms = await this.ormRepo.createQueryBuilder('alumno')
+      .where('LOWER(alumno.nombre) LIKE LOWER(:termino)', { termino: `%${termino}%` })
+      .orWhere('LOWER(alumno.apellido) LIKE LOWER(:termino)', { termino: `%${termino}%` })
+      .andWhere('alumno.activo = :activo', { activo: true })
+      .getMany();
+
+    return orms.map(orm => this.mapearResponse(orm));
+  }
 }
