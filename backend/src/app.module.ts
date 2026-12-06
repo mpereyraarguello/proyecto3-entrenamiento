@@ -8,17 +8,23 @@ import { SesionesEntrenamientoModule } from './modules/sesiones-entrenamiento/in
 import { typeOrmConfig } from './shared/infrastructure/database/typeorm.config';
 import { PlanesEntrenamientoModule } from './modules/planes-entrenamiento/infrastructure/planes-entrenamiento.module';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
+import { EjercicioOrmEntity } from './modules/ejercicios/infrastructure/adapters/out/persistence/orm-entities/ejercicio.orm-entity';
+import { AlumnoOrmEntity } from './modules/alumnos/infrastructure/adapters/out/persistence/orm-entities/alumno.orm-entity';
+import { SeedService } from './shared/infrastructure/database/seed.service';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     ConfigModule.forRoot({isGlobal:true}),
     TypeOrmModule.forRoot(typeOrmConfig()),
     EjercicioModule,
     AlumnosModule,
     SesionesEntrenamientoModule,
     PlanesEntrenamientoModule,
+    TypeOrmModule.forFeature([AlumnoOrmEntity, EjercicioOrmEntity]), 
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, SeedService],
 })
 export class AppModule {}

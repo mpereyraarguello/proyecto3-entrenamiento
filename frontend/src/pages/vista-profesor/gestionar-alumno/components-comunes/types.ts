@@ -1,48 +1,39 @@
-// ── Tipos compartidos entre módulos de gestionar-alumno ──────────────────────
+import type { ObjetivoAlumno } from '../../../../types/alumno';
 
-export type ObjetivoAlumno =
-  | 'Pérdida de peso'
-  | 'Ganancia muscular'
-  | 'Resistencia cardiovascular'
-  | 'Flexibilidad y movilidad'
-  | 'Rehabilitación'
-  | 'Mantenimiento físico'
-  | 'Rendimiento deportivo'
-  | 'Tonificación'
+export {
+  ObjetivoAlumno,
+  OBJETIVOS_ALUMNO,
+  OBJETIVO_A_BACKEND,
+  BACKEND_A_OBJETIVO,
+  ALUMNO_MOCK,
+  ALUMNOS_MOCK_INICIALES,
+} from '../../../../types/alumno';
 
-export const OBJETIVOS_ALUMNO: ObjetivoAlumno[] = [
-  'Pérdida de peso',
-  'Ganancia muscular',
-  'Resistencia cardiovascular',
-  'Flexibilidad y movilidad',
-  'Rehabilitación',
-  'Mantenimiento físico',
-  'Rendimiento deportivo',
-  'Tonificación',
-]
+export type {
+  Alumno,
+  AlumnoFormValues,
+  ErroresFormularioAlumno,
+} from '../../../../types/alumno';
 
-export interface Alumno {
-  id: string
-  nombre: string
-  apellido: string
-  dni: string
-  telefono: string
-  correo: string
-  contrasenia: string
-  objetivos: ObjetivoAlumno[]
-  creadoEn: string
+// Espejo de AlumnoResponse del backend (lo usa la pantalla de crear plan)
+export interface AlumnoResumen {
+  id: number;
+  nombre: string;
+  apellido: string;
+  correo: string;
+  activo: boolean;
+  objetivos: ObjetivoAlumno[];
 }
 
-// Datos mockeados de un alumno ya cargado (usado en modificar-alumno)
-export const ALUMNO_MOCK: Alumno = {
-  id: '1001',
-  nombre: 'Lucas',
-  apellido: 'Fernández',
-  dni: '38742156',
-  telefono: '+54 9 11 5678-1234',
-  correo: 'lucas.fernandez@gmail.com',
-  contrasenia: 'lucas2024',
-  objetivos: ['Ganancia muscular', 'Rendimiento deportivo'],
-  creadoEn: '2024-03-15T10:30:00.000Z',
-}
+export type EstadoRegistro = 'ACTIVO' | 'INACTIVO';
 
+// Fila del listado de "Consultar alumnos". Ajustalo a lo que devuelve alumnoApi.
+export interface AlumnoListado {
+  id: string | number;
+  nombre: string;
+  apellido: string;
+  dni?: string;
+  correo: string;
+  telefono?: string;
+  estado: EstadoRegistro;
+}

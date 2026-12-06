@@ -1,9 +1,9 @@
 // ListaRutinas.tsx
-import type { RutinaResumen } from "../../types/rutinas.types";
+import type { Rutina } from "../../../../../types/plan";
 import CardRutina from "./CardRutina";
 
 interface ListaRutinasProps {
-  rutinas: RutinaResumen[];
+  rutinas: Rutina[];
   onSeleccionarRutina: (id: number) => void;
 }
 

@@ -1,10 +1,10 @@
-// SeccionEjercicios.tsx
-import type { Ejercicio } from "../../types/rutinas.types";
+
+import type { ItemRutina } from "../../../../../types/plan";
 import EjercicioItem from "./EjercicioItem";
 
 interface SeccionEjerciciosProps {
   titulo: string;
-  ejercicios: Ejercicio[];
+  ejercicios: ItemRutina[];
 }
 
 export default function SeccionEjercicios({
@@ -26,4 +26,3 @@ export default function SeccionEjercicios({
     </section>
   );
 }
-

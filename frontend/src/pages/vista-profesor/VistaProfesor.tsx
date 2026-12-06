@@ -14,7 +14,9 @@ import { CrearAlumnoPage } from './gestionar-alumno/crear-alumno/CrearAlumnoPage
 import { ModificarAlumnoPage } from './gestionar-alumno/modificar-alumno/ModificarAlumnoPage'
 import { CheckIcon, DumbbellIcon, PlusIcon, SearchIcon, EditIcon } from '../../components/Icons'
 import { UserPlusIcon, UserEditIcon } from './gestionar-alumno/components-comunes/Icons'
+import { ConsultarPlanEntrenamiento } from './gestionar-plan-entrenamiento/consultar-plan-entrenamiento/ConsultarPlanEntrenamiento'
 import { ConsultarEjercicio } from './gestionar-ejercicio/consultar-ejercicio/components/ExerciseConsult'
+import { ConsultarAlumnos } from './gestionar-alumno/consultar-alumnos/ConsultarAlumnos'
 
 type TabId =
   | 'dashboard'
@@ -22,8 +24,10 @@ type TabId =
   | 'registro'
   | 'edicion'
   | 'crear-plan'
+  | 'consultar-plan'
   | 'crear-alumno'
   | 'modificar-alumno'
+  | 'consultar-alumnos'
 
 const INITIAL_FORM_VALUES: ExerciseFormValues = {
   nombre: '',
@@ -145,11 +149,30 @@ export default function VistaProfesor() {
             <button type="button" className={`nav-tab-btn ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')}>
               Dashboard
             </button>
+
+            <button
+              type="button"
+              className={`nav-tab-btn ${activeTab === 'consultar-plan' ? 'active' : ''}`}
+              onClick={() => setActiveTab('consultar-plan')}
+            >
+              <SearchIcon size={18} /> {}
+              Consultar Planes
+            </button>
             <button type="button" className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`} onClick={() => setActiveTab('consulta')}>
               <SearchIcon size={18} /> Consultar Ejercicios
             </button>
             <button type="button" className={`nav-tab-btn ${activeTab === 'registro' ? 'active' : ''}`} onClick={() => { setEditingExercise(null); handleResetRegisterForm(); setActiveTab('registro') }}>
               <PlusIcon size={18} /> Registrar Ejercicio
+            </button>
+
+            <button
+              type="button"
+              className={`nav-tab-btn ${activeTab === 'consultar-alumnos' ? 'active' : ''}`}
+              onClick={() => setActiveTab('consultar-alumnos')}
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              <UserPlusIcon size={18} /> {/* Usá un icono acorde */}
+              Consultar Alumnos
             </button>
             <button type="button" className={`nav-tab-btn ${activeTab === 'crear-alumno' ? 'active' : ''}`} onClick={() => setActiveTab('crear-alumno')}>
               <UserPlusIcon size={18} /> Registrar Alumno
@@ -178,6 +201,7 @@ export default function VistaProfesor() {
       
       {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
 
+      {activeTab === 'consultar-plan' && <ConsultarPlanEntrenamiento />}
       {/* 2. CONSULTA DE EJERCICIOS (Acá SÍ mostramos carga y error) */}
       {activeTab === 'consulta' && (
         <>
@@ -250,6 +274,7 @@ export default function VistaProfesor() {
       {activeTab === 'crear-alumno' && <CrearAlumnoPage />}
       {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
 
+      {activeTab === 'consultar-alumnos' && <ConsultarAlumnos />}
       {/* TOAST (Siempre visible) */}
       {toastMessage && (
         <div className="toast-notification">

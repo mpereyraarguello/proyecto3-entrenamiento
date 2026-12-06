@@ -10,11 +10,9 @@ export class PlanConsultaAdapter implements PlanConsultaPort {
   ) {}
 
   async obtenerPlanActivo(alumnoId: number): Promise<PlanParaSesion | null> {
-    // Llamamos al Use Case de Planes
     const response = await this.obtenerPlanActivoUseCase.execute(new ObtenerPlanActivoQuery(alumnoId));
     if (!response) return null;
 
-    // Traducimos la Response de Planes al vocabulario de Sesiones
     return {
       id: response.id,
       alumnoId: response.alumnoId,
@@ -27,10 +25,16 @@ export class PlanConsultaAdapter implements PlanConsultaPort {
           ejercicioId: i.ejercicioId,
           nombreEjercicio: i.nombreEjercicio,
           tipo: i.tipo,
-          series: i.series,
-          repeticiones: i.repeticiones,
           pesoAnterior: i.pesoAnterior,
+          observacion: i.observacion ?? null,
+          
         })),
+      })),
+      progresion: response.progresionSemanal.map(p => ({
+        semana: p.semana,
+        series: p.series,
+        repeticiones: p.repeticiones,
+        rir: p.rir,
       })),
     };
   }

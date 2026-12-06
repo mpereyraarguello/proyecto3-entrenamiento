@@ -109,28 +109,10 @@
   gap: 10px;
 }
 
-.historial__badges-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .historial__badge-plan {
   background: rgba(0, 255, 0, 0.12);
   color: var(--color-primary, #00ff00);
   border: 1px solid var(--color-primary, #00ff00);
-  font-family: var(--font-coolvetica, "Coolvetica", sans-serif);
-  font-size: 0.8rem;
-  padding: 3px 10px;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
-}
-
-.historial__badge-rutina {
-  background: rgba(110, 139, 126, 0.18);
-  color: #c7ded3;
-  border: 1px solid rgba(110, 139, 126, 0.35);
   font-family: var(--font-coolvetica, "Coolvetica", sans-serif);
   font-size: 0.8rem;
   padding: 3px 10px;
@@ -365,62 +347,6 @@
   border: 1px solid rgba(255, 82, 82, 0.25);
 }
 
-/* ── Estado Vacío ── */
-.historial__vacio {
-  background: var(--bg-surface, #1e1e1e);
-  border: 1px solid var(--color-border, rgba(110, 139, 126, 0.25));
-  border-radius: 16px;
-  padding: 36px 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.historial__vacio svg {
-  width: 42px;
-  height: 42px;
-  color: var(--color-subtext, #6e8b7e);
-}
-
-.historial__vacio-titulo {
-  font-family: var(--font-coolvetica, "Coolvetica", sans-serif);
-  color: var(--color-text, #ffffff);
-  font-size: 1.4rem;
-  margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-
-.historial__vacio-texto {
-  font-family: var(--font-body, system-ui, sans-serif);
-  color: var(--color-subtext, #6e8b7e);
-  font-size: 0.9rem;
-  margin: 0;
-  max-width: 340px;
-  line-height: 1.4;
-}
-
-.historial__boton-iniciar {
-  background: var(--color-primary, #00ff00);
-  color: var(--bg-main, #121212);
-  border: none;
-  border-radius: 10px;
-  padding: 12px 24px;
-  font-family: var(--font-coolvetica, "Coolvetica", sans-serif);
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: filter 0.15s ease;
-}
-
-.historial__boton-iniciar:hover {
-  filter: brightness(1.1);
-}
-
 /* ── Responsive Celular ── */
 @media (max-width: 480px) {
   .historial {
@@ -451,24 +377,3 @@
   }
 }
 
-/* Selector de plan */
-.historial__selector-plan {
-  color: var(--color-subtext, #6e8b7e);
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-body, system-ui, sans-serif);
-  font-size: 0.85rem;
-  gap: 6px;
-  width: 100%;
-}
-
-.historial__selector-plan select {
-  background: #1a1a1a;
-  border: 1px solid var(--color-border, rgba(110, 139, 126, 0.3));
-  border-radius: 8px;
-  color: var(--color-text, #ffffff);
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 10px 12px;
-  width: 100%;
-}

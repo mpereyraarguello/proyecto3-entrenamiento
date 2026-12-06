@@ -13,7 +13,9 @@ import { ExerciseForm } from "./pages/vista-profesor/gestionar-ejercicio/compone
 import { ConsultarEjercicio } from "./pages/vista-profesor/gestionar-ejercicio/consultar-ejercicio/components/ExerciseConsult"
 import { ExerciseEdit } from "./pages/vista-profesor/gestionar-ejercicio/editar-ejercicio/components/ExerciseEdit"
 import { CrearPlanEntrenamientoPage } from "./pages/vista-profesor/gestionar-plan-entrenamiento/crear-plan-entrenamiento/CrearPlanEntrenamientoPage"
+import { ConsultarPlanEntrenamiento } from './pages/vista-profesor/gestionar-plan-entrenamiento/consultar-plan-entrenamiento/ConsultarPlanEntrenamiento'
 import type {  Exercise, GrupoMuscular, TipoEjercicio } from "./types/exercise"
+import { ConsultarAlumnos } from "./pages/vista-profesor/gestionar-alumno/consultar-alumnos/ConsultarAlumnos"
 
 type TabId =
   | 'dashboard'
@@ -21,8 +23,10 @@ type TabId =
   | 'registro'
   | 'edicion'
   | 'crear-plan'
+  | 'consultar-plan'
   | 'crear-alumno'
   | 'modificar-alumno'
+  | 'consultar-alumnos'
 
 
 const INITIAL_FORM_VALUES: ExerciseFormValues = {
@@ -141,8 +145,13 @@ export default function VistaProfesor() {
               Dashboard
             </button>
 
-            <button type="button" className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`} onClick={() => setActiveTab('consulta')}>
-              <SearchIcon size={18} /> Consultar Ejercicios
+            <button
+              type="button"
+              className={`nav-tab-btn ${activeTab === 'consulta' ? 'active' : ''}`}
+              onClick={() => setActiveTab('consulta')}
+            >
+              <SearchIcon size={18} />
+              Consultar Ejercicios
             </button>
 
             <button 
@@ -183,7 +192,7 @@ export default function VistaProfesor() {
       )}
       
       {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
-
+      {activeTab === 'consultar-plan' && <ConsultarPlanEntrenamiento />}
       {activeTab === 'consulta' && (
         <ConsultarEjercicio
           exercises={exercises}
@@ -241,6 +250,7 @@ export default function VistaProfesor() {
 
       {activeTab === 'crear-alumno' && <CrearAlumnoPage />}
       {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
+      {activeTab === 'consultar-alumnos' && <ConsultarAlumnos />}
 
       {toastMessage && (
         <div className="toast-notification">

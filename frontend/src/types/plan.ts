@@ -27,8 +27,8 @@ export interface Plan {
   numeroPlan: number;
   semanaActual: number;
   estado: string; // verificá qué valores devuelve el backend antes de usar EstadoPlan
- //charlarlo con lauti porque en back tengo getPeriodo() para las fechas
-  //fechaInicio: string;
-  //fechaFin: string;
+
+    fechaInicio: string;
+    fechaFin: string;
   rutinas: Rutina[];
 }

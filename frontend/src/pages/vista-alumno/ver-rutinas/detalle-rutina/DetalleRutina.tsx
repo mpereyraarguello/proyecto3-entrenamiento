@@ -1,201 +1,112 @@
-
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { usePlanes } from "../../../../context/PlanContext";
+import { IconoPesa } from "../../../../components/Icons";
+import { Button } from "../../../../components/Button/Button";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
 import MensajeEstado from "../components-comunes/MensajeEstado";
-
-import type { RutinaDetalle } from "../types/rutinas.types";
 import PausasRecomendadas from "./components/PausasRecomendadas";
 import ProgresionSemanal from "./components/ProgresionSemanal";
 import SeccionCalentamiento from "./components/SeccionCalentamiento";
-import SeccionCardio from "./components/SeccionCardio";
 import SeccionEjercicios from "./components/SeccionEjercicios";
+import SeccionCardio from "./components/SeccionCardio";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
-import { obtenerDetalleRutina } from "./services/detalleRutinaApi";
 import "./DetalleRutina.css";
-import  { Badge } from "../../../../components/Badge/Badge";
-import  { Button } from "../../../../components/Button/Button";
 
-const IconoRutina = () => (
-  <svg
-    className="detalle-rutina__icono-pantalla"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 4v16" />
-    <path d="M18 4v16" />
-    <path d="M2 7v10" />
-    <path d="M22 7v10" />
-    <path d="M6 12h12" />
-  </svg>
-);
+const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
-const IconoPlay = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    stroke="none"
-    aria-hidden="true"
-  >
-    <polygon points="5 3 19 12 5 21 5 3" />
-  </svg>
-);
-
-const IconoPeso = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 6v12" />
-    <path d="M18 6v12" />
-    <path d="M3 8v8" />
-    <path d="M21 8v8" />
-    <path d="M6 12h12" />
-  </svg>
-);
+// ⚠️ Temporal: el backend todavía no manda esto
+const CALENTAMIENTO = `MOV. TÓRAX CUADRUP. 2X10
+ROTAC. INT. EXT. CAD. 2X10
+DORSIFLEX TOB. 3X10
+PUENTE FRONTAL BAJO 15’’`;
+const CARDIO = "10' caminata";
+const ESTIRAMIENTO =
+  "Elongación de los grupos musculares durante 10'' cada uno desde abajo hacia arriba.";
+const PAUSAS = { microPausa: "1' 30''", macroPausa: "3'" };
+const PROGRESION = [
+  { semana: 1, series: 3, repeticiones: 12, rir: 3 },
+  { semana: 2, series: 3, repeticiones: 10, rir: 3 },
+  { semana: 3, series: 4, repeticiones: 8, rir: 3 },
+  { semana: 4, series: 3, repeticiones: 9, rir: 2 },
+];
 
 export default function DetalleRutina() {
   const navigate = useNavigate();
-  const { id: planId, idRutina } = useParams<{
-    id: string;
-    idRutina: string;
-  }>();
-
-  const [rutina, setRutina] = useState<RutinaDetalle | null>(null);
-  const [cargando, setCargando] = useState<boolean>(true);
-  const [error, setError] = useState<boolean>(false);
+  const { id, rutinaId } = useParams<{ id: string; rutinaId: string }>();
+  const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
   useEffect(() => {
-    if (!idRutina) {
-      setError(true);
-      setCargando(false);
-      return;
-    }
+    if (!planActivo) cargarPlanActivo(ALUMNO_ID);
+  }, []);
 
-    setCargando(true);
-    setError(false);
+  const rutina =
+    planActivo && String(planActivo.id) === id
+      ? planActivo.rutinas.find((r) => r.id === Number(rutinaId))
+      : undefined;
 
-    obtenerDetalleRutina(idRutina)
-      .then((data) => {
-        if (data) {
-          setRutina(data);
-        } else {
-          setError(true);
-        }
-      })
-      .catch(() => {
-        setError(true);
-      })
-      .finally(() => {
-        setCargando(false);
-      });
-  }, [idRutina]);
+  const volver = () => navigate(`/planes/${id}/rutinas`);
 
-  const volverALista = () => {
-    navigate(`/planes/${planId || 1}/rutinas`);
-  };
+  const iniciarEntrenamiento = () =>
+    navigate(`/planes/${id}/rutinas/${rutinaId}/sesion`);
 
-  const iniciarSesion = () => {
-    navigate(`/planes/${planId || 1}/rutinas/${idRutina}/sesion`);
-  };
+  if (cargando)
+    return <MensajeEstado tipo="cargando" mensaje="Cargando rutina..." />;
+  if (error)
+    return (
+      <MensajeEstado
+        tipo="error"
+        mensaje="No se pudo cargar la rutina."
+        onAccion={() => cargarPlanActivo(ALUMNO_ID)}
+        textoAccion="Reintentar"
+      />
+    );
+  if (!rutina)
+    return (
+      <MensajeEstado
+        tipo="error"
+        mensaje="Rutina no encontrada."
+        onAccion={volver}
+        textoAccion="Volver"
+      />
+    );
+
+  const core = rutina.items.filter((i) => i.tipo === "CORE");
+  const fuerza = rutina.items.filter((i) => i.tipo === "FUERZA");
 
   return (
     <main className="detalle-rutina">
       <div className="detalle-rutina__container">
-        <BotonVolver
-          onClick={volverALista}
-          ariaLabel="Volver al listado de rutinas"
+        <BotonVolver onClick={volver} />
+
+        <EncabezadoPantalla
+          titulo={`RUTINA N° ${rutina.numero}`}
+          subtitulo="Previsualizá los ejercicios, observaciones del profesor, pausas y progresiones semanales antes de iniciar tu sesión de entrenamiento."
+          icono={<IconoPesa size={28} />}
+          badge={`${rutina.items.length} EJERCICIOS EN TOTAL`}
         />
 
-        {rutina && (
-          <EncabezadoPantalla
-            titulo={`RUTINA N° ${rutina.numero}`}
-            subtitulo="Previsualizá los ejercicios, observaciones del profesor, pausas y progresiones semanales antes de iniciar tu sesión de entrenamiento."
-            icono={<IconoRutina />}
-            badge={`${rutina.cantidadEjercicios} ejercicios en total`}
-          />
-        )}
+        <PausasRecomendadas pausas={PAUSAS} />
+        <ProgresionSemanal progresiones={PROGRESION} />
+        <SeccionCalentamiento indicaciones={CALENTAMIENTO} />
+        <SeccionEjercicios titulo="Core" ejercicios={core} />
+        <SeccionEjercicios titulo="Fuerza" ejercicios={fuerza} />
+        <SeccionCardio cardio={CARDIO} />
+        <SeccionEstiramiento descripcion={ESTIRAMIENTO} />
 
-        {cargando && (
-          <MensajeEstado
-            tipo="cargando"
-            mensaje="Cargando previsualización de la rutina..."
-          />
-        )}
+        <div className="detalle-rutina__acciones">
+          <Button
+            variante="primario"
+            onClick={iniciarEntrenamiento}
+            icono={<IconoPesa size={20} />}
+            className="detalle-rutina__boton-iniciar"
+          >
+            Iniciar entrenamiento
+          </Button>
+        </div>
 
-        {error && !cargando && (
-          <MensajeEstado
-            tipo="error"
-            mensaje="No se pudo cargar la información de la rutina seleccionada."
-            onAccion={volverALista}
-            textoAccion="Volver"
-          />
-        )}
-
-        {!cargando && !error && rutina && (
-          <div className="detalle-rutina__contenido">
-            <PausasRecomendadas pausas={rutina.pausas} />
-
-            <ProgresionSemanal progresiones={rutina.progresionSemanal} />
-
-            <SeccionCalentamiento indicaciones={rutina.calentamiento} />
-
-            <SeccionCore titulo="Core" ejercicios={rutina.core} />
-
-            <section className="detalle-rutina__fuerza">
-              <SeccionFuerza
-                titulo="Fuerza"
-                ejercicios={rutina.fuerza}
-              />
-
-            </section>
-
-            <SeccionCardio cardio={rutina.cardio} />
-
-            <SeccionEstiramiento
-              descripcion={rutina.estiramiento.descripcion}
-            />
-
-            <div className="detalle-rutina__acciones">
-              <Button
-                variante="primario"
-                type="button"
-                onClick={iniciarSesion}
-                icono={<IconoPlay />}
-              >
-                Iniciar
-              </Button>
-
-              <Button
-                variante="cancelar"
-                type="button"
-                onClick={volverALista}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );
 }
-
-// Subsecciones semánticas reutilizando SeccionEjercicios para legibilidad
-const SeccionCore = SeccionEjercicios;
-const SeccionFuerza = SeccionEjercicios;

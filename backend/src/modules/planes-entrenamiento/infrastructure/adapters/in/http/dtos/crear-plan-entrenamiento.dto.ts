@@ -51,15 +51,12 @@ export class CrearPlanEntrenamientoDto {
   @Type(() => CrearRutinaDto)
   rutinas!: CrearRutinaDto[];
 
-  @IsArray()
-  @IsInt({ each: true, message: 'Los IDs de calentamiento deben ser números.' })
-  calentamientoIds!: number[];
+  @IsString({ message: 'El calentamiento debe ser texto.' })
+  calentamiento!: string;
 
-  @IsArray()
-  @IsInt({ each: true, message: 'Los IDs de estiramiento deben ser números.' })
-  estiramientoIds!: number[];
+  @IsString({ message: 'El estiramiento debe ser texto.' })
+  estiramiento!: string;
 
-  @IsArray()
-  @IsInt({ each: true, message: 'Los IDs de cardio deben ser números.' })
-  cardioIds!: number[];
+  @IsString({ message: 'El cardio debe ser texto.' })
+  cardio!: string;
 }
