@@ -1,3 +1,3 @@
 export class EliminarEjercicioCommand {
-  constructor(public readonly id: number) {}
+  constructor(public readonly id: number, public readonly fechaFin: Date) {}
 }
