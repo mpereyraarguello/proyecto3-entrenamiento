@@ -8,6 +8,9 @@ import { FinalizarSesionUseCase } from 'src/modules/sesiones-entrenamiento/appli
 import { FinalizarSesionCommand } from 'src/modules/sesiones-entrenamiento/application/use-cases/finalizar-sesion/finalizar-sesion.command';
 import { ObtenerRecordsPesoUseCase } from 'src/modules/sesiones-entrenamiento/application/use-cases/obtener-records-peso/obtener-records-peso.use-case';
 import { ObtenerRecordsPesoQuery } from 'src/modules/sesiones-entrenamiento/application/use-cases/obtener-records-peso/obtener-records-peso.query';
+import { RegistrarAvanceSesionDto } from './dtos/registrar-avance-sesion.dto';
+import { RegistrarAvanceSesionCommand } from 'src/modules/sesiones-entrenamiento/application/use-cases/registrar-avance-sesion/registrar-avance-sesion.command';
+import { RegistrarAvanceSesionUseCase } from 'src/modules/sesiones-entrenamiento/application/use-cases/registrar-avance-sesion/registrar-avance-sesion.use-case';
 
 @Controller('sesiones-entrenamiento')
 export class SesionesController {
@@ -15,7 +18,8 @@ export class SesionesController {
     private readonly iniciarUseCase: IniciarSesionUseCase,
     private readonly consultarEnCursoUseCase: ConsultarSesionEnCursoUseCase,
     private readonly finalizarUseCase: FinalizarSesionUseCase,
-    private readonly obtenerRecordPesoUseCase: ObtenerRecordsPesoUseCase
+    private readonly obtenerRecordPesoUseCase: ObtenerRecordsPesoUseCase,
+    private readonly registrarAvanceSesionUseCase: RegistrarAvanceSesionUseCase,
   ) {}
 
   @Post()
@@ -40,5 +44,28 @@ export class SesionesController {
   async finalizar(@Param('id', ParseIntPipe) id: number) {
     const command = new FinalizarSesionCommand(id);
     return this.finalizarUseCase.execute(command);
+  }
+
+  @Patch(':id/avance')
+  async registrarAvance(@Param('id', ParseIntPipe) id: number, @Body() dto: RegistrarAvanceSesionDto,) {
+    // Mapeamos el DTO al Command para que TypeScript esté feliz
+    const command = new RegistrarAvanceSesionCommand(
+      id,
+      dto.registros.map(reg => ({
+        ejercicioId: reg.ejercicioId,
+        series: reg.series.map(s => ({
+          numeroSerie: s.numeroSerie,
+          peso: s.peso,
+          repeticiones: s.repeticiones,
+        })),
+      })),
+      dto.bloques ? {
+        calentamiento: dto.bloques.calentamiento,
+        cardio: dto.bloques.cardio,
+        estiramiento: dto.bloques.estiramiento,
+      } : undefined,
+    );
+
+    return this.registrarAvanceSesionUseCase.execute(command);
   }
 }

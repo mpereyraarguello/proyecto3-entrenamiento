@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Not } from 'typeorm';
 import { AlumnoFinder } from '../../../../application/finders/alumno.finder';
-import { AlumnoResponse } from '../../../../application/responses/alumno.response';
+import { AlumnoParaAuthResponse, AlumnoResponse } from '../../../../application/responses/alumno.response';
 import { AlumnoOrmEntity } from './orm-entities/alumno.orm-entity';
 import { ObjetivoAlumno } from '../../../../domain/enums/objetivo-alumno.enum';
 
@@ -18,10 +18,25 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
     return orm ? this.mapearResponse(orm) : null;
   }
 
-  async buscarPorCorreo(correo: string): Promise<AlumnoResponse | null> {
-    const orm = await this.ormRepo.findOne({ where: { correo, activo: true } });
-    return orm ? this.mapearResponse(orm) : null;
-  }
+  async buscarPorCorreo(correo: string): Promise<AlumnoParaAuthResponse | null> {
+    const orm = await this.ormRepo.findOne({ 
+      where: { correo: correo.toLowerCase().trim(), activo: true } 
+    });
+    
+    if (!orm) return null;
+
+    return {
+      id: orm.id,
+      nombre: orm.nombre,
+      apellido: orm.apellido,
+      dni: orm.dni,
+      telefono: orm.telefono,
+      correo: orm.correo,
+      objetivos: (orm.objetivos || []),
+      activo: orm.activo,
+      contrasenia: orm.contrasenia,
+    };
+}
 
   async listarTodos(): Promise<AlumnoResponse[]> {
     const orms = await this.ormRepo.find({ where: { activo: true } });
@@ -32,6 +47,7 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
     return new AlumnoResponse(
       orm.id,
       orm.nombre,
+      orm.dni,
       orm.apellido,
       orm.correo,
       orm.activo,

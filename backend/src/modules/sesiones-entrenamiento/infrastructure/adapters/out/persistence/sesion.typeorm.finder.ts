@@ -5,6 +5,7 @@ import { SesionFinder } from '../../../../application/finders/sesion.finder';
 import { RecordPesoResponse } from '../../../../application/responses/record-peso.response';
 import { SesionOrmEntity } from './orm-entities/sesion-entrenamiento.orm-entity';
 import { SesionResponse } from '../../../../application/responses/sesion-entrenamiento.response';
+import { HistorialPesoResponse } from 'src/modules/sesiones-entrenamiento/application/responses/sesion-historial-peso.response';
 
 @Injectable()
 export class SesionTypeOrmFinder implements SesionFinder {
@@ -104,5 +105,60 @@ export class SesionTypeOrmFinder implements SesionFinder {
         })),
       })),
     );
+  }
+
+   async obtenerHistorialPesos(alumnoId: number, planId?: number): Promise<HistorialPesoResponse[]> {
+    // 1. Armamos la query con QueryBuilder
+    const query = this.ormRepo.createQueryBuilder('sesion')
+      .innerJoin('sesion.ejercicios', 'ejercicio')
+      .innerJoin('ejercicio.series', 'serie')
+      .select('ejercicio.ejercicioId', 'ejercicioId')
+      .addSelect('MAX(serie.peso)', 'peso')
+      .addSelect('MAX(sesion.fechaFin)', 'fecha')
+      .addSelect('sesion.planId', 'planId')
+      .addSelect('sesion.rutinaId', 'rutinaId')
+      .where('sesion.alumnoId = :alumnoId', { alumnoId })
+      .andWhere('sesion.estado = :estado', { estado: 'FINALIZADA' });
+
+
+    // Si nos pasan un planId, filtramos por ese plan
+    if (planId) {
+      query.andWhere('sesion.planId = :planId', { planId });
+    }
+
+    // 2. Agrupamos para que el MAX() funcione
+    query.groupBy('ejercicio.ejercicioId')
+         .addGroupBy('sesion.planId')
+         .addGroupBy('sesion.rutinaId');
+
+    // 3. Ejecutamos y obtenemos los resultados crudos
+    const rawResults = await query.getRawMany();
+
+    return rawResults.map(raw => new HistorialPesoResponse(
+      Number(raw.ejercicioId),
+      Number(raw.peso),
+      new Date(raw.fecha),
+      Number(raw.planId),
+      Number(raw.rutinaId),
+    ));
+  }
+
+  async contarSesionesPorRutina(alumnoId: number, planId: number): Promise<Record<number, number>> {
+    const rawResults = await this.ormRepo.createQueryBuilder('sesion')
+      .select('sesion.rutinaId', 'rutinaId')
+      .addSelect('COUNT(*)', 'cantidad')
+      .where('sesion.alumnoId = :alumnoId', { alumnoId })
+      .andWhere('sesion.planId = :planId', { planId })
+      .andWhere('sesion.estado = :estado', { estado: 'FINALIZADA' })
+      .groupBy('sesion.rutinaId')
+      .getRawMany();
+
+    // 4. Convertimos los resultados a un objeto con la estructura deseada
+    const result: Record<number, number> = {};
+    rawResults.forEach((row: any) => {
+      result[Number(row.rutinaId)] = Number(row.cantidad);
+    });
+
+    return result;
   }
 }
