@@ -3,6 +3,7 @@ import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.en
 import { GrupoMuscular } from '../../../../shared/domain/enums/grupo-muscular.enum';
 import { EjercicioInvalidoException } from '../exceptions/ejercicio-invalido.exception';
 import { EjercicioCreadoEvent } from '../events/ejercicio-creado.event';
+import { EjercicioModificadoEvent } from '../events/ejercicio-modificado.event';
 
 export interface CrearEjercicioProps {
   nombre: string;
@@ -155,6 +156,13 @@ export class Ejercicio extends AggregateRoot<number | null> {
       new EjercicioCreadoEvent(this.id, this.nombre, fechaActual)
     );
   }
+
+    registrarModificacion(fechaActual: Date): void {
+      if (this.id === null) return; 
+      this.addDomainEvent(
+        new EjercicioModificadoEvent(this.id, this.nombre, fechaActual),
+      );
+    }
 
   get nombre(): string {
     return this._nombre;
