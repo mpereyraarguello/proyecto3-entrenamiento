@@ -2,6 +2,7 @@ import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
 import { GrupoMuscular } from '../../../../shared/domain/enums/grupo-muscular.enum';
 import { EjercicioInvalidoException } from '../exceptions/ejercicio-invalido.exception';
+import { EjercicioCreadoEvent } from '../events/ejercicio-creado.event';
 
 export interface CrearEjercicioProps {
   nombre: string;
@@ -146,6 +147,13 @@ export class Ejercicio extends AggregateRoot<number | null> {
       throw new EjercicioInvalidoException('El ejercicio ya se encuentra dado de baja.');
     }
     this._deletedAt = new Date();
+  }
+
+   registrarCreacion(fechaActual: Date): void {
+    if (this.id === null) return;
+    this.addDomainEvent(
+      new EjercicioCreadoEvent(this.id, this.nombre, fechaActual)
+    );
   }
 
   get nombre(): string {

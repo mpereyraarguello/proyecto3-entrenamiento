@@ -16,6 +16,8 @@ import { VerificadorEjercicioEnRutinaActivaAdapter } from './adapters/out/module
 import { PlanesEntrenamientoModule } from 'src/modules/planes-entrenamiento/infrastructure/planes-entrenamiento.module';
 import { ObtenerEjerciciosPorIdsUseCase } from '../application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
 import { VerificarEjercicioEnRutinaActivaUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/verificar-ejercicio-en-rutina-activa/verificar-ejercicio-en-rutina-activa.use-case';
+import { RelojSystemAdapter } from 'src/shared/infrastructure/adapters/reloj.system';
+import { RELOJ_PORT } from 'src/shared/application/ports/reloj.port';
 
 
 @Module({
@@ -36,6 +38,7 @@ import { VerificarEjercicioEnRutinaActivaUseCase } from 'src/modules/planes-entr
     ValidarEjercicioNoEnRutinaActivaValidator,
     EjercicioTypeOrmRepository,
     ObtenerEjerciciosPorIdsUseCase,
+     { provide: RELOJ_PORT, useClass: RelojSystemAdapter },
     {
       provide: EJERCICIO_REPOSITORY,
       useClass: EjercicioTypeOrmRepository,
