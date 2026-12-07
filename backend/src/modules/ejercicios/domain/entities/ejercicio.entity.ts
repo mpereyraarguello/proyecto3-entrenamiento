@@ -4,7 +4,8 @@ import { GrupoMuscular } from '../../../../shared/domain/enums/grupo-muscular.en
 import { EjercicioInvalidoException } from '../exceptions/ejercicio-invalido.exception';
 import { EjercicioCreadoEvent } from '../events/ejercicio-creado.event';
 import { EjercicioModificadoEvent } from '../events/ejercicio-modificado.event';
-import { EjercicioDadoDeBajaEvent } from '../events/ejercicio-dadodebaja.event';
+import { EjercicioDadoDeBajaEvent } from '../events/ejercicio-dadoDeBaja.event';
+
 
 export interface CrearEjercicioProps {
   nombre: string;
