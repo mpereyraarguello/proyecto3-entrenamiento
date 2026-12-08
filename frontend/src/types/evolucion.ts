@@ -19,10 +19,16 @@ export interface ResumenPlan {
   porcentajePorRutina: PorcentajeRutina[];
 }
 
+export interface GrupoPorcentaje {
+  grupo: string;
+  porcentaje: number;
+}
+
 export interface GruposTrabajados {
   porcentaje: number;
   trabajados: string[];
   contempladosEnPlan: string[];
+  distribucion: GrupoPorcentaje[];
 }
 
 // El backend no manda la unidad
