@@ -23,7 +23,7 @@ export class EliminarEjercicioUseCase {
 
     //Validar que no pertenezca a una rutina activa
     await this.validator.validar(command.id);
-    ejercicio.darDeBaja(command.fechaFin);
+    ejercicio.darDeBaja(this.reloj.ahora());
     const guardado = await this.repository.guardar(ejercicio);
     guardado.registrarBaja(this.reloj.ahora());
   }
