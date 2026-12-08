@@ -49,7 +49,7 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
       setExercises((prev) => [creado, ...prev]);
     } catch (err) {
       console.error(err);
-      throw new Error('Error al crear el ejercicio');
+      throw err;
     }
   };
 
@@ -59,7 +59,7 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
       setExercises((prev) => prev.map((ex) => (ex.id === id ? actualizado : ex)));
     } catch (err) {
       console.error(err);
-      throw new Error('Error al actualizar el ejercicio');
+      throw err;
     }
   };
 
@@ -69,7 +69,7 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
       setExercises((prev) => prev.filter((ex) => ex.id !== id));
     } catch (err) {
       console.error(err);
-      throw new Error('Error al eliminar el ejercicio');
+      throw err;
     }
   };
 

@@ -2,6 +2,10 @@ import { AggregateRoot } from '../../../../shared/domain/aggregate-root.base';
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
 import { GrupoMuscular } from '../../../../shared/domain/enums/grupo-muscular.enum';
 import { EjercicioInvalidoException } from '../exceptions/ejercicio-invalido.exception';
+import { EjercicioCreadoEvent } from '../events/ejercicio-creado.event';
+import { EjercicioModificadoEvent } from '../events/ejercicio-modificado.event';
+import { EjercicioDadoDeBajaEvent } from '../events/ejercicio-dadoDeBaja.event';
+
 
 export interface CrearEjercicioProps {
   nombre: string;
@@ -60,6 +64,7 @@ export class Ejercicio extends AggregateRoot<number | null> {
     this._imagenUrl = imagenUrl;
     this._createdAt = createdAt;
     this._updatedAt = updatedAt;
+    this._deletedAt = deletedAt;
   }
 
   public static crear(props: CrearEjercicioProps): Ejercicio {
@@ -108,19 +113,6 @@ export class Ejercicio extends AggregateRoot<number | null> {
   ): GrupoMuscular[] {
     const gruposLimpios = grupos ? grupos.filter((g) => g !== GrupoMuscular.SIN_GRUPO_MUSCULAR) : [];
 
-    if (
-      tipo === TipoEjercicio.CALENTAMIENTO ||
-      tipo === TipoEjercicio.CARDIO ||
-      tipo === TipoEjercicio.ESTIRAMIENTO
-    ) {
-      if (gruposLimpios.length > 0) {
-        throw new EjercicioInvalidoException(
-          `Los ejercicios de tipo "${tipo}" no deben tener grupos musculares asociados.`,
-        );
-      }
-      return [GrupoMuscular.SIN_GRUPO_MUSCULAR];
-    }
-
     if (tipo === TipoEjercicio.FUERZA || tipo === TipoEjercicio.CORE) {
       if (gruposLimpios.length === 0) {
         throw new EjercicioInvalidoException(
@@ -154,11 +146,37 @@ export class Ejercicio extends AggregateRoot<number | null> {
     this._updatedAt = new Date();
   }
 
-  public darDeBaja(): void {
+  public darDeBaja(fechaFin: Date): void {
     if (this._deletedAt) {
       throw new EjercicioInvalidoException('El ejercicio ya se encuentra dado de baja.');
     }
-    this._deletedAt = new Date();
+    this._deletedAt = fechaFin;
+  }
+
+   registrarCreacion(fechaActual: Date): void {
+    if (this.id === null) return;
+    this.addDomainEvent(
+      new EjercicioCreadoEvent(this.id, this.nombre, fechaActual)
+    );
+  }
+
+  registrarModificacion(fechaActual: Date): void {
+    if (this.id === null) return; 
+    this.addDomainEvent(
+      new EjercicioModificadoEvent(this.id, this.nombre, fechaActual),
+    );
+  }
+
+  registrarBaja(fechaActual: Date): void {
+    if (this.id === null || this._deletedAt == null) return;
+    this.addDomainEvent(
+      new EjercicioDadoDeBajaEvent(
+        this.id,
+        this.nombre,
+        this._deletedAt,   
+        fechaActual,
+      ),
+    );
   }
 
   get nombre(): string {

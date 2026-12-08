@@ -6,6 +6,7 @@ import { EjercicioResponse } from "../../responses/ejercicio.response";
 import { CrearEjercicioCommand } from "./crear-ejercicio.command";
 import { EjercicioValidator } from "../../validators/validar-nombre-ejercicio-unico.validator";
 import type { IEjercicioRepository } from "src/modules/ejercicios/domain/repositories/ejercicio.repository";
+import { RELOJ_PORT, type RelojPort } from "src/shared/application/ports/reloj.port";
 
 @Injectable()
 export class CrearEjercicioUseCase {
@@ -13,6 +14,8 @@ export class CrearEjercicioUseCase {
     @Inject(EJERCICIO_REPOSITORY)
     private readonly ejercicioRepository: IEjercicioRepository,
     private readonly validarNombreUnico: EjercicioValidator,
+    @Inject(RELOJ_PORT)
+      private readonly reloj: RelojPort,
   ) {}
 
   async execute(command: CrearEjercicioCommand): Promise<EjercicioResponse> {
@@ -31,7 +34,10 @@ export class CrearEjercicioUseCase {
     // 3. Persistir en la base de datos (obteniendo el id generado)
     const guardado = await this.ejercicioRepository.guardar(ejercicio);
 
-    // 4. Retornar DTO / Response desacoplada
-    return EjercicioMapper.toDto(guardado);
+    // Emite el evento desde dominio  
+    guardado.registrarCreacion(this.reloj.ahora());
+
+   
+    return EjercicioResponse.desdeDominio(guardado);
   }
 }

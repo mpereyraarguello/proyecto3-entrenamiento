@@ -10,11 +10,8 @@ export const GrupoMuscular = {
 export type GrupoMuscular = typeof GrupoMuscular[keyof typeof GrupoMuscular];
 
 export const TipoEjercicio = {
-  CALENTAMIENTO: 'CALENTAMIENTO',
   CORE: 'CORE',
   FUERZA: 'FUERZA',
-  CARDIO: 'CARDIO',
-  ESTIRAMIENTO: 'ESTIRAMIENTO',
 } as const;
 export type TipoEjercicio = typeof TipoEjercicio[keyof typeof TipoEjercicio];
 

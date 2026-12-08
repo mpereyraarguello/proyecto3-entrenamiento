@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ApiError } from './ApiError';
 
 const api = axios.create({
   baseURL: "http://localhost:3000", 
@@ -16,6 +17,34 @@ api.interceptors.request.use((config:any) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (!axios.isAxiosError(error)) return Promise.reject(error);
+
+    // Sin respuesta: backend caído o sin red
+    if (!error.response) {
+      return Promise.reject(
+        new ApiError(0, 'SinConexion', 'No se pudo conectar con el servidor.', false),
+      );
+    }
+
+    const { status, data } = error.response;
+
+    // ValidationPipe devuelve message como array
+    const mensaje = Array.isArray(data?.message)
+      ? data.message.join('. ')
+      : data?.message ?? 'Ocurrió un error inesperado.';
+
+    const tipo: string = data?.error ?? 'Error';
+
+    const esDominio = [400, 404, 409].includes(status) && !tipo.includes(' ');
+
+    return Promise.reject(new ApiError(status, tipo, mensaje, esDominio));
+  },
+);
+
 
 export const ApiService = {
   get: async (url: string, params?: any) => {
@@ -52,8 +81,7 @@ export const ApiService = {
     try {
       const { data } = await api.patch(url, body);
       return data;
-    } catch (error) {
-      console.error(`PATCH ${url} →`, error);
+    } catch (error:any) {
       throw error;
     }
   },

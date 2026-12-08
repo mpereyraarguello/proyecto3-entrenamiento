@@ -31,10 +31,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
   const getTypeIcon = (typeId: string) => {
     switch (typeId) {
       case 'FUERZA': return <DumbbellIcon size={16} />
-      case 'CARDIO': return <HeartPulseIcon size={16} />
-      case 'CALENTAMIENTO': return <FlameIcon size={16} />
       case 'CORE': return <ShieldZapIcon size={16} />
-      case 'ESTIRAMIENTO': return <ActivityIcon size={16} />
       default: return <DumbbellIcon size={16} />
     }
   }
