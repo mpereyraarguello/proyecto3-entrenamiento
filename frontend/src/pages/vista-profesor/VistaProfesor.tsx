@@ -49,7 +49,7 @@ export default function VistaProfesor() {
 
   const handleUpdateExercise = async (updatedExercise: Exercise) => {
     try {
-      await actualizarEjercicio(updatedExercise.id, updatedExercise)
+      await actualizarEjercicio(Number(updatedExercise.id), updatedExercise)
       showToast(`¡Ejercicio "${updatedExercise.nombre}" actualizado con éxito!`)
       setEditingExercise(null)
       setActiveTab('consulta')
@@ -69,11 +69,11 @@ export default function VistaProfesor() {
     setActiveTab('consulta')
   }
 
-  const handleDeleteExercise = async (id: string) => {
+  const handleDeleteExercise = async (id: number) => {
     try {
-      const toDelete = exercises.find((e) => e.id === id)
+      const toDelete = exercises.find((e) =>Number(e.id) === id)
       await eliminarEjercicio(id)
-      if (editingExercise?.id === id) {
+      if (Number(editingExercise?.id) === id) {
         setEditingExercise(null)
         setActiveTab('consulta')
       }
@@ -205,7 +205,6 @@ export default function VistaProfesor() {
             </div>
           ) : (
             <ConsultarEjercicio
-              exercises={exercises}
               onDeleteExercise={handleDeleteExercise}
               onSelectForEdit={handleStartEdit}
               onNavigateToRegister={handleNavigateToRegister}

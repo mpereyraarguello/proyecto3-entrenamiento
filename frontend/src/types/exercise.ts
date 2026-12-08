@@ -16,11 +16,11 @@ export const TipoEjercicio = {
 export type TipoEjercicio = typeof TipoEjercicio[keyof typeof TipoEjercicio];
 
 export interface Exercise {
-  id: string;
+  id: number;
   nombre: string;
   observacion: string;
   imagenUrl: string;
-  grupoMuscular: GrupoMuscular;
+  grupoMuscular: GrupoMuscular[];
   tipoEjercicio: TipoEjercicio;
   createdAt: string;
 }

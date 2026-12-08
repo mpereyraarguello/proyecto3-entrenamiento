@@ -1,19 +1,25 @@
 import React from 'react'
 import { 
-  DumbbellIcon, ShieldZapIcon,
-} from '../../../../components/Icons';
-import{ GrupoMuscular} from '../../../../types/exercise';
-import { TipoEjercicio } from '../../../../types/exercise';
+  DumbbellIcon, ShieldZapIcon 
+} from '../../../../components/Icons'
+import { GrupoMuscular, TipoEjercicio } from '../../../../types/exercise'
 
 interface ExerciseSelectorsProps {
   tipoEjercicio: TipoEjercicio
   onChangeTipo: (tipo: TipoEjercicio) => void
-  grupoMuscular: GrupoMuscular
-  onChangeGrupo: (grupo: GrupoMuscular) => void
+  grupoMuscular: GrupoMuscular[]                  // ← Ahora es un array
+  onToggleGrupo: (grupo: GrupoMuscular) => void   // ← Ahora es toggle
+  errorTipoEjercicio?: string
+  errorGrupoMuscular?: string
 }
 
 export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
-  tipoEjercicio, onChangeTipo, grupoMuscular, onChangeGrupo
+  tipoEjercicio, 
+  onChangeTipo, 
+  grupoMuscular, 
+  onToggleGrupo,
+  errorTipoEjercicio,
+  errorGrupoMuscular
 }) => {
   
   const getTypeIcon = (typeId: TipoEjercicio) => {
@@ -26,6 +32,7 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
 
   return (
     <>
+      {/* TIPO DE EJERCICIO (Se mantiene igual, selección única) */}
       <div className="form-group">
         <label className="field-label">
           <span>Tipo de Ejercicio *</span>
@@ -47,27 +54,46 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
             )
           })}
         </div>
+        {errorTipoEjercicio && <span className="campo__error" style={{ color: 'var(--color-rojo-bordo)', fontSize: '0.8rem' }}>{errorTipoEjercicio}</span>}
       </div>
 
+      {/* GRUPO MUSCULAR (Ahora es múltiple con checkbox) */}
       <div className="form-group">
         <label className="field-label">
           <span>Grupo Muscular *</span>
         </label>
         <div className="muscle-grid">
           {Object.values(GrupoMuscular).map((grupo) => {
-            const isActive = grupoMuscular === grupo
+            const isActive = grupoMuscular.includes(grupo)
             return (
-              <button
+              <label
                 key={grupo}
-                type="button"
                 className={`muscle-chip ${isActive ? 'active' : ''}`}
-                onClick={() => onChangeGrupo(grupo)}
+                style={{ cursor: 'pointer' }}
               >
+                {/* Input oculto que hace la magia del checkbox */}
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={() => onToggleGrupo(grupo)}
+                  style={{ display: 'none' }}
+                />
+                
+                {/* Cuadradito del checkbox dibujado a mano */}
+                <span className="muscle-checkbox-box">
+                  {isActive && (
+                    <svg viewBox="0 0 12 10" width="10" height="10" fill="none">
+                      <path d="M1 5L4.5 8.5L11 1.5" stroke="#000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  )}
+                </span>
+                
                 <span>{grupo}</span>
-              </button>
+              </label>
             )
           })}
         </div>
+        {errorGrupoMuscular && <span className="campo__error" style={{ color: 'var(--color-rojo-bordo)', fontSize: '0.8rem' }}>{errorGrupoMuscular}</span>}
       </div>
     </>
   )

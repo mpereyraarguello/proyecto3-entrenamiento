@@ -6,7 +6,7 @@ import { TrashIcon } from '../../../../../components/Icons'
 
 interface ExerciseDeleteActionProps {
   exercise: Exercise
-  onConfirmDelete: (id: string) => void
+  onConfirmDelete: (id: number) => void
   // Permite adaptar el botón visualmente según dónde se use
   variant?: 'icon' | 'text' | 'outline'
   className?: string

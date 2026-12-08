@@ -1,9 +1,10 @@
+import { ApiService } from '../api/ApiService';
 import { createCrudService } from '../api/createCrudService';
 import type { Exercise } from '../types/exercise';
 import { TipoEjercicio, GrupoMuscular } from '../types/exercise'; 
 
 interface ExerciseDTO {
-  id: string;
+  id: number;
   nombre: string;
   observacion: string;
   imagenUrl: string | null;
@@ -11,16 +12,20 @@ interface ExerciseDTO {
   gruposMusculares: GrupoMuscular[];
 }
 
+export interface FiltrosBusqueda {
+  nombre?: string
+  grupoMuscular?: string
+  tipoEjercicio?: string
+}
+
 const crud = createCrudService<ExerciseDTO>('ejercicios');
 
 const mapToDomain = (dto: ExerciseDTO): Exercise => ({
   id: dto.id,
   nombre: dto.nombre,
-  observacion: dto.observacion || '',
-  imagenUrl: dto.imagenUrl || '',
-  grupoMuscular: dto.gruposMusculares && dto.gruposMusculares.length > 0 
-    ? dto.gruposMusculares[0] 
-    : GrupoMuscular.SIN_GRUPO_MUSCULAR,
+  observacion: dto.observacion ?? '',
+  imagenUrl: dto.imagenUrl ?? '',
+  grupoMuscular: dto.gruposMusculares ?? [],
   tipoEjercicio: dto.tipoEjercicio,
   createdAt: new Date().toISOString(),
 });
@@ -37,13 +42,13 @@ export const ExerciseService = {
       observacion: nuevo.observacion,
       imagenUrl: nuevo.imagenUrl, 
       tipoEjercicio: nuevo.tipoEjercicio,
-      gruposMusculares: [nuevo.grupoMuscular], // Lo enviamos como array de 1 elemento
+      gruposMusculares: nuevo.grupoMuscular, 
     };
     const response = await crud.crear(payloadBackend);
     return mapToDomain(response);
   },
 
-  actualizar: async (id: string, exercise: Partial<Exercise>): Promise<Exercise> => {
+  actualizar: async (id: number, exercise: Partial<Exercise>): Promise<Exercise> => {
     const payloadBackend: Record<string, unknown> = {}
       if (exercise.nombre        !== undefined) payloadBackend.nombre        = exercise.nombre
       if (exercise.observacion   !== undefined) payloadBackend.observacion   = exercise.observacion
@@ -54,7 +59,19 @@ export const ExerciseService = {
       return mapToDomain(response)
     },
 
-  eliminar: async (id: string): Promise<void> => {
+  eliminar: async (id: number): Promise<void> => {
     return crud.eliminar(id); 
   },
+
+  buscar: async (filtros: FiltrosBusqueda): Promise<Exercise[]> => {
+    const params = new URLSearchParams()
+    if (filtros.nombre?.trim()) params.set('nombre', filtros.nombre.trim())
+    if (filtros.grupoMuscular) params.set('grupoMuscular', filtros.grupoMuscular)
+    if (filtros.tipoEjercicio) params.set('tipoEjercicio', filtros.tipoEjercicio)
+
+    const qs = params.toString()
+    const data = await ApiService.get(`/ejercicios${qs ? `?${qs}` : ''}`)
+    return data.map(mapToDomain)
+  },
+
 };

@@ -1,17 +1,17 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Exercise } from '../types/exercise';
-import { ExerciseService } from '../services/exerciseService';
+import { ExerciseService, type FiltrosBusqueda } from '../services/exerciseService';
 
-// Definimos el "contrato" 
 interface ExerciseContextType {
   exercises: Exercise[];
   cargando: boolean;
   error: string | null;
   recargar: () => Promise<void>;
-  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<void>;
-  actualizarEjercicio: (id: string, actualizado: Exercise) => Promise<void>;
-  eliminarEjercicio: (id: string) => Promise<void>;
+  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<Exercise>;
+  actualizarEjercicio: (id: number, actualizado: Exercise) => Promise<Exercise>;
+  eliminarEjercicio: (id: number) => Promise<void>;
+  buscarEjercicios: (filtros: FiltrosBusqueda) => Promise<Exercise[]>;
 }
 
 
@@ -21,6 +21,7 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const buscarEjercicios = (filtros: FiltrosBusqueda) => ExerciseService.buscar(filtros);
 
   // Función para traer todos los ejercicios del backend
   const cargarEjercicios = async () => {
@@ -53,20 +54,20 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const actualizarEjercicio = async (id: string, actualizado: Exercise) => {
+  const actualizarEjercicio = async (id: number, actualizado: Exercise) => {
     try {
-      await ExerciseService.actualizar(id, actualizado); // (Agregaremos este método al service luego)
-      setExercises((prev) => prev.map((ex) => (ex.id === id ? actualizado : ex)));
+      const guardado = await ExerciseService.actualizar(id, actualizado);
+      setExercises((prev) => prev.map((ex) => (ex.id === id ? guardado : ex)));
     } catch (err) {
       console.error(err);
       throw err;
     }
   };
 
-  const eliminarEjercicio = async (id: string) => {
+  const eliminarEjercicio = async (id: number) => {
     try {
       await ExerciseService.eliminar(id);
-      setExercises((prev) => prev.filter((ex) => ex.id !== id));
+      setExercises((prev) => prev.filter((ex) => Number(ex.id) !== id));
     } catch (err) {
       console.error(err);
       throw err;

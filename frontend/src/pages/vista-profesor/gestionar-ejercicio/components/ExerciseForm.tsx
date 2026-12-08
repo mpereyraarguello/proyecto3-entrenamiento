@@ -1,5 +1,5 @@
 import React from 'react'
-import type { Exercise} from '../../../../types/exercise'
+import type { Exercise, GrupoMuscular} from '../../../../types/exercise'
 import { Input } from '../../../../components/Input/Input'
 import { Textarea } from '../../../../components/TextArea/TextArea'
 import { Button } from '../../../../components/Button/Button'
@@ -12,19 +12,25 @@ export type ExerciseFormValues = Omit<Exercise, 'id' | 'createdAt'>
 interface ExerciseFormProps {
   currentValues: ExerciseFormValues
   onFormChange: (field: keyof ExerciseFormValues, value: string) => void
+  onToggleGrupoMuscular?: (grupo: GrupoMuscular) => void
   onSubmit: () => void
   onCancel: () => void
   isEditing?: boolean
-  errorNombre?: string // Pasamos el error desde el padre para validar
+  errorNombre?: string 
+  errorTipoEjercicio?: string
+  errorGrupoMuscular?: string
 }
 
 export const ExerciseForm: React.FC<ExerciseFormProps> = ({
   currentValues,
   onFormChange,
+  onToggleGrupoMuscular,
   onSubmit,
   onCancel,
   isEditing = false,
   errorNombre,
+  errorTipoEjercicio,
+  errorGrupoMuscular,
 }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -63,7 +69,9 @@ export const ExerciseForm: React.FC<ExerciseFormProps> = ({
         tipoEjercicio={currentValues.tipoEjercicio}
         onChangeTipo={(tipo) => onFormChange('tipoEjercicio', tipo)}
         grupoMuscular={currentValues.grupoMuscular}
-        onChangeGrupo={(grupo) => onFormChange('grupoMuscular', grupo)}
+        onToggleGrupo={(grupo) => onToggleGrupoMuscular?.(grupo)}  
+        errorTipoEjercicio={errorTipoEjercicio}
+        errorGrupoMuscular={errorGrupoMuscular}
       />
 
       {/* Imagen */}

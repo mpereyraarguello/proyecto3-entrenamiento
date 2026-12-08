@@ -6,7 +6,7 @@ interface ExerciseCardPreviewProps {
   nombre: string
   observacion: string
   imagenUrl: string
-  grupoMuscular: GrupoMuscular
+  grupoMuscular: GrupoMuscular[]
   tipoEjercicio: TipoEjercicio
 }
 
@@ -82,7 +82,11 @@ export const ExerciseCardPreview: React.FC<ExerciseCardPreviewProps> = ({
         </div>
         <div className="meta-row">
           <span className="meta-label">Grupo Muscular</span>
-          <span className="meta-value">{grupoMuscular}</span>
+          <span className="meta-value" style={{ textAlign: 'right', wordBreak: 'break-word' }}>
+            {grupoMuscular.length > 0 
+              ? grupoMuscular.join(', ') 
+              : 'Sin asignar'}
+          </span>
         </div>
 
         {observacion.trim() ? (
