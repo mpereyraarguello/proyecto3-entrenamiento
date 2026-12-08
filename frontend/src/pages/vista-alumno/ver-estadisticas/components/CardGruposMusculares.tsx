@@ -1,77 +1,41 @@
-// CardGruposMusculares.tsx
-import type { GrupoMuscularPorcentaje } from "../types/estadisticas.types";
 
-interface CardGruposMuscularesProps {
-  grupos: GrupoMuscularPorcentaje[];
+import CardEstadistica from "./CardEstadistica";
+import BarraProgreso from "./BarraProgreso";
+import ListaGrupos from "./ListaGrupos";
+import type { GruposTrabajados } from "../../../../types/evolucion";
+
+interface Props {
+  grupos: GruposTrabajados;
 }
 
 const IconoMusculo = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 4v16" />
-    <path d="M18 4v16" />
-    <path d="M2 7v10" />
-    <path d="M22 7v10" />
-    <path d="M6 12h12" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 4v16" /><path d="M18 4v16" /><path d="M2 7v10" /><path d="M22 7v10" /><path d="M6 12h12" />
   </svg>
 );
 
-export default function CardGruposMusculares({
-  grupos,
-}: CardGruposMuscularesProps) {
+export default function CardGruposMusculares({ grupos }: Props) {
+  // Solo se cuentan los grupos que el plan contempla (igual que el % del backend)
+  const trabajados = grupos.contempladosEnPlan.filter((g:any) => grupos.trabajados.includes(g));
+  const pendientes = grupos.contempladosEnPlan.filter((g:any) => !grupos.trabajados.includes(g));
+
   return (
-    <article className="estadisticas__card">
-      <div className="estadisticas__card-header">
-        <div className="estadisticas__card-icono">
-          <IconoMusculo />
+    <CardEstadistica
+      icono={<IconoMusculo />}
+      titulo="GRUPOS MUSCULARES TRABAJADOS"
+      subtitulo="Cobertura de los grupos musculares que contempla tu plan"
+    >
+      <div className="estadisticas__grupo-item">
+        <div className="estadisticas__grupo-info">
+          <span className="estadisticas__grupo-nombre">Cobertura del plan</span>
+          <span className="estadisticas__grupo-porcentaje">{Math.round(grupos.porcentaje)}%</span>
         </div>
-        <div>
-          <h2 className="estadisticas__card-titulo">
-            GRUPOS MUSCULARES TRABAJADOS
-          </h2>
-          <p className="estadisticas__card-subtitulo">
-            Distribución según los ejercicios de las sesiones finalizadas
-          </p>
-        </div>
+        <BarraProgreso porcentaje={grupos.porcentaje} variante="musculo" />
       </div>
 
-      <div className="estadisticas__grupos-lista">
-        {grupos.map((item) => (
-          <div key={item.grupo} className="estadisticas__grupo-item">
-            <div className="estadisticas__grupo-info">
-              <span className="estadisticas__grupo-nombre">{item.grupo}</span>
-              <span className="estadisticas__grupo-porcentaje">
-                {item.porcentaje}%
-              </span>
-            </div>
-
-            <div
-              className="estadisticas__barra-fondo"
-              role="progressbar"
-              aria-valuenow={item.porcentaje}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="estadisticas__barra-relleno estadisticas__barra-relleno--musculo"
-                style={{ width: `${item.porcentaje}%` }}
-              />
-            </div>
-
-           
-          </div>
-        ))}
-      </div>
-    </article>
+      <ListaGrupos titulo="Ya trabajados" grupos={trabajados} textoVacio="Todavía no trabajaste ningún grupo." activo />
+      <ListaGrupos titulo="Pendientes" grupos={pendientes} textoVacio="¡Ya cubriste todos los grupos de tu plan!" />
+    </CardEstadistica>
   );
 }
-
