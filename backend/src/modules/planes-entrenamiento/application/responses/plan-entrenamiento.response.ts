@@ -1,3 +1,4 @@
+import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
 import { PlanEntrenamiento } from '../../domain/entities/plan-entrenamiento.entity';
 import { ProgresionSemanal } from '../../domain/value-objects/progresion-semanal.vo';
 
