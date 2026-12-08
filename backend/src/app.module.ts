@@ -12,6 +12,8 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { EjercicioOrmEntity } from './modules/ejercicios/infrastructure/adapters/out/persistence/orm-entities/ejercicio.orm-entity';
 import { AlumnoOrmEntity } from './modules/alumnos/infrastructure/adapters/out/persistence/orm-entities/alumno.orm-entity';
 import { SeedService } from './shared/infrastructure/database/seed.service';
+import { AutenticacionModule } from './modules/autenticacion/infraestructure/autenticacion.module';
+import { EvolucionModule } from './modules/evolucion/infraestructure/evolucion.module';
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { SeedService } from './shared/infrastructure/database/seed.service';
     AlumnosModule,
     SesionesEntrenamientoModule,
     PlanesEntrenamientoModule,
+    AutenticacionModule,
+    EvolucionModule,
     TypeOrmModule.forFeature([AlumnoOrmEntity, EjercicioOrmEntity]), 
   ],
   controllers: [AppController],

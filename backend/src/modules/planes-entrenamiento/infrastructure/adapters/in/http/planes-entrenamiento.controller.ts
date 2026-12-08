@@ -8,6 +8,8 @@ import { InactivarPlanEntrenamientoCommand } from '../../../../application/use-c
 import { ObtenerPlanActivoQuery } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.query';
 import { CrearPlanEntrenamientoDto } from './dtos/crear-plan-entrenamiento.dto';
 import { PlanResponse } from '../../../../../planes-entrenamiento/application/responses/plan-entrenamiento.response';
+import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.query';
+import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -15,6 +17,7 @@ export class PlanesController {
     private readonly crearUseCase: CrearPlanEntrenamientoUseCase,
     private readonly inactivarUseCase: InactivarPlanEntrenamientoUseCase,
     private readonly obtenerActivoUseCase: ObtenerPlanActivoUseCase,
+    private readonly obtenerAlumnosConPlanUseCase: ObtenerAlumnosConPlanUseCase,
     @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
   ) {}
@@ -43,6 +46,11 @@ export class PlanesController {
     );
 
     return this.crearUseCase.execute(command);
+  }
+
+  @Get('alumnos')
+  async getAlumnosConEstado() {
+    return this.obtenerAlumnosConPlanUseCase.execute(new ObtenerAlumnosConPlanQuery());
   }
 
   @Get('alumno/:alumnoId/activo')
