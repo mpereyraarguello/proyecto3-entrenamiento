@@ -1,6 +1,6 @@
 import React from 'react'
 import { 
-  DumbbellIcon, HeartPulseIcon, FlameIcon, ShieldZapIcon, ActivityIcon 
+  DumbbellIcon, ShieldZapIcon,
 } from '../../../../components/Icons';
 import{ GrupoMuscular} from '../../../../types/exercise';
 import { TipoEjercicio } from '../../../../types/exercise';
@@ -20,8 +20,6 @@ export const ExerciseSelectors: React.FC<ExerciseSelectorsProps> = ({
     switch (typeId) {
       case 'CORE': return <ShieldZapIcon size={20} />
       case 'FUERZA': return <DumbbellIcon size={20} />
-      case 'CARDIO': return <HeartPulseIcon size={20} />
-      case 'ESTIRAMIENTO': return <ActivityIcon size={20} />
       default: return <DumbbellIcon size={20} />
     }
   }

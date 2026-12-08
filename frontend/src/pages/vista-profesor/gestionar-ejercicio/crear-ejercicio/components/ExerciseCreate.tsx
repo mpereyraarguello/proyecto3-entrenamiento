@@ -7,9 +7,12 @@ import { ExerciseCardPreview } from '../../components/ExerciseCardPreview'
 import { ArrowLeftIcon } from '../../../../../components/Icons'
 import { Button } from '../../../../../components/Button/Button'
 import type { Exercise, GrupoMuscular, TipoEjercicio } from '../../../../../types/exercise'
+import { ApiError } from '../../../../../api/ApiError'
+import { BusinessRuleAlert } from '../../../../../components/BusinessRuleAlert/businessRuleAlert'
+import { useReglaDeNegocio } from '../../../../../hooks/useReglaDeNegocio'
 
 interface CrearEjercicioProps {
-  onSaveExercise: (newExercise: Exercise) => void
+  onSaveExercise: (newExercise: Exercise) => void | Promise<void>
   onCancel: () => void // Para volver atrás
 }
 
@@ -29,6 +32,7 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
   // El estado local que se actualizará en tiempo real
   const [formValues, setFormValues] = useState<ExerciseFormValues>(INITIAL_FORM_VALUES)
   const [errorNombre, setErrorNombre] = useState<string>('')
+  const { regla, manejar, limpiar } = useReglaDeNegocio()
 
   // Manejador de cambios 
   const handleFormChange = (field: keyof ExerciseFormValues, value: string) => {
@@ -36,18 +40,20 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
     if (field === 'nombre' && errorNombre && value.trim()) {
       setErrorNombre('')
     }
+      if (regla) limpiar() 
   }
 
   // Guardado
-  const handleSubmit = () => {
+  const handleSubmit = async() => {
     if (!formValues.nombre.trim()) {
       setErrorNombre('El nombre del ejercicio es obligatorio.')
       return
     }
+    limpiar()
 
     // Creamos el objeto Exercise completo con ID y fecha
     const newExercise: Exercise = {
-      id: Date.now().toString(), // O el ID que genere tu backend
+      id: Date.now().toString(), 
       createdAt: new Date().toISOString(),
       nombre: formValues.nombre.trim(),
       observacion: formValues.observacion.trim(),
@@ -56,14 +62,23 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
       tipoEjercicio: formValues.tipoEjercicio,
     }
 
-    onSaveExercise(newExercise)
-    
-    setFormValues(INITIAL_FORM_VALUES)
+    try {
+      await onSaveExercise(newExercise)
+      setFormValues(INITIAL_FORM_VALUES) 
+    } catch (error) {
+        if (error instanceof ApiError && error.tipo === 'EjercicioYaExisteException') { 
+        setErrorNombre('Ya existe un ejercicio con ese nombre.') 
+        manejar(error) 
+        return
+  }
+      if  (!manejar(error)) throw error
+    }
   }
 
   const handleReset = () => {
     setFormValues(INITIAL_FORM_VALUES)
     setErrorNombre('')
+    limpiar()
   }
 
   return (
@@ -78,6 +93,19 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
         >
           Volver
         </Button>
+
+        {regla && (
+          <BusinessRuleAlert
+            modal
+            titulo={
+              regla.tipo === 'EjercicioYaExisteException'
+                ? 'Ejercicio duplicado'
+                : 'No se pudo crear el ejercicio'
+            }
+            mensaje={regla.message}
+            onCerrar={limpiar}
+          />
+        )}
       </div>
 
       {/* Layout de dos columnas (Formulario | Preview) */}
