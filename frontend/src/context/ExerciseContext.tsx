@@ -8,7 +8,7 @@ interface ExerciseContextType {
   cargando: boolean;
   error: string | null;
   recargar: () => Promise<void>;
-  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<Exercise>;
+  crearEjercicio: (nuevo: Exercise) => Promise<Exercise>;
   actualizarEjercicio: (id: number, actualizado: Exercise) => Promise<Exercise>;
   eliminarEjercicio: (id: number) => Promise<void>;
   buscarEjercicios: (filtros: FiltrosBusqueda) => Promise<Exercise[]>;
@@ -43,21 +43,23 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
 
-  const crearEjercicio = async (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => {
+  const crearEjercicio = async (nuevo: Exercise) : Promise<Exercise>=> {
     try {
       const creado = await ExerciseService.crear(nuevo);
       // Actualizamos el estado local sin tener que recargar todo de nuevo
       setExercises((prev) => [creado, ...prev]);
+      return creado;
     } catch (err) {
       console.error(err);
       throw err;
     }
   };
 
-  const actualizarEjercicio = async (id: number, actualizado: Exercise) => {
+  const actualizarEjercicio = async (id: number, actualizado: Exercise) : Promise<Exercise>=> {
     try {
       const guardado = await ExerciseService.actualizar(id, actualizado);
       setExercises((prev) => prev.map((ex) => (ex.id === id ? guardado : ex)));
+      return guardado;
     } catch (err) {
       console.error(err);
       throw err;
@@ -84,6 +86,7 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
         crearEjercicio,
         actualizarEjercicio,
         eliminarEjercicio,
+        buscarEjercicios,
       }}
     >
       {children}
@@ -91,7 +94,6 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-// 4. El Hook personalizado para consumir el contexto
 export const useExercises = () => {
   const context = useContext(ExerciseContext);
   if (!context) {
