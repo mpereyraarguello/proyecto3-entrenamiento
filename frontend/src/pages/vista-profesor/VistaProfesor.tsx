@@ -78,8 +78,8 @@ export default function VistaProfesor() {
         setActiveTab('consulta')
       }
       if (toDelete) showToast(`Ejercicio "${toDelete.nombre}" eliminado.`)
-    } catch {
-      showToast('Error al eliminar el ejercicio')
+    } catch (err){
+      throw err
     }
   }
 
