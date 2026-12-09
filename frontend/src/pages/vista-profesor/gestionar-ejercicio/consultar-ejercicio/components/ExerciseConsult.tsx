@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState } from 'react'
 import { GrupoMuscular, TipoEjercicio, type Exercise } from '../../../../../types/exercise'
 import { Button } from '../../../../../components/Button/Button'
 import { Badge } from '../../../../../components/Badge/Badge'
 import { EmptyState } from '../../../../../components/EmptyState/EmptyState'
 import { Modal } from '../../../../../components/Modal/Modal'
-import {
-  SearchIcon, XIcon, EyeIcon,
-  DumbbellIcon, ShieldZapIcon, PlusIcon, MoveIcon,
-} from '../../../../../components/Icons'
+import {SearchIcon, XIcon, EyeIcon, DumbbellIcon, ShieldZapIcon, PlusIcon, MoveIcon} from '../../../../../components/Icons'
 import { ExerciseDeleteAction } from '../../eliminar-ejercicio/components/ExerciseDeleteAction'
 import { useExercises } from '../../../../../context/ExerciseContext'
+import { Pagination } from '../../../../../components/Pagination/Pagination'
+
+const EJERCICIOS_POR_PAGINA = 9
 
 interface ConsultarEjercicioProps {
   onDeleteExercise: (id: number) => void
@@ -22,62 +22,83 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
   onSelectForEdit,
   onNavigateToRegister,
 }) => {
-  const { exercises, buscarEjercicios } = useExercises()
+  const { exercises, buscarEjercicios, limpiarFiltros, filtros } = useExercises();
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedMuscle, setSelectedMuscle] = useState<string>('todos')
-  const [selectedType, setSelectedType] = useState<string>('todos')
+  const [searchTerm, setSearchTerm] = useState(filtros.nombre || '')
+  
+  const selectedType = filtros.tipoEjercicio || 'todos'
+  const selectedMuscle = filtros.grupoMuscular || 'todos'
+
   const [activeModalExercise, setActiveModalExercise] = useState<Exercise | null>(null)
-
-  const [resultados, setResultados] = useState<Exercise[]>([])
   const [buscando, setBuscando] = useState(false)
   const [errorBusqueda, setErrorBusqueda] = useState<string | null>(null)
-  const reqIdRef = useRef(0)
+  const [paginaActual, setPaginaActual] = useState(1)
 
   const hasActiveFilters =
     searchTerm.trim() !== '' || selectedMuscle !== 'todos' || selectedType !== 'todos'
 
-  useEffect(() => {
-    const noFilters =
-      !searchTerm.trim() && selectedMuscle === 'todos' && selectedType === 'todos'
+  const totalPaginas: number = Math.max(1, Math.ceil(exercises.length / EJERCICIOS_POR_PAGINA))
+  const paginaSegura = Math.min(paginaActual, totalPaginas)
 
-    if (noFilters) {
-      reqIdRef.current++
-      setResultados(exercises)
-      setBuscando(false)
-      setErrorBusqueda(null)
-      return
+  const resultadosPagina = exercises.slice(
+    (paginaSegura - 1) * EJERCICIOS_POR_PAGINA,
+    paginaSegura * EJERCICIOS_POR_PAGINA,
+  )
+
+  const cambiarPagina = (pagina: number) => {
+    setPaginaActual(pagina)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const ejecutarBusqueda = async (texto: string, musculo: string, tipo: string) => {
+    if (!texto.trim() && musculo === 'todos' && tipo === 'todos') {
+      await handleClearFilters();
+      return;
     }
 
-    const myId = ++reqIdRef.current
-    setBuscando(true)
-    setErrorBusqueda(null)
+    setBuscando(true);
+    setErrorBusqueda(null);
+    setPaginaActual(1);
 
-    const timer = setTimeout(async () => {
-      try {
-        const r = await buscarEjercicios({
-          nombre: searchTerm.trim() || undefined,
-          grupoMuscular: selectedMuscle !== 'todos' ? selectedMuscle : undefined,
-          tipoEjercicio: selectedType !== 'todos' ? selectedType : undefined,
-        })
-        if (myId === reqIdRef.current) setResultados(r)
-      } catch {
-        if (myId === reqIdRef.current) {
-          setErrorBusqueda('No se pudieron cargar los resultados.')
-          setResultados([])
-        }
-      } finally {
-        if (myId === reqIdRef.current) setBuscando(false)
-      }
-    }, 300)
+    try {
+      await buscarEjercicios({
+        nombre: texto.trim() || undefined,
+        grupoMuscular: musculo !== 'todos' ? musculo : undefined,
+        tipoEjercicio: tipo !== 'todos' ? tipo : undefined,
+      });
+    } catch (err) {
+      setErrorBusqueda('No se pudieron cargar los resultados.');
+    } finally {
+      setBuscando(false);
+    }
+  }
 
-    return () => clearTimeout(timer)
-  }, [searchTerm, selectedMuscle, selectedType, exercises, buscarEjercicios])
+  const handleBuscarSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    ejecutarBusqueda(searchTerm, selectedMuscle, selectedType);
+  }
 
-  const handleClearFilters = () => {
+  const handleTypeClick = (type: string) => {
+    ejecutarBusqueda(searchTerm, selectedMuscle, type);
+  }
+
+  const handleMuscleClick = (muscle: string) => {
+    ejecutarBusqueda(searchTerm, muscle, selectedType);
+  }
+
+  const handleClearFilters = async () => {
     setSearchTerm('')
-    setSelectedMuscle('todos')
-    setSelectedType('todos')
+    setPaginaActual(1)
+    setErrorBusqueda(null)
+    setBuscando(true)
+
+    try {
+      await limpiarFiltros();
+    } catch (err) {
+      setErrorBusqueda('Error al limpiar los filtros.');
+    } finally {
+      setBuscando(false);
+    }
   }
 
   const getTypeIcon = (typeId: string) => {
@@ -116,28 +137,39 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
           )}
         </div>
 
-        <div className="search-input-wrapper">
-          <div className="search-icon-left">
-            <SearchIcon size={20} color="var(--neon-green)" />
+        <form 
+          onSubmit={handleBuscarSubmit} 
+          style={{ display: 'flex', gap: '12px', alignItems: 'stretch', width: '100%', marginBottom: '1.5rem' }}
+        >
+          <div className="search-input-wrapper" style={{ flex: 1, margin: 0 }}>
+            <input
+              type="text"
+              className="search-field-input"
+              placeholder="Buscar por nombre (ej: Sentadilla, Press...)"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ paddingLeft: '16px' }} 
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={() => {
+                  setSearchTerm('');
+                  ejecutarBusqueda('', selectedMuscle, selectedType);
+                }}
+                title="Borrar texto"
+                style={{ right: '16px' }}
+              >
+                <XIcon size={18} />
+              </button>
+            )}
           </div>
-          <input
-            type="text"
-            className="search-field-input"
-            placeholder="Buscar por nombre (ej: Sentadilla, Press, Plancha...)"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          {searchTerm && (
-            <button
-              type="button"
-              className="search-clear-btn"
-              onClick={() => setSearchTerm('')}
-              title="Borrar texto"
-            >
-              <XIcon size={18} />
-            </button>
-          )}
-        </div>
+          
+          <Button type="submit" variante="secundario" style={{ padding: '0 2rem', height: 'auto' }}>
+            <SearchIcon size={18} color="white" />
+          </Button>
+        </form>
 
         <div className="filter-section">
           <span className="filter-section-title">Tipo de Ejercicio:</span>
@@ -145,7 +177,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
             <button
               type="button"
               className={`filter-pill ${selectedType === 'todos' ? 'active' : ''}`}
-              onClick={() => setSelectedType('todos')}
+              onClick={() => handleTypeClick('todos')}
             >
               Todos los tipos
             </button>
@@ -154,7 +186,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
                 key={type}
                 type="button"
                 className={`filter-pill ${selectedType === type ? 'active' : ''}`}
-                onClick={() => setSelectedType(type)}
+                onClick={() => handleTypeClick(type)}
               >
                 <span className="pill-icon">{getTypeIcon(type)}</span>
                 <span>{type}</span>
@@ -169,7 +201,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
             <button
               type="button"
               className={`filter-pill ${selectedMuscle === 'todos' ? 'active' : ''}`}
-              onClick={() => setSelectedMuscle('todos')}
+              onClick={() => handleMuscleClick('todos')}
             >
               Todos los grupos
             </button>
@@ -178,7 +210,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
                 key={group}
                 type="button"
                 className={`filter-pill ${selectedMuscle === group ? 'active' : ''}`}
-                onClick={() => setSelectedMuscle(group)}
+                onClick={() => handleMuscleClick(group)}
               >
                 <span>{group}</span>
               </button>
@@ -192,8 +224,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
               <>Buscando...</>
             ) : (
               <>
-                Mostrando <strong>{resultados.length}</strong> de{' '}
-                <strong>{exercises.length}</strong> ejercicios registrados
+                Mostrando <strong>{exercises.length}</strong> ejercicios
               </>
             )}
           </div>
@@ -202,19 +233,19 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
               {searchTerm && (
                 <span className="active-tag">
                   Texto: "{searchTerm}"
-                  <button type="button" onClick={() => setSearchTerm('')}>×</button>
+                  <button type="button" onClick={() => { setSearchTerm(''); ejecutarBusqueda('', selectedMuscle, selectedType); }}>×</button>
                 </span>
               )}
               {selectedType !== 'todos' && (
                 <span className="active-tag">
                   Tipo: {selectedTypeLabel}
-                  <button type="button" onClick={() => setSelectedType('todos')}>×</button>
+                  <button type="button" onClick={() => handleTypeClick('todos')}>×</button>
                 </span>
               )}
               {selectedMuscle !== 'todos' && (
                 <span className="active-tag">
                   Músculo: {selectedMuscleLabel}
-                  <button type="button" onClick={() => setSelectedMuscle('todos')}>×</button>
+                  <button type="button" onClick={() => handleMuscleClick('todos')}>×</button>
                 </span>
               )}
             </div>
@@ -228,7 +259,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
         </div>
       )}
 
-      {!buscando && !errorBusqueda && resultados.length === 0 ? (
+      {!buscando && !errorBusqueda && exercises.length === 0 ? (
         <EmptyState
           titulo="No se encontraron ejercicios"
           descripcion="No se encontró ningún resultado que coincida con tus criterios actuales."
@@ -251,8 +282,9 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
           }
         />
       ) : (
+        <>
         <div className="results-grid" style={{ opacity: buscando ? 0.5 : 1, transition: 'opacity 0.15s' }}>
-          {resultados.map((exercise) => (
+          {resultadosPagina.map((exercise) => (
             <div key={exercise.id} className="result-card">
               <div
                 className="result-card-inner"
@@ -262,7 +294,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
                 <div className="result-card-white-box">
                   <div className="result-card-icon-top"><MoveIcon size={16} /></div>
                   <img
-                    src={exercise.imagenUrl || '/exercise-example.png'}
+                    src={exercise.imagenUrl}
                     alt={exercise.nombre}
                     className="result-image"
                     onError={(e) => { e.currentTarget.src = '/exercise-example.png' }}
@@ -274,7 +306,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
                     <Badge variante="exito" tamano="chico" className="meta-badge-neon">
                       {exercise.tipoEjercicio}
                     </Badge>
-                    {exercise.grupoMuscular.length > 0 ? (
+                    {exercise.grupoMuscular && exercise.grupoMuscular.length > 0 ? (
                       exercise.grupoMuscular.map((g) => (
                         <Badge key={g} variante="neutral" tamano="chico">{g}</Badge>
                       ))
@@ -316,6 +348,16 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
             </div>
           ))}
         </div>
+        {totalPaginas > 1 && (
+            <div style={{ marginTop: '1.5rem' }}>
+              <Pagination
+                pagina={paginaSegura}
+                totalPaginas={totalPaginas}
+                onCambiarPagina={cambiarPagina}
+              />
+            </div>
+          )}
+        </>
       )}
 
       <Modal
@@ -353,7 +395,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
               <div className="card-icon-top-right"><MoveIcon size={18} /></div>
               <div className="card-image-container">
                 <img
-                  src={activeModalExercise.imagenUrl || '/exercise-example.png'}
+                  src={activeModalExercise.imagenUrl}
                   alt={activeModalExercise.nombre}
                   onError={(e) => { e.currentTarget.src = '/exercise-example.png' }}
                 />
@@ -371,7 +413,7 @@ export const ConsultarEjercicio: React.FC<ConsultarEjercicioProps> = ({
               <div className="meta-row">
                 <span className="meta-label">Grupos Musculares</span>
                 <span className="meta-value">
-                  {activeModalExercise.grupoMuscular.length > 0
+                  {activeModalExercise.grupoMuscular && activeModalExercise.grupoMuscular.length > 0
                     ? activeModalExercise.grupoMuscular.join(', ')
                     : 'Sin grupo asignado'}
                 </span>

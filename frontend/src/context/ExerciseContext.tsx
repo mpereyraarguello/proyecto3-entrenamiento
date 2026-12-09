@@ -1,19 +1,20 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Exercise } from '../types/exercise';
-import { ExerciseService, type FiltrosBusqueda } from '../services/exerciseService';
+import { ExerciseService, type BusquedaEjerciciosResult, type FiltrosBusqueda } from '../services/exerciseService';
 
 interface ExerciseContextType {
   exercises: Exercise[];
   cargando: boolean;
   error: string | null;
+  filtros: FiltrosBusqueda;
   recargar: () => Promise<void>;
-  crearEjercicio: (nuevo: Exercise) => Promise<Exercise>;
+  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<Exercise>;
   actualizarEjercicio: (id: number, actualizado: Exercise) => Promise<Exercise>;
   eliminarEjercicio: (id: number) => Promise<void>;
-  buscarEjercicios: (filtros: FiltrosBusqueda) => Promise<Exercise[]>;
+  buscarEjercicios: (filtros: FiltrosBusqueda) => Promise<BusquedaEjerciciosResult>;
+  limpiarFiltros: () => Promise<void>;
 }
-
 
 const ExerciseContext = createContext<ExerciseContextType | undefined>(undefined);
 
@@ -21,14 +22,13 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const buscarEjercicios = (filtros: FiltrosBusqueda) => ExerciseService.buscar(filtros);
+  const [filtros, setFiltros] = useState<FiltrosBusqueda>({});
 
-  // Función para traer todos los ejercicios del backend
   const cargarEjercicios = async () => {
     try {
       setCargando(true);
       setError(null);
-      const data = await ExerciseService.obtenerTodos(); // Llama al service
+      const data = await ExerciseService.obtenerTodos(); 
       setExercises(data);
     } catch (err) {
       console.error(err);
@@ -42,11 +42,9 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
     cargarEjercicios();
   }, []);
 
-
-  const crearEjercicio = async (nuevo: Exercise) : Promise<Exercise>=> {
+  const crearEjercicio = async (nuevo: Omit<Exercise, 'id' | 'createdAt'>) : Promise<Exercise>=> {
     try {
       const creado = await ExerciseService.crear(nuevo);
-      // Actualizamos el estado local sin tener que recargar todo de nuevo
       setExercises((prev) => [creado, ...prev]);
       return creado;
     } catch (err) {
@@ -76,6 +74,24 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const buscarEjercicios = async (nuevosFiltros: FiltrosBusqueda): Promise<BusquedaEjerciciosResult> => {
+    try {
+      // 👇 QUITAMOS EL setCargando(true) PARA QUE NO SE DESMONTE LA PANTALLA
+      setFiltros(nuevosFiltros);
+      const resultado = await ExerciseService.buscar(nuevosFiltros);
+      setExercises(resultado.data); 
+      return resultado;
+    } catch (err) {
+      console.error(err);
+      throw new Error('Error al buscar ejercicios');
+    }
+  };
+
+  const limpiarFiltros = async () => {
+    setFiltros({});
+    await cargarEjercicios();
+  };
+
   return (
     <ExerciseContext.Provider
       value={{
@@ -87,6 +103,8 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
         actualizarEjercicio,
         eliminarEjercicio,
         buscarEjercicios,
+        filtros,
+        limpiarFiltros
       }}
     >
       {children}
