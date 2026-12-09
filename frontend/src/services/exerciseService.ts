@@ -16,6 +16,13 @@ export interface FiltrosBusqueda {
   nombre?: string
   grupoMuscular?: string
   tipoEjercicio?: string
+  pagina?: number
+  limite?: number
+}
+
+export interface BusquedaEjerciciosResult {
+  data: Exercise[]
+  total: number
 }
 
 const crud = createCrudService<ExerciseDTO>('ejercicios');
@@ -63,15 +70,21 @@ export const ExerciseService = {
     return crud.eliminar(id); 
   },
 
-  buscar: async (filtros: FiltrosBusqueda): Promise<Exercise[]> => {
+  buscar: async (filtros: FiltrosBusqueda): Promise<BusquedaEjerciciosResult> => {
     const params = new URLSearchParams()
-    if (filtros.nombre?.trim()) params.set('nombre', filtros.nombre.trim())
+    if (filtros.nombre?.trim()) params.set('termino', filtros.nombre.trim())
     if (filtros.grupoMuscular) params.set('grupoMuscular', filtros.grupoMuscular)
     if (filtros.tipoEjercicio) params.set('tipoEjercicio', filtros.tipoEjercicio)
+    if (filtros.pagina !== undefined) params.set('pagina', filtros.pagina.toString())
+    if (filtros.limite !== undefined) params.set('limite', filtros.limite.toString())
 
     const qs = params.toString()
-    const data = await ApiService.get(`/ejercicios${qs ? `?${qs}` : ''}`)
-    return data.map(mapToDomain)
+    const url = `/ejercicios/search-by${qs ? `?${qs}` : ''}`
+    const response = await ApiService.get(url) as { data: ExerciseDTO[]; total: number }
+    return {
+      data: response.data.map(mapToDomain),
+      total: response.total
+    }
   },
 
 };
