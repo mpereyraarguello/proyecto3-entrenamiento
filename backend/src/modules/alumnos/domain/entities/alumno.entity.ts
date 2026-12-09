@@ -91,7 +91,7 @@ export class Alumno extends AggregateRoot<number | null> {
     dni: string;
     telefono: string;
     correo: Email;
-    contrasenia: string;
+    contrasenia?: string;
     objetivos: ObjetivoAlumno[];
   }): void {
     if (!this.props.activo) {
@@ -107,7 +107,9 @@ export class Alumno extends AggregateRoot<number | null> {
     this.props.dni = params.dni.trim();
     this.props.telefono = params.telefono.trim();
     this.props.correo = params.correo;
-    this.props.contrasenia = params.contrasenia;
+    if (params.contrasenia && params.contrasenia.trim().length > 0) {
+      this.props.contrasenia = params.contrasenia;
+    }
     this.props.objetivos = [...params.objetivos];
   }
 
