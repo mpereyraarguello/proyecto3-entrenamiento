@@ -5,6 +5,8 @@ import { ErrorMessage } from "../../../../components/ErrorMessage/ErrorMessage";
 import { useCargaSesion } from "./hooks/useCargaSesion";
 import SesionEnCurso from "./SesionEnCurso";
 import "./SesionEntrenamiento.css";
+import { BusinessRuleAlert } from "../../../../components/BusinessRuleAlert/businessRuleAlert";
+import { Button } from "../../../../components/Button/Button";
 
 const ALUMNO_ID = 1;
 
@@ -25,7 +27,6 @@ export default function SesionEntrenamiento() {
       <SesionEnCurso
         key={datos.sesionId}
         datos={datos}
-        alumnoId={ALUMNO_ID}
         onIrADetalle={irADetalle}
         onIrARutinas={irARutinas}
       />
@@ -39,12 +40,23 @@ export default function SesionEntrenamiento() {
 
         {cargando && <LoadingSpinner mensaje="Cargando sesión de entrenamiento..." />}
 
-        {error && (
+        {error && rutinaEnCurso && (
+          <BusinessRuleAlert
+            titulo="Tenés otra sesión en curso"
+            mensaje={
+              <>
+                <p>{mensajeError}</p>
+                <Button onClick={continuarSesionEnCurso}>Continuar sesión en curso</Button>
+              </>
+            }
+          />
+        )}
+
+        {error && !rutinaEnCurso && (
           <ErrorMessage
-            titulo={rutinaEnCurso ? "Tenés otra sesión en curso" : "No se pudo iniciar la sesión"}
+            titulo="No se pudo iniciar la sesión"
             mensaje={mensajeError ?? "Revisá tu conexión e intentá de nuevo."}
-            onReintentar={rutinaEnCurso ? continuarSesionEnCurso : reintentar}
-            textoReintentar={rutinaEnCurso ? "Continuar sesión en curso" : "Reintentar"}
+            onReintentar={reintentar}
           />
         )}
       </div>
