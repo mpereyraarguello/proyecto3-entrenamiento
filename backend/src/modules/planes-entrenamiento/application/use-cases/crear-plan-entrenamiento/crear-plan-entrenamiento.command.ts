@@ -16,7 +16,6 @@ export class CrearRutinaCommand {
 export class CrearPlanEntrenamientoCommand {
   constructor(
     public readonly alumnoId: number,
-    public readonly objetivoId: number,
     public readonly nombre: string,
     public readonly fechaInicio: Date,
     public readonly microPausa: { minutos: number; segundos: number },

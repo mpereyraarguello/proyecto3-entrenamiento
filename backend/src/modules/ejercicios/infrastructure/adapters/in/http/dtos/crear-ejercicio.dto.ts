@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength} from 'class-validator';
 import { GrupoMuscular } from 'src/shared/domain/enums/grupo-muscular.enum';
 import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
@@ -9,7 +10,9 @@ export class CrearEjercicioDto {
   @MaxLength(150, { message: 'El nombre no puede exceder los 150 caracteres.' })
   nombre!: string;
 
-  @IsNotEmpty({ message: 'El tipo de ejercicio es obligatorio.' })
+  @Transform(({ value }) => {
+    return TipoEjercicio[value as keyof typeof TipoEjercicio] || value;
+  })
   @IsEnum(TipoEjercicio, { message: 'El tipo de ejercicio no es válido.' })
   tipoEjercicio!: TipoEjercicio;
 

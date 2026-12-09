@@ -33,7 +33,6 @@ export class CrearPlanEntrenamientoUseCase {
     // 3. Crear el agregado
     const plan = this.factory.crear({
       alumnoId: command.alumnoId,
-      objetivoId: command.objetivoId,
       nombre: command.nombre,
       fechaInicio: command.fechaInicio,
       numeroPlan,

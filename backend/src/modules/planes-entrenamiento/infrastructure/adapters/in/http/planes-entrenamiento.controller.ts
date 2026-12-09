@@ -27,7 +27,6 @@ export class PlanesController {
   async create(@Body() dto: CrearPlanEntrenamientoDto): Promise<PlanResponse> {
     const command = new CrearPlanEntrenamientoCommand(
       dto.alumnoId,
-      dto.objetivoId,
       dto.nombre,
       new Date(dto.fechaInicio),
       dto.microPausa,

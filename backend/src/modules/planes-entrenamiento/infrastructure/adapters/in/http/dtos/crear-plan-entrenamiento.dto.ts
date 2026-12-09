@@ -20,10 +20,6 @@ export class CrearPlanEntrenamientoDto {
   @Min(1, { message: 'El alumnoId debe ser mayor a 0.' })
   alumnoId!: number;
 
-  @IsInt({ message: 'El objetivoId debe ser un número entero.' })
-  @Min(1, { message: 'El objetivoId debe ser mayor a 0.' })
-  objetivoId!: number;
-
   @IsString({ message: 'El nombre debe ser texto.' })
   @IsNotEmpty({ message: 'El nombre es obligatorio.' })
   @MaxLength(150, { message: 'El nombre no puede superar los 150 caracteres.' })

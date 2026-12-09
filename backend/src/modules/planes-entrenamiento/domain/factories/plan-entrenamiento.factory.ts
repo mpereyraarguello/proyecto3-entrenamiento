@@ -10,7 +10,6 @@ import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.en
 export class PlanEntrenamientoFactory {
   crear(input: {
     alumnoId: number;
-    objetivoId: number;
     nombre: string;
     fechaInicio: Date;
     numeroPlan: number;
@@ -47,7 +46,6 @@ export class PlanEntrenamientoFactory {
 
     return PlanEntrenamiento.crear({
       alumnoId: input.alumnoId,
-      objetivoId: input.objetivoId,
       nombre: input.nombre,
       numero: NumeroPlan.crear(input.numeroPlan),
       periodo: PeriodoPlan.desdeInicio(input.fechaInicio),
