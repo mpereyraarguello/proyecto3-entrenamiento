@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-
+import { ValidationError } from 'yup'; 
 import { ExerciseForm } from '../../components/ExerciseForm'
 import type { ExerciseFormValues } from '../../components/ExerciseForm'
 import { ExerciseCardPreview } from '../../components/ExerciseCardPreview'
@@ -8,6 +8,7 @@ import { Button } from '../../../../../components/Button/Button'
 import type { Exercise, GrupoMuscular, TipoEjercicio } from '../../../../../types/exercise'
 import { BusinessRuleAlert } from '../../../../../components/BusinessRuleAlert/businessRuleAlert'
 import { useReglaDeNegocio } from '../../../../../hooks/useReglaDeNegocio'
+import { exerciseSchema } from '../../validations/exerciseSchema';
 
 interface CrearEjercicioProps {
   onSaveExercise: (newExercise: Exercise) => void | Promise<void>
@@ -20,7 +21,7 @@ const INITIAL_FORM_VALUES: ExerciseFormValues = {
   observacion: '',
   imagenUrl: '',
   grupoMuscular: [] as GrupoMuscular[],
-  tipoEjercicio: 'fuerza' as TipoEjercicio,
+  tipoEjercicio: 'FUERZA' as TipoEjercicio,
 }
 
 export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
@@ -59,19 +60,23 @@ export const CrearEjercicio: React.FC<CrearEjercicioProps> = ({
   }
 
   const handleSubmit = async () => {
-    if (!formValues.nombre.trim()) {
-      setErrorNombre('El nombre del ejercicio es obligatorio.')
-      return
-    }
-    if (!formValues.tipoEjercicio) {
-      setErrorTipoEjercicio('Tenés que seleccionar un tipo de ejercicio.')
-      return
-    }
-    if (formValues.grupoMuscular.length === 0) {
-      setErrorGrupoMuscular('Seleccioná al menos un grupo muscular.')
-      return
-    }
+    setErrorNombre('')
+    setErrorTipoEjercicio('')
+    setErrorGrupoMuscular('')
     limpiar()
+
+    try {
+      await exerciseSchema.validate(formValues, { abortEarly: false })
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        err.inner.forEach((error) => {
+          if (error.path === 'nombre') setErrorNombre(error.message);
+          if (error.path === 'tipoEjercicio') setErrorTipoEjercicio(error.message);
+          if (error.path === 'grupoMuscular') setErrorGrupoMuscular(error.message);
+        });
+         return;
+      }
+    }
 
     const newExercise: Exercise = {
       id: 0, 
