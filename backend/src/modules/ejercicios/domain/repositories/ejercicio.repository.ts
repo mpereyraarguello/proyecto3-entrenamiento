@@ -8,6 +8,8 @@ export interface CriteriosBusquedaEjercicio {
   termino?: string;
   tipoEjercicio?: TipoEjercicio;
   grupoMuscular?: GrupoMuscular;
+  pagina: number;
+  limite: number;
 }
 
 export interface IEjercicioRepository {
