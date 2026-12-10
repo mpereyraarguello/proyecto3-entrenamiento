@@ -10,6 +10,8 @@ import { CrearPlanEntrenamientoDto } from './dtos/crear-plan-entrenamiento.dto';
 import { PlanResponse } from '../../../../../planes-entrenamiento/application/responses/plan-entrenamiento.response';
 import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.query';
 import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
+import { ObtenerPlanesInactivosUseCase } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
+import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.query';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -20,6 +22,7 @@ export class PlanesController {
     private readonly obtenerAlumnosConPlanUseCase: ObtenerAlumnosConPlanUseCase,
     @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
+    private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
   ) {}
 
   @Post()
@@ -65,5 +68,10 @@ export class PlanesController {
   @Patch(':id/inactivar')
   async inactivar(@Param('id', ParseIntPipe) id: number) {
     return this.inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(id));
+  }
+
+  @Get('inactivos')
+  async findInactivos(): Promise<PlanResponse[]> {
+    return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
   }
 }
