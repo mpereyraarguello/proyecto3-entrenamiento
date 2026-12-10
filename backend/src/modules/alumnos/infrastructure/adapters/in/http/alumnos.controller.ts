@@ -11,8 +11,8 @@ import { ALUMNO_FINDER, type AlumnoFinder } from '../../../../application/finder
 import { CrearAlumnoDto } from './dtos/crear-alumno.dto';
 import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
-import { BuscarAlumnosQuery } from 'src/modules/alumnos/application/use-cases/buscar-alumnos/buscar-alumnos.query';
-import { BuscarAlumnosUseCase } from 'src/modules/alumnos/application/use-cases/buscar-alumnos/buscar-alumnos.use-case';
+import { BuscarAlumnosQuery } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.query';
+import { BuscarAlumnosUseCase } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.use-case';
 
 @Controller('alumnos')
 export class AlumnosController {
