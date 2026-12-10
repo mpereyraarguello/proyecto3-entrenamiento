@@ -11,10 +11,10 @@ import type { AlumnoResumen } from '../pages/vista-profesor/gestionar-alumno/com
  * Cuando el backend de alumnos esté listo, cambiar a `false`
  * para usar las llamadas HTTP reales vía `createCrudService`.
  */
-const USAR_MOCK = true;
+const USAR_MOCK = false;
 
 interface AlumnoDTO {
-  id: string | number;
+  id:  number;
   nombre: string;
   apellido: string;
   dni?: string;
