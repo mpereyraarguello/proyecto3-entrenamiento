@@ -6,6 +6,7 @@ import { Rutina } from './rutina.entity';
 import { EstadoPlan } from '../enums/estado-plan.enum';
 import { CANTIDAD_RUTINAS_POR_PLAN } from '../constants/reglas-plan.constants';
 import { PlanConRutinasInvalidasException } from '../exceptions/plan-con-rutinas-invalidas.exception';
+import { PlanYaInactivoException } from '../exceptions/plan-ya-inactivo.exception';
 import { PlanCreadoEvent } from '../events/plan-creado.event';
 
 export interface PlanEntrenamientoProps {
@@ -45,7 +46,12 @@ export class PlanEntrenamiento extends AggregateRoot<number | null> {
     );
   }
 
-  inactivar(): void { this.props.estado = EstadoPlan.INACTIVO; }
+  inactivar(): void {
+    if (this.props.estado === EstadoPlan.INACTIVO) {
+      throw new PlanYaInactivoException(this.props.id);
+    }
+    this.props.estado = EstadoPlan.INACTIVO;
+  }
 
   getId(): number | null { return this.props.id; }
   getAlumnoId(): number { return this.props.alumnoId; }
