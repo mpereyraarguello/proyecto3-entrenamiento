@@ -8,7 +8,7 @@
 /* Altura fija: cada panel scrollea por dentro */
 .plan-body {
   flex: none;
-  height: 600px;
+  height: 640px;
 }
 
 .plan-config--abajo {
@@ -18,12 +18,14 @@
 /* ===== Cards de configuración ===== */
 .plan-config {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
 
 .plan-card {
+  min-width: 0; /* evita que el contenido ensanche la card */
+  box-sizing: border-box;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
@@ -59,20 +61,27 @@
   color: #ff6b6b;
 }
 
+/* Hace wrap a 1 columna cuando las dos no entran (evita el desborde) */
 .plan-card__grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
+}
+
+.plan-card__grid-2 > * {
+  min-width: 0;
 }
 
 .plan-campo {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .plan-input {
   width: 100%;
+  box-sizing: border-box;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -88,16 +97,20 @@
   border-color: var(--neon-green, #39ff14);
 }
 
+/* ===== Pausas (min / seg) ===== */
 .pausa-input {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: 0.8rem;
   color: var(--text-muted, #a0a0a0);
 }
 
 .pausa-input .plan-input {
-  width: 64px;
+  width: 54px;
+  padding: 8px 6px;
+  text-align: center;
 }
 
 /* ===== Buscador de alumno ===== */
@@ -186,8 +199,10 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   gap: 8px;
   overflow-y: auto;
+  padding-right: 4px;
 }
 
 .libreria-vacio {
@@ -216,6 +231,7 @@
 
 .ejercicio-libreria__info {
   flex: 1;
+  min-width: 0;
 }
 
 .ejercicio-libreria__nombre {
@@ -231,16 +247,40 @@
 }
 
 /* ===== Columnas de rutinas ===== */
+/* La lista ocupa todo el alto disponible y scrollea por dentro */
 .rutina-columna__lista {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 280px;
   overflow-y: auto;
-  margin-bottom: 12px;
+  padding-right: 4px;
 }
+
+/* Footer de requisitos: siempre visible */
+.rutina-footer-info {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(110, 136, 126, 0.2);
+  font-size: 11px;
+}
+
+.requisito {
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+.requisito--ok {
+  color: #00ff00;
+}
+
 /* ===== Ejercicio dentro de una rutina ===== */
 .ejercicio-rutina {
+  flex-shrink: 0; /* no se aplasta cuando hay muchos ejercicios */
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -267,7 +307,7 @@
 
 .ejercicio-rutina__info {
   flex: 1;
-  min-width: 0; /* deja que el nombre largo se corte en vez de desbordar */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -332,7 +372,8 @@
 
 .ejercicio-peso input {
   flex-shrink: 0;
-  width: 72px;
+  width: 84px; /* antes 72px: el placeholder "Opcional" se cortaba */
+  box-sizing: border-box;
   padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid rgba(110, 136, 126, 0.4);
@@ -352,22 +393,14 @@
   border-color: #00ff00;
 }
 
-.rutina-footer-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(110, 136, 126, 0.2);
-  font-size: 11px;
+/* Sin flechitas del input numérico */
+.ejercicio-peso input[type="number"]::-webkit-inner-spin-button,
+.ejercicio-peso input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
-
-.requisito {
-  color: #ff6b6b;
-  font-weight: bold;
-}
-
-.requisito--ok {
-  color: #00ff00;
+.ejercicio-peso input[type="number"] {
+  -moz-appearance: textfield;
 }
 
 /* ===== Responsive ===== */
@@ -382,6 +415,10 @@
   }
   .rutinas-columnas-container {
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  .rutina-columna-card {
+    max-height: 480px;
   }
 }
 
