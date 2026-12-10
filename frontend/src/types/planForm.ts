@@ -7,6 +7,7 @@ export interface EjercicioPlan {
   pesoInicial?: number | null; // kg recomendados (opcional)
   // ...agregá acá cualquier otro campo que ya use tu librería
   // de ejercicios (grupo muscular, descripción, etc.)
+  imagen?: string;
 }
 
 export type RutinasPlan = Record<NumeroRutina, EjercicioPlan[]>;

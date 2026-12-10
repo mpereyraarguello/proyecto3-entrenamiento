@@ -73,6 +73,7 @@ export function CrearPlanEntrenamientoPage({ onFinalizar }: Props) {
           rutinas={rutinas.rutinas}
           onAgregar={rutinas.agregar}
           onQuitar={rutinas.quitar}
+          onCambiarPeso={rutinas.cambiarPeso}
         />
       </main>
 
