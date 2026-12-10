@@ -1,5 +1,6 @@
 import { ApiService } from '../api/ApiService';
 import type { Plan } from '../types/plan';
+import type { CrearPlanPayload } from '../types/planForm';
 
 const BASE = '/planes-entrenamiento';
 
@@ -12,4 +13,7 @@ export const PlanService = {
 
   inactivar: (planId: number): Promise<void> =>
     ApiService.patch(`${BASE}/${planId}/inactivar`),
+
+  crear: (payload: CrearPlanPayload): Promise<Plan> =>
+  ApiService.post(BASE, payload),
 };
