@@ -5,6 +5,7 @@ import { EjercicioFinder } from '../finders/ejercicio.finder';
 import { EjercicioResponse } from '../responses/ejercicio.response';
 import { BuscarEjercicioQuery } from '../queries/buscar-ejercicio.query';
 import { EjercicioMapper } from '../mappers/ejercicio.mapper';
+import { PaginaResponse } from 'src/shared/application/responses/pagina.response';
 
 @Injectable()
 export class EjercicioQueryService {
@@ -24,16 +25,21 @@ export class EjercicioQueryService {
     return list.map((entity) => EjercicioMapper.toDto(entity));
   }
 
-  async findBy(query: BuscarEjercicioQuery): Promise<{ data: EjercicioResponse[]; total: number }> {
+  async findBy(query: BuscarEjercicioQuery): Promise<PaginaResponse<EjercicioResponse>> {
     const result = await this.repository.buscarEjercicios({
       termino: query.termino,
       tipoEjercicio: query.tipoEjercicio,
       grupoMuscular: query.grupoMuscular,
+      pagina: query.pagina,
+      limite: query.limite,
     });
 
-    return {
-      data: result.data.map((doc) => EjercicioMapper.toDto(doc)),
-      total: result.total,
-    };
+    return PaginaResponse.crear(
+      result.data.map((doc) => EjercicioMapper.toDto(doc)),
+      result.total,
+      query.pagina,
+      query.limite
+    );
   }
 }
+  

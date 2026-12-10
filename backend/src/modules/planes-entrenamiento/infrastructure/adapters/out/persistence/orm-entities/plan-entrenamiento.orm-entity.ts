@@ -9,9 +9,6 @@ export class PlanEntrenamientoOrmEntity {
   @Column('int', { name: 'alumno_id' })
   alumnoId!: number;
 
-  @Column('int', { name: 'objetivo_id' })
-  objetivoId!: number;
-
   @Column('varchar', { length: 150 })
   nombre!: string;
 
@@ -41,4 +38,13 @@ export class PlanEntrenamientoOrmEntity {
 
   @OneToMany(() => RutinaOrmEntity, (r) => r.plan, { cascade: true })
   rutinas!: RutinaOrmEntity[];
+
+  @Column('varchar', { length: 255, nullable: true })
+  calentamiento!: string | null;
+
+  @Column('varchar', { length: 255, nullable: true })
+  estiramiento!: string | null;
+
+  @Column('varchar', { length: 255, nullable: true })
+  cardio!: string | null;
 }

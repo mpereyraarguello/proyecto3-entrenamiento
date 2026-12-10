@@ -1,17 +1,16 @@
 // ConsultarRutinas.tsx
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
 import MensajeEstado from "../components-comunes/MensajeEstado";
-import type {
-  PlanActivoDetalle,
-  RutinaResumen,
-} from "../types/rutinas.types";
 import ListaRutinas from "./components/ListaRutinas";
 import SinPlanActivo from "./components/SinPlanActivo";
-import { obtenerRutinasPorPlan } from "./services/rutinasApi";
+
 import "./ConsultarRutinas.css";
+import { usePlanes } from "../../../../context/PlanContext";
+
+const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
 const IconoRutinas = () => (
   <svg
@@ -35,33 +34,20 @@ const IconoRutinas = () => (
 export default function ConsultarRutinas() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
-  const [plan, setPlan] = useState<PlanActivoDetalle | null>(null);
-  const [rutinas, setRutinas] = useState<RutinaResumen[]>([]);
-  const [cargando, setCargando] = useState<boolean>(true);
-  const [error, setError] = useState<boolean>(false);
-
+  // Si se entra directo por URL o se recarga, el contexto está vacío
   useEffect(() => {
-    obtenerRutinasPorPlan(id)
-      .then((resultado) => {
-        setPlan(resultado.plan);
-        setRutinas(resultado.rutinas);
-      })
-      .catch(() => {
-        setError(true);
-      })
-      .finally(() => {
-        setCargando(false);
-      });
-  }, [id]);
+    if (!planActivo) cargarPlanActivo(ALUMNO_ID);
+  }, []);
 
-  const irAlInicio = () => {
-    navigate("/");
-  };
+  // El plan cargado tiene que ser el mismo que pide la URL
+  const planValido = planActivo && String(planActivo.id) === id ? planActivo : null;
+
+  const irAlInicio = () => navigate("/");
 
   const seleccionarRutina = (rutinaId: number) => {
-    const planId = plan?.id ?? id ?? 1;
-    navigate(`/planes/${planId}/rutinas/${rutinaId}`);
+    navigate(`/planes/${planValido?.id}/rutinas/${rutinaId}`);
   };
 
   return (
@@ -73,7 +59,7 @@ export default function ConsultarRutinas() {
           titulo="RUTINAS ASIGNADAS"
           subtitulo="Previsualizá y seleccioná una de las rutinas de tu plan de entrenamiento activo para conocer sus ejercicios antes de iniciar la sesión."
           icono={<IconoRutinas />}
-          badge={plan && plan.activo ? `PLAN N° ${plan.numero} ACTIVO` : undefined}
+          badge={planValido ? `PLAN N° ${planValido.numeroPlan} ACTIVO` : undefined}
         />
 
         {cargando && (
@@ -87,18 +73,18 @@ export default function ConsultarRutinas() {
           <MensajeEstado
             tipo="error"
             mensaje="Ocurrió un error al consultar las rutinas del plan activo. Por favor, intentá nuevamente más tarde."
-            onAccion={irAlInicio}
-            textoAccion="Volver"
+            onAccion={() => cargarPlanActivo(ALUMNO_ID)}
+            textoAccion="Reintentar"
           />
         )}
 
-        {!cargando && !error && (!plan || !plan.activo) && (
+        {!cargando && !error && !planValido && (
           <SinPlanActivo onVolver={irAlInicio} />
         )}
 
-        {!cargando && !error && plan && plan.activo && (
+        {!cargando && !error && planValido && (
           <ListaRutinas
-            rutinas={rutinas}
+            rutinas={planValido.rutinas}
             onSeleccionarRutina={seleccionarRutina}
           />
         )}
@@ -106,4 +92,3 @@ export default function ConsultarRutinas() {
     </main>
   );
 }
-

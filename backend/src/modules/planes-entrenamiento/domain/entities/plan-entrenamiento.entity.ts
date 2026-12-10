@@ -11,7 +11,6 @@ import { PlanCreadoEvent } from '../events/plan-creado.event';
 export interface PlanEntrenamientoProps {
   id: number | null;
   alumnoId: number;
-  objetivoId: number;
   nombre: string;
   numero: NumeroPlan;
   periodo: PeriodoPlan;
@@ -19,6 +18,9 @@ export interface PlanEntrenamientoProps {
   macroPausa: Pausa;
   rutinas: Rutina[];
   estado: EstadoPlan;
+  calentamiento: string;  
+  estiramiento: string;    
+  cardio: string;  
 }
 
 export class PlanEntrenamiento extends AggregateRoot<number | null> {
@@ -54,10 +56,12 @@ export class PlanEntrenamiento extends AggregateRoot<number | null> {
   getMacroPausa(): Pausa { return this.props.macroPausa; }
   getRutinas(): ReadonlyArray<Rutina> { return this.props.rutinas; }
   getEstado(): EstadoPlan { return this.props.estado; }
-  getObjetivoId(): number { return this.props.objetivoId; }
   marcarVencidoSiCorresponde(fechaActual: Date): void {
     if (this.props.periodo.getFin() < fechaActual) {
       this.props.estado = EstadoPlan.INACTIVO;
     }
   }
+  getCalentamiento(): string { return this.props.calentamiento; }
+  getEstiramiento(): string { return this.props.estiramiento; }
+  getCardio(): string { return this.props.cardio; }
 }

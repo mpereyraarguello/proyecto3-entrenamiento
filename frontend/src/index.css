@@ -1621,3 +1621,58 @@ h1, h2, h3, h4, .font-colvetica {
   transform: none !important;
   box-shadow: none !important;
 }
+
+/* Contenedor de la grilla de músculos */
+.muscle-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* La píldora del músculo */
+.muscle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px; /* Ajustá esto si antes era más redondo */
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+/* Efecto hover */
+.muscle-chip:hover {
+  border-color: var(--neon-green);
+  color: var(--text-primary);
+}
+
+/* ESTADO ACTIVO: Borde verde y letras verdes */
+.muscle-chip.active {
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+  background: rgba(0, 255, 0, 0.05); /* Un fondito verde muy sutil */
+}
+
+/* El cuadradito del checkbox */
+.muscle-checkbox-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--text-muted);
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+/* Cuando está activo, el cuadradito se pinta de verde */
+.muscle-chip.active .muscle-checkbox-box {
+  background: var(--neon-green);
+  border-color: var(--neon-green);
+}

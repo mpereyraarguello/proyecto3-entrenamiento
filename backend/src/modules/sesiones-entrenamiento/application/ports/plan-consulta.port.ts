@@ -1,14 +1,23 @@
+export interface ProgresionSemanal {
+  semana: number;
+  series: number;
+  repeticiones: number;
+  rir: number;
+}
+
+export interface ItemRutinaParaSesion {
+  ejercicioId: number;
+  nombreEjercicio: string;
+  tipo: string; // TipoEjercicio
+  pesoAnterior: number | null;
+  observacion: string | null;
+  // 👇 SE ELIMINARON SERIES Y REPETICIONES
+}
+
 export interface RutinaParaSesion {
   id: number;
   numero: number;
-  items: {
-    ejercicioId: number;
-    nombreEjercicio: string;
-    tipo: string; // TipoEjercicio
-    series: number | null;
-    repeticiones: number | null;
-    pesoAnterior: number | null;
-  }[];
+  items: ItemRutinaParaSesion[];
 }
 
 export interface PlanParaSesion {
@@ -17,6 +26,7 @@ export interface PlanParaSesion {
   estado: string;
   semanaActual: number;
   rutinas: RutinaParaSesion[];
+  progresion: ProgresionSemanal[]; // 👈 AGREGAMOS LA TABLITA PARA QUE SESIONES LA CONOZCA
 }
 
 export interface PlanConsultaPort {

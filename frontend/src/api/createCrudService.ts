@@ -8,7 +8,7 @@ export const createCrudService = <T>(baseEndpoint: string) => ({
     ApiService.get(`/${baseEndpoint}`, filtros),
 
   // GET /api/exercises/:id
-  obtenerPorId: (id: string | number): Promise<T> => 
+  obtenerPorId: (id: number | number): Promise<T> => 
     ApiService.get(`/${baseEndpoint}/${id}`),
 
   // POST /api/exercises
@@ -16,14 +16,14 @@ export const createCrudService = <T>(baseEndpoint: string) => ({
     ApiService.post(`/${baseEndpoint}`, payload),
 
   // PUT /api/exercises/:id
-  actualizar: (id: string | number, payload: Partial<T>): Promise<T> => 
+  actualizar: (id: number | number, payload: Partial<T>): Promise<T> => 
     ApiService.put(`/${baseEndpoint}/${id}`, payload),
 
   // PATCH /api/exercises/:id
-  patch: (id: string | number, payload: Partial<T>): Promise<T> => 
+  patch: (id: number | number, payload: Partial<T>): Promise<T> => 
     ApiService.patch(`/${baseEndpoint}/${id}`, payload),
 
   // DELETE /api/exercises/:id
-  eliminar: (id: string | number, usuarioId?: number): Promise<void> => 
+  eliminar: (id: number, usuarioId?: number): Promise<void> => 
     ApiService.delete(`/${baseEndpoint}/${id}`, usuarioId),
 });

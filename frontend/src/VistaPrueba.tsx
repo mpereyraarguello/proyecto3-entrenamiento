@@ -11,12 +11,14 @@ import { ErrorMessage } from './components/ErrorMessage/ErrorMessage';
 import { Badge } from './components/Badge/Badge';
 import { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog';
 import { Pagination } from './components/Pagination/Pagination';
+import { BusinessRuleAlert } from './components/BusinessRuleAlert/businessRuleAlert';
 
 // Pantalla temporal para probar componentes. Borrar antes de producción.
 export default function VistaPrueba() {
   const [abierto, setAbierto] = useState(false);
   const [confirmAbierto, setConfirmAbierto] = useState(false);
   const [pagina, setPagina] = useState(1);
+  const [infoVisible, setInfoVisible] = useState(true);
 
   return (
     <main
@@ -148,6 +150,20 @@ export default function VistaPrueba() {
         onConfirmar={() => setConfirmAbierto(false)}
         onCancelar={() => setConfirmAbierto(false)}
       />
+
+      <BusinessRuleAlert
+        titulo="Ya existe un ejercicio con ese nombre"
+        mensaje="Elegí otro nombre o modificá el ejercicio existente."
+      />
+
+      {infoVisible && (
+        <BusinessRuleAlert
+          variante="informacion"
+          mensaje="Este ejercicio está asignado a 3 rutinas."
+          onCerrar={() => setInfoVisible(false)}
+        />
+      )}
+
 
       <Pagination pagina={pagina} totalPaginas={10} onCambiarPagina={setPagina} />
 

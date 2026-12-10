@@ -4,18 +4,18 @@ import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
 
 
 export class ModificarEjercicioDto {
-  @IsNotEmpty({ message: 'El nombre es obligatorio.' })
+  @IsOptional()
   @IsString({ message: 'El nombre debe ser una cadena de texto.' })
   @MaxLength(150, { message: 'El nombre no puede exceder los 150 caracteres.' })
   nombre!: string;
 
-  @IsNotEmpty({ message: 'El tipo de ejercicio es obligatorio.' })
+  @IsOptional()
   @IsEnum(TipoEjercicio, { message: 'El tipo de ejercicio no es válido.' })
   tipoEjercicio!: TipoEjercicio;
 
   @IsOptional()
   @IsArray({ message: 'Los grupos musculares deben ser una lista.' })
-  @IsEnum(GrupoMuscular, { each: true, message: 'Uno o más grupos musculares no son válidos.' })
+  @IsEnum(GrupoMuscular, { each: true, message: 'Uno o más grupos musculares son válidos.' })
   gruposMusculares?: GrupoMuscular[];
 
   @IsOptional()

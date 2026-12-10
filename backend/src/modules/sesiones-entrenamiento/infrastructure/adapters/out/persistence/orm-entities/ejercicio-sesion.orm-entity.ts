@@ -37,4 +37,7 @@ export class EjercicioSesionOrmEntity {
 
   @OneToMany(() => SerieEjercicioOrmEntity, (s) => s.ejercicio, { cascade: true })
   series!: SerieEjercicioOrmEntity[];
+
+  @Column('int', { name: 'repeticiones_planificadas' })
+  repeticionesPlanificadas!: number;
 }

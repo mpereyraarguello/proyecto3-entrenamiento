@@ -6,6 +6,7 @@ import { EjercicioValidator } from '../../validators/validar-nombre-ejercicio-un
 import { EjercicioMapper } from '../../mappers/ejercicio.mapper';
 import { EJERCICIO_REPOSITORY } from 'src/modules/ejercicios/domain/repositories/ejercicio.repository';
 import type { IEjercicioRepository } from 'src/modules/ejercicios/domain/repositories/ejercicio.repository';
+import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
 @Injectable()
 export class ModificarEjercicioUseCase {
   constructor(
@@ -13,6 +14,8 @@ export class ModificarEjercicioUseCase {
     private readonly repository: IEjercicioRepository,
     private readonly finder: EjercicioFinder,
     private readonly validator: EjercicioValidator,
+    @Inject(RELOJ_PORT)
+    private readonly reloj: RelojPort,
   ) {}
 
   async execute(command: ModificarEjercicioCommand): Promise<EjercicioResponse> {
@@ -30,6 +33,8 @@ export class ModificarEjercicioUseCase {
 
     const guardado = await this.repository.guardar(ejercicio);
 
-    return EjercicioMapper.toDto(guardado);
+    guardado.registrarModificacion(this.reloj.ahora());
+
+    return EjercicioResponse.desdeDominio(guardado);
   }
 }

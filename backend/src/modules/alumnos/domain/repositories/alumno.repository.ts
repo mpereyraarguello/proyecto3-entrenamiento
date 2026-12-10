@@ -1,13 +1,11 @@
 import { Alumno } from '../entities/alumno.entity';
 
 export interface AlumnoRepository {
-
-  save(alumno: Alumno): Promise<void>;
-  findById(id: string): Promise<Alumno | null>;
-  findByCorreo(correo: string): Promise<Alumno | null>;
-  findByDni(dni: string): Promise<Alumno | null>;
-  findAll(termino?: string, estado?: string): Promise<Alumno[]>;
-  existePorId(id: string): Promise<boolean>;
+  /**
+   * Guarda un alumno nuevo o actualiza uno existente.
+   * Devuelve la entidad con el ID asignado por la base de datos.
+   */
+  save(alumno: Alumno): Promise<Alumno>;
 
   /**
    * Busca un alumno por ID para operaciones de escritura (modificar, eliminar).
@@ -16,7 +14,6 @@ export interface AlumnoRepository {
   buscarPorId(id: number): Promise<Alumno | null>;
 
   existePorId(id:number): Promise<boolean>;
-
 }
 
 export const ALUMNO_REPOSITORY = Symbol('ALUMNO_REPOSITORY');

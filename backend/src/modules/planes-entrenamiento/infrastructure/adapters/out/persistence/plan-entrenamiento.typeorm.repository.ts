@@ -17,7 +17,7 @@ export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
     const orms = await this.ormRepo.find({
       where: { 
         estado: 'ACTIVO',
-        fechaFin: LessThan(fechaActual) // 👈 Importar LessThan de typeorm
+        fechaFin: LessThan(fechaActual) // Importar LessThan de typeorm
       },
       relations: { rutinas: { items: true } } 
     });
@@ -49,6 +49,11 @@ export class PlanTypeOrmRepository implements PlanEntrenamientoRepository {
 
   async findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]> {
     const orms = await this.ormRepo.find({ where: { alumnoId }, relations: { rutinas: { items: true } } });
+    return orms.map(PlanPersistenceMapper.toDomain);
+  }
+
+  async buscarTodosActivos(): Promise<PlanEntrenamiento[]> {
+    const orms = await this.ormRepo.find({ where: { estado: 'ACTIVO' } });
     return orms.map(PlanPersistenceMapper.toDomain);
   }
 }

@@ -26,6 +26,8 @@ import { ObtenerRecordsPesoUseCase } from '../application/use-cases/obtener-reco
 import { ConsultarDetalleSesionHistorialUseCase } from '../application/use-cases/consultar-detalle-sesion-historial/consultar-detalle-sesion-historial.use-case';
 import { ConsultarHistorialSesionesPlanUseCase } from '../application/use-cases/consultar-historial-sesiones-plan/consultar-historial-sesiones-plan.use-case';
 import { ConsultarPesoPrevioEjercicioUseCase } from '../application/use-cases/consultar-peso-previo-ejercicio/consultar-peso-previo-ejercicio.use-case';
+import { ObtenerHistorialPesosUseCase } from '../application/use-cases/obtener-historial-pesos/obtener-historial-pesos.use-case';
+import { ContarSesionesPorRutinaUseCase } from '../application/use-cases/contar-sesiones-por-rutina/contar-sesiones-por-rutina.use-case';
 
 @Module({
   imports: [
@@ -52,13 +54,18 @@ import { ConsultarPesoPrevioEjercicioUseCase } from '../application/use-cases/co
     ConsultarDetalleSesionHistorialUseCase,
     ConsultarHistorialSesionesPlanUseCase,
     ConsultarPesoPrevioEjercicioUseCase,
+    ContarSesionesPorRutinaUseCase, 
+    
     
     // Consulta para Seguimiento 
     ObtenerRecordsPesoUseCase,
+    ObtenerHistorialPesosUseCase, 
   ],
   exports: [
+    ObtenerHistorialPesosUseCase,
     ObtenerRecordsPesoUseCase, // Se exporta para que seguimiento lo use
-    ConsultarPesoPrevioEjercicioUseCase
+    ConsultarPesoPrevioEjercicioUseCase,
+    ContarSesionesPorRutinaUseCase, 
   ],
 })
 export class SesionesEntrenamientoModule {}

@@ -43,6 +43,8 @@ export class EjercicioController {
       dto.termino,
       dto.tipoEjercicio,
       dto.grupoMuscular,
+      dto.pagina,
+      dto.limite,
     );
     return await this.queryService.findBy(query);
   }

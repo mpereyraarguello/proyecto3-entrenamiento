@@ -1,19 +1,20 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { Exercise } from '../types/exercise';
-import { ExerciseService } from '../services/exerciseService';
+import { ExerciseService, type BusquedaEjerciciosResult, type FiltrosBusqueda } from '../services/exerciseService';
 
-// Definimos el "contrato" 
 interface ExerciseContextType {
   exercises: Exercise[];
   cargando: boolean;
   error: string | null;
+  filtros: FiltrosBusqueda;
   recargar: () => Promise<void>;
-  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<void>;
-  actualizarEjercicio: (id: string, actualizado: Exercise) => Promise<void>;
-  eliminarEjercicio: (id: string) => Promise<void>;
+  crearEjercicio: (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => Promise<Exercise>;
+  actualizarEjercicio: (id: number, actualizado: Exercise) => Promise<Exercise>;
+  eliminarEjercicio: (id: number) => Promise<void>;
+  buscarEjercicios: (filtros: FiltrosBusqueda) => Promise<BusquedaEjerciciosResult>;
+  limpiarFiltros: () => Promise<void>;
 }
-
 
 const ExerciseContext = createContext<ExerciseContextType | undefined>(undefined);
 
@@ -21,13 +22,13 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [filtros, setFiltros] = useState<FiltrosBusqueda>({});
 
-  // Función para traer todos los ejercicios del backend
   const cargarEjercicios = async () => {
     try {
       setCargando(true);
       setError(null);
-      const data = await ExerciseService.obtenerTodos(); // Llama al service
+      const data = await ExerciseService.obtenerTodos(); 
       setExercises(data);
     } catch (err) {
       console.error(err);
@@ -41,36 +42,54 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
     cargarEjercicios();
   }, []);
 
-
-  const crearEjercicio = async (nuevo: Omit<Exercise, 'id' | 'createdAt'>) => {
+  const crearEjercicio = async (nuevo: Omit<Exercise, 'id' | 'createdAt'>) : Promise<Exercise>=> {
     try {
       const creado = await ExerciseService.crear(nuevo);
-      // Actualizamos el estado local sin tener que recargar todo de nuevo
       setExercises((prev) => [creado, ...prev]);
+      return creado;
     } catch (err) {
       console.error(err);
-      throw new Error('Error al crear el ejercicio');
+      throw err;
     }
   };
 
-  const actualizarEjercicio = async (id: string, actualizado: Exercise) => {
+  const actualizarEjercicio = async (id: number, actualizado: Exercise) : Promise<Exercise>=> {
     try {
-      await ExerciseService.actualizar(id, actualizado); // (Agregaremos este método al service luego)
-      setExercises((prev) => prev.map((ex) => (ex.id === id ? actualizado : ex)));
+      const guardado = await ExerciseService.actualizar(id, actualizado);
+      setExercises((prev) => prev.map((ex) => (ex.id === id ? guardado : ex)));
+      return guardado;
     } catch (err) {
       console.error(err);
-      throw new Error('Error al actualizar el ejercicio');
+      throw err;
     }
   };
 
-  const eliminarEjercicio = async (id: string) => {
+  const eliminarEjercicio = async (id: number) => {
     try {
       await ExerciseService.eliminar(id);
-      setExercises((prev) => prev.filter((ex) => ex.id !== id));
+      setExercises((prev) => prev.filter((ex) => Number(ex.id) !== id));
     } catch (err) {
       console.error(err);
-      throw new Error('Error al eliminar el ejercicio');
+      throw err;
     }
+  };
+
+  const buscarEjercicios = async (nuevosFiltros: FiltrosBusqueda): Promise<BusquedaEjerciciosResult> => {
+    try {
+      // 👇 QUITAMOS EL setCargando(true) PARA QUE NO SE DESMONTE LA PANTALLA
+      setFiltros(nuevosFiltros);
+      const resultado = await ExerciseService.buscar(nuevosFiltros);
+      setExercises(resultado.data); 
+      return resultado;
+    } catch (err) {
+      console.error(err);
+      throw new Error('Error al buscar ejercicios');
+    }
+  };
+
+  const limpiarFiltros = async () => {
+    setFiltros({});
+    await cargarEjercicios();
   };
 
   return (
@@ -83,6 +102,9 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
         crearEjercicio,
         actualizarEjercicio,
         eliminarEjercicio,
+        buscarEjercicios,
+        filtros,
+        limpiarFiltros
       }}
     >
       {children}
@@ -90,7 +112,6 @@ export const ExerciseProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-// 4. El Hook personalizado para consumir el contexto
 export const useExercises = () => {
   const context = useContext(ExerciseContext);
   if (!context) {

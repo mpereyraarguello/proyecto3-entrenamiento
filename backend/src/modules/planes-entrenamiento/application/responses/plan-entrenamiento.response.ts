@@ -1,5 +1,6 @@
+import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
 import { PlanEntrenamiento } from '../../domain/entities/plan-entrenamiento.entity';
-import { AlumnoResumen } from '../ports/alumno-consulta.ports';
+import { ProgresionSemanal } from '../../domain/value-objects/progresion-semanal.vo';
 
 export class ItemRutinaResponse {
   constructor(
@@ -7,9 +8,9 @@ export class ItemRutinaResponse {
     public readonly ejercicioId: number,
     public readonly nombreEjercicio: string,
     public readonly tipo: string,
-    public readonly series: number | null,
-    public readonly repeticiones: number | null,
+    public readonly pesoInicial: number | null, // 👈 AGREGAR
     public readonly pesoAnterior: number | null,
+    public readonly observacion: string | null, 
   ) {}
 }
 
@@ -18,6 +19,15 @@ export class RutinaResponse {
     public readonly id: number,
     public readonly numero: number,
     public readonly items: ItemRutinaResponse[],
+  ) {}
+}
+
+export class ProgresionSemanalResponse {
+  constructor(
+    public readonly semana: number,
+    public readonly series: number,
+    public readonly repeticiones: number,
+    public readonly rir: number,
   ) {}
 }
 
@@ -34,6 +44,10 @@ export class PlanResponse {
     public readonly macroPausa: { minutos: number; segundos: number },
     public readonly estado: string,
     public readonly rutinas: RutinaResponse[],
+    public readonly progresionSemanal: ProgresionSemanalResponse[],
+    public readonly calentamiento: string,
+    public readonly estiramiento: string,
+    public readonly cardio: string,
   ) {}
 
   static desdeDominio(
@@ -61,51 +75,23 @@ export class PlanResponse {
           i.getEjercicioId(),
           nombresMap.get(i.getEjercicioId()) ?? 'Ejercicio Desconocido',
           i.getTipo(),
-          i.getSeries() ?? 3,
-          i.getRepeticiones() ?? 10,
+          i.getPesoInicial(),
           pesosMap.get(i.getEjercicioId()) ?? null,
+          i.getObservacion(),
         ))
       )),
-    );
-  }
-
-  private static formatearPausa(pausa: {
-    getMinutos(): number;
-    getSegundos(): number;
-  }): string {
-    return `${pausa.getMinutos()}' ${pausa.getSegundos()}"`;
-  }
-}
-
-export class PlanEntrenamientoListItemResponse {
-  constructor(
-    public readonly id: number,
-    public readonly alumnoId: number,
-    public readonly alumnoNombre: string, //Datos ya resueltos para la tabla
-    public readonly nombrePlan: string,
-    public readonly fechaInicio: string,
-    public readonly fechaFin: string,
-    public readonly estado: string,
-    public readonly cantidadRutinas: number,
-  ) {}
-
-  static desdeDominio(
-    plan: PlanEntrenamiento,
-    alumno: AlumnoResumen | undefined, //Puede ser undefined si no se encontró el alumno
-  ): PlanEntrenamientoListItemResponse {
-    return new PlanEntrenamientoListItemResponse(
-      plan.getId()!,
-      plan.getAlumnoId(),
-      alumno ? `${alumno.nombre} ${alumno.apellido}` : 'Alumno Desconocido',
-      plan.getNombre(),
-      plan.getPeriodo().getInicio().toISOString(),
-      plan.getPeriodo().getFin().toISOString(),
-      plan.getEstado(),
-      plan.getRutinas().length,
+      ProgresionSemanal.obtener().map(p => new ProgresionSemanalResponse(
+        p.semana,
+        p.seriesRepeticiones.getSeries(),
+        p.seriesRepeticiones.getRepeticiones(),
+        p.rir, 
+      )),
+      plan.getCalentamiento(),
+      plan.getEstiramiento(),
+      plan.getCardio()
     );
   }
 }
 
 // Alias para mantener compatibilidad con los use cases de consulta
 export class PlanResumenResponse extends PlanResponse {}
-

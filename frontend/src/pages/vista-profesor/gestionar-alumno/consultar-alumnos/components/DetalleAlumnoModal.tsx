@@ -1,9 +1,11 @@
-import type { AlumnoListado } from '../../components-comunes/types';
+import type { Alumno } from '../../components-comunes/types';
 import { Modal } from '../../../../../components/Modal/Modal';
 import { Badge } from '../../../../../components/Badge/Badge';
+import { DatoDetalle } from '../components/DatoDetalle';
+import '../components/detalle-alumno.css';
 
 interface Props {
-  alumno: AlumnoListado | null;
+  alumno: Alumno | null;
   onCerrar: () => void;
 }
 
@@ -16,33 +18,45 @@ export const DetalleAlumnoModal = ({ alumno, onCerrar }: Props) => {
       titulo="Perfil del Alumno" 
       onCerrar={onCerrar}
     >
-      <div style={{ color: 'white', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="detalle-alumno">
         
         {/* Cabecera con Nombre y Estado */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #333', paddingBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.5rem', margin: 0, color: '#00FF00' }}>
+        <div className="detalle-alumno__cabecera">
+          <h2 className="detalle-alumno__nombre">
             {alumno.nombre} {alumno.apellido}
           </h2>
-          {/*<Badge variante={alumno.estado === 'ACTIVO' ? 'exito' : 'neutral'}>
+          <Badge variante={alumno.estado === 'ACTIVO' ? 'exito' : 'neutral'}>
             {alumno.estado || 'ACTIVO'}
-          </Badge>*/}
+          </Badge>
         </div>
 
-        {/* Datos */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginTop: '1rem' }}>
-          <div>
-            <p style={{ color: '#A0A0A0', fontSize: '0.85rem', margin: 0 }}>DNI</p>
-            <p style={{ fontWeight: 'bold', margin: '4px 0', fontSize: '1.1rem' }}>{alumno.dni}</p>
-          </div>
-          <div>
-            <p style={{ color: '#A0A0A0', fontSize: '0.85rem', margin: 0 }}>Teléfono</p>
-            <p style={{ fontWeight: 'bold', margin: '4px 0', fontSize: '1.1rem' }}>{alumno.telefono}</p>
-          </div>
-          <div style={{ gridColumn: 'span 2' }}>
-            <p style={{ color: '#A0A0A0', fontSize: '0.85rem', margin: 0 }}>Correo Electrónico</p>
-            <p style={{ fontWeight: 'bold', margin: '4px 0', fontSize: '1.1rem' }}>{alumno.correo}</p>
+        {/* Datos Personales usando DatoDetalle */}
+        <div className="detalle-alumno__grid">
+          <DatoDetalle etiqueta="DNI">{alumno.dni}</DatoDetalle>
+          <DatoDetalle etiqueta="Teléfono">{alumno.telefono || '-'}</DatoDetalle>
+          <div className="detalle-alumno__grid-completo">
+            <DatoDetalle etiqueta="Correo Electrónico">{alumno.correo}</DatoDetalle>
           </div>
         </div>
+
+        {/* Objetivos */}
+        <div className="detalle-alumno__objetivos-seccion">
+          <p className="detalle-alumno__etiqueta-seccion">Objetivos del Alumno</p>
+          <div className="detalle-alumno__lista-objetivos">
+            {alumno.objetivos && alumno.objetivos.length > 0 ? (
+              alumno.objetivos.map((objetivo, index) => (
+                <Badge key={index} variante="neutral" tamano="normal">
+                  {objetivo}
+                </Badge>
+              ))
+            ) : (
+              <p className="detalle-alumno__vacio">
+                No hay objetivos registrados.
+              </p>
+            )}
+          </div>
+        </div>
+
       </div>
     </Modal>
   );

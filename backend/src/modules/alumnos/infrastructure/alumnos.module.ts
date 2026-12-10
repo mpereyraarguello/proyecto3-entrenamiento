@@ -21,6 +21,9 @@ import { CrearAlumnoUseCase } from '../application/use-cases/crear-alumno/crear-
 import { ModificarAlumnoUseCase } from '../application/use-cases/modificar-alumno/modificar-alumno.use-case';
 import { EliminarAlumnoUseCase } from '../application/use-cases/eliminar-alumno/eliminar-alumno.use-case';
 import { ObtenerAlumnoUseCase } from '../application/use-cases/obtener-alumno/obtener-alumno.use-case';
+import { BuscarAlumnosUseCase } from '../application/use-cases/buscar-alumnos/buscar-alumnos.use-case';
+import { ListarAlumnosUseCase } from '../application/use-cases/listar-alumnos/listar-alumnos.use-case';
+import { ObtenerAlumnoPorCorreoUseCase } from '../application/use-cases/obtener-alumno-por-correo/obtener-alumno-por-correo.use-case';
 
 @Module({
   imports: [TypeOrmModule.forFeature([AlumnoOrmEntity])],
@@ -39,10 +42,15 @@ import { ObtenerAlumnoUseCase } from '../application/use-cases/obtener-alumno/ob
     ModificarAlumnoUseCase,
     EliminarAlumnoUseCase,
     ObtenerAlumnoUseCase,
+    BuscarAlumnosUseCase,
+    ListarAlumnosUseCase,
+    ObtenerAlumnoPorCorreoUseCase
   ],
   exports: [
     // Exportamos los Use Cases que podrían ser usados por otros módulos
-    ObtenerAlumnoUseCase, 
+    ObtenerAlumnoUseCase,
+    ListarAlumnosUseCase,
+    ObtenerAlumnoPorCorreoUseCase 
   ],
 })
 export class AlumnosModule {}

@@ -40,6 +40,7 @@ import { SESION_CONSULTA_PORT } from '../application/ports/sesion-consulta.port'
 import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/infrastructure/sesiones-entrenamiento.module';
 import { InactivarPlanesVencidosUseCase } from '../application/use-cases/inactivar-planes-vencidos/inactivar-planes-vencidos.use-case';
 import { InactivarPlanesCron } from './cron/inactivar-planes.cron';
+import { ObtenerAlumnosConPlanUseCase } from '../application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 
 @Module({
   imports: [
@@ -71,7 +72,8 @@ import { InactivarPlanesCron } from './cron/inactivar-planes.cron';
     ObtenerPlanActivoUseCase,
     VerificarEjercicioEnRutinaActivaUseCase,
     InactivarPlanesVencidosUseCase,
-    InactivarPlanesCron, 
+    InactivarPlanesCron,
+    ObtenerAlumnosConPlanUseCase, 
   ],
   exports: [
     ObtenerPlanActivoUseCase, // Para sesiones y seguimiento

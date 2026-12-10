@@ -56,7 +56,11 @@ export class EjercicioTypeOrmRepository implements IEjercicioRepository {
       });
     }
 
-    const [entities, total] = await qb.getManyAndCount();
+    const [entities, total] = await qb
+      .orderBy('ejercicio.id', 'DESC')
+      .skip((criterios.pagina - 1) * criterios.limite)
+      .take(criterios.limite)
+      .getManyAndCount();
 
     return {
       data: entities.map(EjercicioMapper.toDomain),

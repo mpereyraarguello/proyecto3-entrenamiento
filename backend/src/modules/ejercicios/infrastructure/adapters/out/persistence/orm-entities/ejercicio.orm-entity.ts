@@ -17,7 +17,7 @@ export class EjercicioOrmEntity {
   @Column('text', { nullable: true })
   observacion!: string | null;
 
-  @Column('longtext', { name: 'imagen_url', nullable: true }) 
+  @Column({ name: 'imagen_url', type: 'mediumtext', nullable: true }) 
   imagenUrl!: string | null;
 
   @CreateDateColumn({ name: 'created_at' })

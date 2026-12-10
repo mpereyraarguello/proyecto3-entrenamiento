@@ -15,14 +15,30 @@ export class RegistrarAvanceSesionUseCase {
     if (!sesion) throw new SesionNoEncontradaException(command.sesionId);
 
     // 1. Registrar series (Core y Fuerza)
-    for (const s of command.series) {
-      sesion.registrarSerie(s.ejercicioId, s.numeroSerie, s.peso, s.repeticiones);
+    // 👇 Recorremos 'registros' y luego sus 'series'
+    for (const reg of command.registros) {
+      for (const serie of reg.series) {
+        sesion.registrarSerie(
+          reg.ejercicioId, 
+          serie.numeroSerie, 
+          serie.peso, 
+          serie.repeticiones
+        );
+      }
     }
 
-    // 2. Marcar bloques
-    if (command.bloques.calentamiento !== undefined) sesion.marcarCalentamiento(command.bloques.calentamiento);
-    if (command.bloques.cardio !== undefined) sesion.marcarCardio(command.bloques.cardio);
-    if (command.bloques.estiramiento !== undefined) sesion.marcarEstiramiento(command.bloques.estiramiento);
+    // 2. Marcar bloques (usando ?. por si no vienen en el body)
+    if (command.bloques) {
+      if (command.bloques.calentamiento !== undefined) {
+        sesion.marcarCalentamiento(command.bloques.calentamiento);
+      }
+      if (command.bloques.cardio !== undefined) {
+        sesion.marcarCardio(command.bloques.cardio);
+      }
+      if (command.bloques.estiramiento !== undefined) {
+        sesion.marcarEstiramiento(command.bloques.estiramiento);
+      }
+    }
 
     await this.repository.guardar(sesion);
   }

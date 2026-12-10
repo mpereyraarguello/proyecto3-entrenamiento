@@ -5,13 +5,11 @@ import { NumeroPlan } from '../value-objects/numero-plan.vo';
 import { NumeroRutina } from '../value-objects/numero-rutina.vo';
 import { PeriodoPlan } from '../value-objects/periodo-plan.vo';
 import { Pausa } from '../value-objects/pausa.vo';
-import { SeriesRepeticiones } from '../value-objects/series-repeticiones.vo';
 import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
 
 export class PlanEntrenamientoFactory {
   crear(input: {
     alumnoId: number;
-    objetivoId: number;
     nombre: string;
     fechaInicio: Date;
     numeroPlan: number;
@@ -23,13 +21,14 @@ export class PlanEntrenamientoFactory {
         tipo: TipoEjercicio; 
         pesoInicial: number | null; 
         observacion: string | null; 
-        series?: number | null; 
-        repeticiones?: number | null;
+        // 👇 YA NO VAN SERIES NI REPETICIONES ACÁ
       }[] 
     }[];
+    calentamiento: string;
+    estiramiento: string;
+    cardio: string;
   }): PlanEntrenamiento {
     
-    // 1. Mapeamos las rutinas y sus ítems
     const rutinas = input.rutinas.map((r, idx) => 
       Rutina.crear(
         NumeroRutina.crear(idx + 1), 
@@ -39,24 +38,23 @@ export class PlanEntrenamientoFactory {
             tipo: i.tipo, 
             pesoInicial: i.pesoInicial, 
             observacion: i.observacion,
-            series: i.series ?? null,
-            repeticiones: i.repeticiones ?? null,
             orden: iIdx + 1 
           })
         )
       )
     );
 
-    // 2. Armamos el Plan
     return PlanEntrenamiento.crear({
       alumnoId: input.alumnoId,
-      objetivoId: input.objetivoId,
       nombre: input.nombre,
       numero: NumeroPlan.crear(input.numeroPlan),
       periodo: PeriodoPlan.desdeInicio(input.fechaInicio),
       microPausa: input.microPausa,
       macroPausa: input.macroPausa,
       rutinas,
+      calentamiento: input.calentamiento,
+      estiramiento: input.estiramiento,
+      cardio: input.cardio,
     });
   }
 }
