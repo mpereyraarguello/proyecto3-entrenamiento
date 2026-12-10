@@ -1,12 +1,13 @@
 import { useState, useMemo } from "react";
 import { usePlanes } from "../../../context/PlanContext";
 import { useReglaDeNegocio } from "../../../hooks/useReglaDeNegocio";
+
 import type { Plan } from "../../../types/plan";
 import type { PlanFormState, Pausa, PlanFormErrores, RutinasPlan } from "../../../types/planForm";
 import { armarPayloadPlan } from "../../../utils/armarPayloadPlan";
 import { obtenerMensajeError } from "../../../utils/obtenerMensajeError";
 import type { AlumnoResumen } from "../gestionar-alumno/components-comunes/types";
-
+import { validarForm, validarRutinas } from "../gestionar-plan-entrenamiento/crear-plan-entrenamiento/validations/planSchema";
 
 const DIAS_PLAN = 28; // el backend calcula el período real; esto es solo referencial
 
@@ -49,18 +50,8 @@ export function useCrearPlanForm() {
   const cambiarMicroPausa = (v: Pausa) => setForm((p) => ({ ...p, microPausa: v }));
   const cambiarMacroPausa = (v: Pausa) => setForm((p) => ({ ...p, macroPausa: v }));
 
-  const errores = useMemo<PlanFormErrores>(() => {
-    const e: PlanFormErrores = {};
-    if (!form.alumnoId) e.alumno = "Seleccioná un alumno.";
-    if (!form.nombre.trim()) e.nombre = "Ingresá un nombre para el plan.";
-    if (!form.fechaInicio) e.fechaInicio = "Elegí la fecha de inicio.";
-    if (form.microPausa.minutos * 60 + form.microPausa.segundos <= 0)
-      e.microPausa = "Ingresá una pausa mayor a 0.";
-    if (form.macroPausa.minutos * 60 + form.macroPausa.segundos <= 0)
-      e.macroPausa = "Ingresá una pausa mayor a 0.";
-    return e;
-  }, [form]);
-
+  // Validación del formulario con yup (ver schemas/planSchema.ts)
+  const errores = useMemo<PlanFormErrores>(() => validarForm(form), [form]);
   const esValido = Object.keys(errores).length === 0;
 
   // Mensaje único que consume AlertasCrearPlan: regla de dominio o error general
@@ -74,12 +65,10 @@ export function useCrearPlanForm() {
     setMostrarErrores(true);
     if (!esValido) return;
 
-    const vacias = ([1, 2, 3] as const).filter((n) => rutinas[n].length === 0);
-    if (vacias.length > 0) {
+    const errorRutinas = validarRutinas(rutinas);
+    if (errorRutinas) {
       limpiar();
-      setErrorGeneral(
-        `Agregá al menos un ejercicio en la Rutina N° ${vacias.join(", ")}.`,
-      );
+      setErrorGeneral(errorRutinas);
       return;
     }
 
