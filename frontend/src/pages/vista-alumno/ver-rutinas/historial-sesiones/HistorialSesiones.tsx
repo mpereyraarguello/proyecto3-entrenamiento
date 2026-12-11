@@ -101,7 +101,7 @@ export default function HistorialSesiones() {
           titulo="HISTORIAL DE SESIONES"
           subtitulo="Consultá las sesiones de entrenamiento completadas, pesos utilizados y repeticiones registradas."
           icono={<IconoHistorial />}
-          badge={`${sesiones.length} sesiones registradas`}
+          badge={`${sesiones.length} ${sesiones.length === 1 ? "sesión registrada" : "sesiones registradas"}`}
         />
 
         {cargando && <LoadingSpinner mensaje="Cargando historial de sesiones..." />}
