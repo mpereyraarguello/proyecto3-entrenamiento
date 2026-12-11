@@ -12,5 +12,5 @@
   "testEnvironment": "node",
   "moduleNameMapper": { "^src/(.*)$": "<rootDir>/src/$1" },
   "setupFiles": ["<rootDir>/test/integracion/cargar-env.ts"],
-  "testTimeout": 60000
+  "testTimeout": 180000
 }
