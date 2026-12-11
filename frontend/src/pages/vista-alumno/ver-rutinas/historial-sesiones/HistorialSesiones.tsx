@@ -15,6 +15,7 @@ import {
 } from "./services/historialApi";
 import HistorialSesionCard from "./components/HistorialSesionCard";
 import "./HistorialSesiones.css";
+import { useAlumnoId } from "../../../../hooks/useAlumnoId";
 
 const IconoHistorial = () => (
   <svg
@@ -33,12 +34,13 @@ const IconoHistorial = () => (
   </svg>
 );
 
-const ALUMNO_ID = 1;
+
 
 export default function HistorialSesiones() {
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const planId = id ? Number(id) : undefined;
+  const alumnoId = useAlumnoId();
 
   const [sesiones, setSesiones] = useState<SesionHistorial[]>([]);
   const [totalSesiones, setTotalSesiones] = useState<number>(0);
@@ -53,7 +55,7 @@ export default function HistorialSesiones() {
       setCargando(true);
       setError(false);
 
-      const planesConHistorial = await obtenerPlanesConHistorial(ALUMNO_ID);
+      const planesConHistorial = await obtenerPlanesConHistorial(alumnoId);
       setPlanes(planesConHistorial);
 
       const planConsultado = planId ?? planesConHistorial[0]?.planId;
@@ -64,7 +66,7 @@ export default function HistorialSesiones() {
         return;
       }
 
-      const data = await obtenerHistorialPlan(ALUMNO_ID, planConsultado);
+      const data = await obtenerHistorialPlan(alumnoId, planConsultado);
       setSesiones(data.sesiones);
       setTotalSesiones(data.totalSesiones);
       setTotalEjerciciosCompletados(data.totalEjerciciosCompletados);
@@ -73,7 +75,7 @@ export default function HistorialSesiones() {
     cargarHistorial()
       .catch(() => setError(true))
       .finally(() => setCargando(false));
-  }, [planId, intento]);
+  }, [planId, intento, alumnoId]);
 
   const handleVolver = () => {
     if (planId) {

@@ -7,15 +7,17 @@ import SesionEnCurso from "./SesionEnCurso";
 import "./SesionEntrenamiento.css";
 import { BusinessRuleAlert } from "../../../../components/BusinessRuleAlert/businessRuleAlert";
 import { Button } from "../../../../components/Button/Button";
+import { useAuth } from "../../../../context/AuthContext";
 
-const ALUMNO_ID = 1;
+
 
 // Carga la sesión y, cuando está lista, muestra la sesión en curso
 export default function SesionEntrenamiento() {
   const navigate = useNavigate();
   const { id: planId, idRutina } = useParams<{ id: string; idRutina: string }>();
+  const { usuario } = useAuth();
   const { cargando, datos, error, mensajeError, rutinaEnCurso, reintentar } =
-    useCargaSesion(idRutina, ALUMNO_ID);
+    useCargaSesion(idRutina, usuario!.id);
 
   const irADetalle = () => navigate(`/planes/${planId || 1}/rutinas/${idRutina}`);
   const irARutinas = () => navigate(`/planes/${planId || 1}/rutinas`);
