@@ -32,7 +32,7 @@ export default function InicioSesion() {
   };
 
   return (
-    <main className="inicio-sesion">
+        <main style={{ width: '100vw', height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' , padding: '32px 20px',  boxSizing: 'border-box'}}>
       <FormularioInicioSesion
         onSubmit={handleInicioSesion}
         cargando={cargando}
