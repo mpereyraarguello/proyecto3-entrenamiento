@@ -12,6 +12,8 @@ import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/app
 import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 import { ObtenerPlanesInactivosUseCase } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
 import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.query';
+import { ObtenerPlanesActivosQuery } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.query';
+import { obtenerPlanesActivosUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -23,6 +25,7 @@ export class PlanesController {
     @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
     private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
+    private readonly obtenerPlanesActivosUseCase: obtenerPlanesActivosUseCase,
   ) {}
 
   @Post()
@@ -50,6 +53,16 @@ export class PlanesController {
     return this.crearUseCase.execute(command);
   }
 
+  @Get('inactivos')
+  async findInactivos(): Promise<PlanResponse[]> {
+    return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
+  }
+
+  @Get('activos')
+  async findActivos(): Promise<PlanResponse[]> {
+    return this.obtenerPlanesActivosUseCase.execute();
+  }
+
   @Get('alumnos')
   async getAlumnosConEstado() {
     return this.obtenerAlumnosConPlanUseCase.execute(new ObtenerAlumnosConPlanQuery());
@@ -70,8 +83,4 @@ export class PlanesController {
     return this.inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(id));
   }
 
-  @Get('inactivos')
-  async findInactivos(): Promise<PlanResponse[]> {
-    return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
-  }
 }
