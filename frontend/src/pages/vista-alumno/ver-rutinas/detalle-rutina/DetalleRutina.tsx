@@ -13,10 +13,11 @@ import SeccionEjercicios from "./components/SeccionEjercicios";
 import SeccionCardio from "./components/SeccionCardio";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
 import "./DetalleRutina.css";
+import { useAuth } from "../../../../context/AuthContext";
 
-const ALUMNO_ID = 2; // temporal, después sale de la sesión
 
-// ⚠️ Temporal: el backend todavía no manda esto
+
+// ⚠️ HARDCODEO
 const CALENTAMIENTO = `MOV. TÓRAX CUADRUP. 2X10
 ROTAC. INT. EXT. CAD. 2X10
 DORSIFLEX TOB. 3X10
@@ -35,10 +36,11 @@ const PROGRESION = [
 export default function DetalleRutina() {
   const navigate = useNavigate();
   const { id, rutinaId } = useParams<{ id: string; rutinaId: string }>();
+  const { usuario } = useAuth();
   const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
   useEffect(() => {
-    if (!planActivo) cargarPlanActivo(ALUMNO_ID);
+    if (usuario && !planActivo) cargarPlanActivo(usuario.id);
   }, []);
 
   const rutina =
@@ -58,7 +60,7 @@ export default function DetalleRutina() {
       <MensajeEstado
         tipo="error"
         mensaje="No se pudo cargar la rutina."
-        onAccion={() => cargarPlanActivo(ALUMNO_ID)}
+        onAccion={() => usuario && cargarPlanActivo(usuario.id)}
         textoAccion="Reintentar"
       />
     );
