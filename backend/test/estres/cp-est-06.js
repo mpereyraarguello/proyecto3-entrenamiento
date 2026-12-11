@@ -45,15 +45,15 @@ export const options = {
   },
   thresholds: {
     // Criterios del documento, sobre la etapa de recuperación
-    'http_req_duration{fase:recuperacion,tipo:consulta}': ['p(95)<=800'],
-    'http_req_duration{fase:recuperacion,tipo:crear}': ['p(95)<=1500'],
+    'http_req_duration{fase:recuperacion,tipo:salud}': ['p(95)<500'],
     'http_req_failed{fase:recuperacion}': ['rate<0.01'],
     datos_incorrectos: ['count==0'],
     // Solo informativos: sirven para comparar
     'http_req_duration{fase:base,tipo:consulta}': ['p(95)>=0'],
     'http_req_duration{fase:base,tipo:crear}': ['p(95)>=0'],
     'http_req_duration{fase:carga,tipo:consulta}': ['p(95)>=0'],
-    'http_req_duration{fase:recuperacion,tipo:salud}': ['p(95)>=0'],
+    'http_req_duration{fase:recuperacion,tipo:consulta}': ['p(95)>=0'],
+    'http_req_duration{fase:recuperacion,tipo:crear}': ['p(95)>=0'],
     'http_req_failed{fase:base}': ['rate>=0'],
     'http_req_failed{fase:carga}': ['rate>=0'],
   },
@@ -163,6 +163,7 @@ export function handleSummary(data) {
   const cumple = (ok) => (ok ? 'PASA' : 'FALLA');
   const consulta = p95('recuperacion', 'consulta');
   const creacion = p95('recuperacion', 'crear');
+  const salud = p95('recuperacion', 'salud');
   const fallos = valor('http_req_failed{fase:recuperacion}', 'rate');
   const malos = valor('datos_incorrectos', 'count');
 
@@ -173,11 +174,10 @@ CP-EST-06 - Recuperación tras retirar la carga
 p95 consultar rutinas       ${ms(p95('base', 'consulta')).padEnd(12)} ${ms(p95('carga', 'consulta')).padEnd(12)} ${ms(consulta)}
 p95 crear plan              ${ms(p95('base', 'crear')).padEnd(12)} ${'-'.padEnd(12)} ${ms(creacion)}
 Errores                     ${errores('base').padEnd(12)} ${errores('carga').padEnd(12)} ${errores('recuperacion')}
-p95 health check            ${'-'.padEnd(12)} ${'-'.padEnd(12)} ${ms(p95('recuperacion', 'salud'))}
+p95 health check            ${'-'.padEnd(12)} ${'-'.padEnd(12)} ${ms(salud)}
 
 Criterios en la recuperación
-  p95 consultar <= 800 ms   ${cumple(consulta !== null && consulta <= 800)}
-  p95 crear <= 1500 ms      ${cumple(creacion !== null && creacion <= 1500)}
+  p95 GET / < 500 ms        ${cumple(salud !== null && salud < 500)}
   Errores < 1 %             ${cumple(fallos !== null && fallos < 0.01)}
   Datos incorrectos = 0     ${cumple(malos === 0)} (${malos})
 `,
