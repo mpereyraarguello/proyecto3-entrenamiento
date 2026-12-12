@@ -2,7 +2,6 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ALUMNO_CONSULTA_PORT, type AlumnoConsultaPort } from '../ports/alumno-consulta.ports';
 import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../domain/repositories/plan-entrenamiento.repository';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
-//import {PlanActivoYaExisteException} from "../../domain/exceptions/plan-activo-ya-existe.exception";
 
 @Injectable()
 export class AlumnoSinPlanActivoValidator {
