@@ -15,5 +15,7 @@ export const armarPayloadPlan = (form: PlanFormState, rutinas: RutinasPlan): Cre
       observacion: null,
     })),
   })),
+  incluyeCardio: form.incluyeCardio,
+  incluyeEstiramiento: form.incluyeEstiramiento,
   ...PLANTILLA_BASE_TEMPORAL,
 });
