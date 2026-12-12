@@ -12,7 +12,6 @@ import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/app
 import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 import { ObtenerPlanesInactivosUseCase } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
 import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.query';
-import { ObtenerPlanesActivosQuery } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.query';
 import { obtenerPlanesActivosUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
 
 @Controller('planes-entrenamiento')
@@ -26,7 +25,7 @@ export class PlanesController {
     private readonly finder: PlanEntrenamientoFinder,
     private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
     private readonly obtenerPlanesActivosUseCase: obtenerPlanesActivosUseCase,
-  ) {}
+  ){}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -45,9 +44,8 @@ export class PlanesController {
           observacion: i.observacion ?? null,
         }))
       })),
-      dto.calentamiento, 
-      dto.estiramiento,  
-      dto.cardio        
+      dto.incluyeCardio, 
+      dto.incluyeEstiramiento        
     );
 
     return this.crearUseCase.execute(command);
@@ -82,5 +80,4 @@ export class PlanesController {
   async inactivar(@Param('id', ParseIntPipe) id: number) {
     return this.inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(id));
   }
-
 }
