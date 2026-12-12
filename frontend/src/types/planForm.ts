@@ -46,9 +46,6 @@ export interface CrearPlanPayload {
   microPausa: Pausa;
   macroPausa: Pausa;
   rutinas: { items: CrearItemRutinaPayload[] }[];
-  calentamiento: string;
-  estiramiento: string;
-  cardio: string;
   incluyeCardio: boolean;
   incluyeEstiramiento: boolean;
 }
